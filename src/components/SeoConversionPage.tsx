@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SeoConversionRoute, getLocalizedSeoRoute } from '../lib/seoPages';
+import { SeoConversionRoute, POPULAR_SEO_ROUTES, getLocalizedSeoRoute } from '../lib/seoPages';
 import { getDetailedConversionDossier } from '../lib/formatDossier';
 import {
   FileCode,
@@ -15,14 +15,14 @@ import {
   Info
 } from 'lucide-react';
 import { useConverterStore } from '../store/useConverterStore';
-import { getTranslation } from '../lib/i18n';
+import { getTranslation, getLocalizedPath, formatDirectionLabel } from '../lib/i18n';
 
 interface SeoConversionPageProps {
   seoData: SeoConversionRoute;
   onNavigateRoute: (slug: string) => void;
 }
 
-export const SeoConversionPage: React.FC<SeoConversionPageProps> = ({ seoData }) => {
+export const SeoConversionPage: React.FC<SeoConversionPageProps> = ({ seoData, onNavigateRoute }) => {
   const language = useConverterStore((state) => state.language);
   const t = getTranslation(language);
   const localizedSeo = getLocalizedSeoRoute(seoData, language);
@@ -468,6 +468,59 @@ export const SeoConversionPage: React.FC<SeoConversionPageProps> = ({ seoData })
           })}
         </div>
       </div>
+
+      {/* ----------------------------------------------------
+          4. RELATED CONVERSIONS (INTERNAL LINKING)
+      ----------------------------------------------------- */}
+      {(() => {
+        const effectiveLang = language || 'ru';
+        const relatedRoutes = Object.values(POPULAR_SEO_ROUTES)
+          .filter((r) => r.slug !== localizedSeo.slug && r.category === localizedSeo.category)
+          .slice(0, 6);
+
+        if (relatedRoutes.length === 0) return null;
+
+        return (
+          <div className="bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <Layers className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span>{t.relatedDirectionsTitle}</span>
+              </h2>
+              <a
+                href={getLocalizedPath('/formats', effectiveLang)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateRoute('/formats');
+                }}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0 cursor-pointer"
+              >
+                <span>{t.allFormatsCta}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {relatedRoutes.map((rel) => (
+                <a
+                  key={rel.slug}
+                  href={getLocalizedPath(`/convert/${rel.slug}`, effectiveLang)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateRoute(rel.slug);
+                  }}
+                  className="group px-4 py-3 rounded-2xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500/70 transition-all flex items-center justify-between gap-2 cursor-pointer"
+                >
+                  <span className="font-bold text-sm text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    {formatDirectionLabel(rel.fromFormat, rel.toFormat, undefined, effectiveLang)}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

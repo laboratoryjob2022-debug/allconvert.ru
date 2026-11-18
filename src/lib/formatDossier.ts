@@ -1356,51 +1356,119 @@ function generateFormatPairFAQs(
   const fromUpper = from.toUpperCase();
   const toUpper = to.toUpperCase();
 
-  const isAudio = category === 'audio' || ['MP3', 'WAV', 'OGG', 'FLAC', 'AAC', 'M4A'].includes(toUpper);
-  const isImage = category === 'image' || ['JPG', 'JPEG', 'PNG', 'WEBP', 'AVIF', 'HEIC', 'ICO'].includes(toUpper);
-  const isDoc = category === 'document' || ['PDF', 'DOCX', 'XLSX', 'CSV', 'TXT'].includes(toUpper);
+  const videoFormats = ['MP4', 'MOV', 'AVI', 'MKV', 'WEBM'];
+  const audioFormats = ['MP3', 'WAV', 'OGG', 'FLAC', 'AAC', 'M4A', 'OPUS', 'AIFF'];
+  const imageFormats = ['JPG', 'JPEG', 'PNG', 'WEBP', 'AVIF', 'HEIC', 'HEIF', 'ICO', 'TIFF', 'BMP', 'SVG'];
+  const docFormats = ['PDF', 'DOCX', 'XLSX', 'XLS', 'CSV', 'TXT', 'JSON', 'XML', 'HTML', 'MD', 'EPUB'];
+
+  const isAudioTarget = audioFormats.includes(toUpper) || (category === 'audio' && !videoFormats.includes(toUpper) && !imageFormats.includes(toUpper) && !docFormats.includes(toUpper));
+  const isVideoTarget = videoFormats.includes(toUpper) || (category === 'video' && !isAudioTarget && !imageFormats.includes(toUpper));
+  const isImageTarget = imageFormats.includes(toUpper) || (category === 'image' && !isAudioTarget && !isVideoTarget && !docFormats.includes(toUpper));
+  const isDocTarget = docFormats.includes(toUpper) || (!isAudioTarget && !isVideoTarget && !isImageTarget);
+  const isVideoToAudio = videoFormats.includes(fromUpper) && isAudioTarget;
 
   if (lang === 'ru') {
     const diffQ = `В чем принципиальная разница между ${fromUpper} и ${toUpper}?`;
     let diffA = '';
-    if (isAudio && fromUpper === 'WAV' && toUpper === 'MP3') {
-      diffA = 'WAV — это несжатый студийный аудиоформат без потерь (Lossless), хранящий оригинальную волну PCM со 100% точностью, но занимающий огромный объем (~10 МБ на минуту). MP3 — это сжатый формат (Lossy), который устраняет неслышимые для человека частоты и уменьшает размер файла в 10–12 раз, обеспечивая универсальную воспроизводимость на любых смартфонах, магнитолах и плеерах.';
-    } else if (isImage && (fromUpper === 'HEIC' || fromUpper === 'HEIF') && (toUpper === 'JPG' || toUpper === 'JPEG')) {
-      diffA = 'HEIC — современный высокоэффективный контейнер от Apple и MPEG на базе кодека HEVC (H.265). Он занимает в 2 раза меньше места, чем JPEG, поддерживает карты глубины резкости (Depth Map) и 16-битный цвет, однако многие программы на Windows, сайты и маркетплейсы не умеют открывать .heic. Конвертация в JPG гарантирует открытие снимков с iPhone на 100% любых устройств и систем без установки платных кодеков.';
-    } else if (isImage && fromUpper === 'AVIF' && toUpper === 'JPG') {
-      diffA = 'AVIF — новейший открытый формат веб-изображений на базе кодека AV1, который обеспечивает феноменальное сжатие, но не открывается во многих старых программах и редакторах (Photoshop до 2022 года, стандартные просмотрщики Windows). JPG — универсальный мировой стандарт, гарантирующий открытие изображения на 100% компьютеров, смартфонов и сайтов маркетплейсов.';
-    } else if (isImage && fromUpper === 'WEBP' && toUpper === 'PNG') {
-      diffA = 'WebP оптимизирован для сверхбыстрой загрузки в сети, в то время как PNG использует классическое сжатие без потерь (Lossless) с идеальной поддержкой альфа-канала прозрачности. Конвертация в PNG гарантирует сохранение прозрачного фона логотипов и графики для работы в любых графических редакторах.';
-    } else if (isDoc && fromUpper === 'PDF' && toUpper.includes('DOCX')) {
-      diffA = 'PDF — это фиксированный формат «электронной бумаги», предназначенный для неизменного чтения и печати, в котором сложно редактировать текст. DOCX — это документ Microsoft Word с возможностью свободного изменения любого слова, форматирования абзацев, добавления таблиц и совместной работы.';
+    if (isVideoToAudio && toUpper === 'MP3') {
+      diffA = `${fromUpper} — это видеоконтейнер, объединяющий видеопоток, аудиодорожки и служебные метаданные, из-за чего файл занимает много места. MP3 хранит только компактный звуковой поток с психоакустическим сжатием, позволяя извлечь речь или музыку в 10–20 раз меньшего объема для прослушивания в фоне на любом устройстве.`;
+    } else if (fromUpper === 'WAV' && toUpper === 'MP3') {
+      diffA = 'WAV — это несжатый студийный аудиоформат без потерь (Lossless), хранящий оригинальную волну PCM со 100% точностью, но занимающий огромный объем (~10 МБ на минуту). MP3 — это сжатый формат (Lossy), который устраняет неслышимые для человека частоты и уменьшает размер файла в 10–12 раз при сохранении универсальной совместимости.';
+    } else if (fromUpper === 'FLAC' && toUpper === 'MP3') {
+      diffA = 'FLAC сжимает звук без единой потери (Lossless), сохраняя архивное качество CD/Hi-Res, но поддерживается не всеми автомагнитолами и портативными плеерами. MP3 уменьшает вес трека в 3–5 раз и гарантированно воспроизводится на любом телефоне, компьютере и медиасистеме.';
+    } else if ((fromUpper === 'M4A' || fromUpper === 'AAC' || fromUpper === 'OGG') && toUpper === 'MP3') {
+      diffA = `${fromUpper} широко применяется в диктофонах Apple, стриминге и мессенджерах, но ряд старых программ и бытовых устройств работает только с MP3. Перевод в MP3 обеспечивает максимальную совместимость без потери разборчивости речи и музыкальных деталей.`;
+    } else if (fromUpper === 'MOV' && toUpper === 'MP4') {
+      diffA = 'MOV — фирменный контейнер Apple QuickTime, созданный для экосистемы macOS и iOS, который нередко не открывается в стандартных проигрывателях Windows и веб-сервисах. MP4 (H.264/AAC) — мировой стандарт потокового видео, совместимый практически со всеми браузерами, смартфонами и Smart TV.';
+    } else if ((fromUpper === 'HEIC' || fromUpper === 'HEIF') && (toUpper === 'JPG' || toUpper === 'JPEG')) {
+      diffA = 'HEIC — современный высокоэффективный контейнер от Apple на базе кодека HEVC (H.265), который весит вдвое меньше JPEG, но часто не открывается на Windows, маркетплейсах и в старых редакторах. Конвертация в JPG гарантирует мгновенный просмотр и загрузку снимков с iPhone на любом сайте и устройстве.';
+    } else if (fromUpper === 'AVIF' && toUpper === 'JPG') {
+      diffA = 'AVIF — новейший веб-формат на базе видеокодека AV1 с максимальной степенью сжатия, но ограниченной поддержкой в настольных редакторах (Photoshop до 2022 года, офисные пакеты) и формах загрузки. JPG — универсальный стандарт, который открывается абсолютно везде без дополнительных кодеков.';
+    } else if (fromUpper === 'WEBP' && (toUpper === 'JPG' || toUpper === 'PNG')) {
+      diffA = `WebP создан Google специально для быстрой загрузки картинок в вебе, поэтому часть программ для верстки, презентаций и печати его не распознаёт. Конвертация в ${toUpper} переводит изображение в привычный стандарт${toUpper === 'PNG' ? ' с сохранением прозрачного фона и сжатием без потерь' : ' с универсальной поддержкой во всех фоторедакторах и ОС'}.`;
+    } else if (fromUpper === 'JPG' && toUpper === 'PNG') {
+      diffA = 'JPG использует сжатие с потерями и не поддерживает прозрачность, из-за чего при повторном редактировании могут появляться артефакты. PNG применяет сжатие без потерь (Lossless), что удобно для дальнейшей работы со слоями, графикой и добавлением прозрачного фона в редакторах.';
+    } else if (fromUpper === 'JPG' && toUpper === 'WEBP') {
+      diffA = 'Классический JPG при одинаковом визуальном качестве весит на 25–45% больше, чем современный формат WebP. Переход с JPG на WebP ускоряет загрузку страниц сайта, экономит трафик и улучшает показатели Core Web Vitals / Google PageSpeed.';
+    } else if (fromUpper === 'PNG' && toUpper === 'ICO') {
+      diffA = 'PNG — это растровое изображение, которое браузеры и ОС не всегда принимают напрямую как системный значок или классический favicon.ico. Контейнер ICO специально предназначен для иконок Windows и веб-сайтов, позволяя корректно встроить значок в интерфейс ОС или корень домена.';
+    } else if (fromUpper === 'PDF' && (toUpper === 'JPG' || toUpper === 'PNG')) {
+      diffA = `PDF — многостраничный векторно-текстовый документ с фиксированной версткой, который нельзя вставить в чат или фотогалерею как обычную картинку. Преобразование в ${toUpper} рендерит каждую страницу в самостоятельный растровый снимок${toUpper === 'PNG' ? ' с максимальной четкостью шрифтов и схем без артефактов сжатия' : ', удобный для быстрой пересылки и просмотра'}.`;
+    } else if (fromUpper === 'PDF' && toUpper === 'TXT') {
+      diffA = 'PDF хранит визуальный макет страницы (шрифты, координаты блоков, векторные элементы), что мешает прямому анализу или копированию большого объема текста. TXT содержит только чистый текст в кодировке UTF-8 без лишнего оформления и весит в десятки раз меньше.';
+    } else if (fromUpper === 'PDF' && toUpper.includes('DOCX')) {
+      diffA = 'PDF — это фиксированный формат «электронной бумаги» для чтения и печати, в котором неудобно править текст. DOCX — редактируемый документ Microsoft Word, позволяющий свободно изменять абзацы, таблицы, стили и вести совместную работу.';
+    } else if (fromUpper === 'XLSX' && toUpper === 'CSV') {
+      diffA = 'XLSX — бинарный формат книг Excel (ZIP-архив с XML), поддерживающий несколько листов, формулы и стили ячеек, но требующий табличного процессора. CSV — плоский текстовый формат с разделителями, который мгновенно импортируется в базы данных, CRM, 1С и скрипты Python/SQL.';
+    } else if (fromUpper === 'JSON' && toUpper === 'CSV') {
+      diffA = 'JSON — древовидный формат обмена данными из веб-API и приложений, который сложно просматривать глазами без специальных программ. CSV разворачивает записи в плоскую двумерную таблицу со строками и столбцами, готовую для мгновенного анализа в Excel или Google Таблицах.';
     } else {
-      diffA = `${fromUpper} и ${toUpper} созданы под разные задачи: ${fromUpper} ориентирован на особенности исходной среды или первичное сохранение, а ${toUpper} обеспечивает лучшую совместимость, компактность и удобство использования в конечных программах и на пользовательских устройствах.`;
+      diffA = `${fromUpper} и ${toUpper} созданы под разные задачи: ${fromUpper} ориентирован на исходную среду записи или хранения, а ${toUpper} обеспечивает лучшую совместимость, удобную структуру и предсказуемое открытие в целевых программах.`;
     }
 
-    const lossQ = `Теряется ли качество при конвертации из ${fromUpper} в ${toUpper}?`;
+    const lossQ = `Теряется ли качество или структура данных при конвертации ${fromUpper} в ${toUpper}?`;
     let lossA = '';
     if (toUpper === 'MP3') {
-      lossA = 'При переходе в MP3 происходит сжатие с психоакустической моделью. Если вы выбираете битрейт 320 kbps (максимальный) или 256 kbps, человеческий слух даже в качественных наушниках не отличит трек от оригинала. Для речи и подкастов достаточно 128–192 kbps.';
-    } else if (toUpper === 'PNG' || toUpper === 'WAV' || toUpper === 'FLAC') {
-      lossA = `Нет, форматы ${toUpper} используют кодирование без потерь (Lossless). Все данные и детали, присутствовавшие в исходном файле ${fromUpper}, сохраняются со 100% математической точностью без артефактов.`;
-    } else if (toUpper === 'JPG' || toUpper === 'JPEG') {
-      lossA = 'Формат JPG использует сжатие с потерями. Наш конвертер AllConvert по умолчанию использует наивысший профиль качества (100%), что позволяет сохранить безупречную резкость, правильные цвета и микроконтраст исходника.';
+      lossA = 'При переходе в MP3 применяется психоакустическое сжатие. При выборе битрейта 256 или 320 kbps потеря деталей практически неразличима даже в хороших наушниках, а для речи и подкастов оптимально 128–192 kbps.';
+    } else if (['PNG', 'WAV', 'FLAC'].includes(toUpper)) {
+      lossA = `Нет, формат ${toUpper} использует кодирование без потерь (Lossless). Все визуальные или звуковые детали исходного файла ${fromUpper} переносятся с полной математической точностью без артефактов.`;
+    } else if (toUpper === 'JPG' || toUpper === 'JPEG' || toUpper === 'WEBP') {
+      lossA = `Формат ${toUpper} использует эффективное сжатие с потерями. В AllConvert по умолчанию применяются высокие профили качества, сохраняющие четкость контуров, градиенты и цветопередачу оригинала.`;
+    } else if (toUpper === 'MP4') {
+      lossA = 'Перекодирование в MP4 (H.264) выполняется с высоким битрейтом и сохранением исходного разрешения и частоты кадров, благодаря чему картинка остается четкой без заметного «мыла».';
+    } else if (toUpper === 'ICO') {
+      lossA = 'Иконка формируется в четком растровом виде с сохранением прозрачного фона PNG. Чтобы избежать смазывания при масштабировании, рекомендуется загружать исходник не менее 256×256 пикселей.';
+    } else if (toUpper === 'CSV' || toUpper === 'TXT') {
+      lossA = `Текстовые и числовые значения из ${fromUpper} переносятся в кодировке UTF-8 со 100% точностью. Форматирование ячеек, формулы, шрифты и декоративные стили при этом не сохраняются, так как ${toUpper} хранит только чистые данные.`;
+    } else if (toUpper === 'DOCX') {
+      lossA = 'Текстовый слой и базовая логика абзацев из PDF переносятся точно; при этом сложная многоколоночная верстка или декоративные векторные элементы могут потребовать минимальной правки в текстовом редакторе.';
     } else {
-      lossA = `Конвертер AllConvert выполняет математически точное преобразование с наилучшими параметрами, сохраняя максимальную детализацию и верность исходного файла ${fromUpper}.`;
+      lossA = `AllConvert выполняет преобразование из ${fromUpper} в ${toUpper} с оптимальными параметрами, максимально сохраняя исходную детализацию и корректность структуры файла.`;
     }
 
     const optQ = `Каковы оптимальные настройки для конвертации в ${toUpper}?`;
     let optA = '';
-    if (isAudio) {
-      optA = 'Для музыкальных композиций рекомендуем выбирать битрейт 320 kbps (наивысшее качество) и частоту дискретизации 44.1 kHz или 48 kHz. Для аудиокниг, лекций и записей диктофона оптимален битрейт 128–192 kbps, что дополнительно уменьшит итоговый размер файла в 2–3 раза.';
-    } else if (isImage) {
-      optA = 'Для сохранения фотографий в формате JPG оптимален ползунок качества на уровне 90–100%. Для графики, чертежей и логотипов с прозрачностью выбирайте целевой формат PNG. Для публикации на сайтах отлично подходит формат WebP с качеством 85%.';
+    if (isAudioTarget) {
+      optA = 'Для музыкальных треков рекомендуем битрейт 320 kbps и частоту дискретизации 44.1 или 48 kHz. Для голосовых заметок, лекций и подкастов достаточно 128–192 kbps — это дополнительно сократит вес файла без потери разборчивости.';
+    } else if (isVideoTarget) {
+      optA = 'Оптимально использовать стандартный видеокодек H.264 (AVC) со звуком AAC в контейнере MP4 и сохранением оригинального разрешения — это гарантирует плавное воспроизведение в браузерах и на любых устройствах.';
+    } else if (toUpper === 'ICO') {
+      optA = 'Используйте квадратное изображение PNG с прозрачным фоном и разрешением 256×256 или 512×512 пикселей — так иконка будет выглядеть резко и на вкладках браузера, и на экранах с высоким DPI.';
+    } else if (isImageTarget) {
+      optA = fromUpper === 'PDF'
+        ? `Для четкого чтения мелкого текста со страниц PDF выбирайте высокое качество рендеринга${toUpper === 'PNG' ? ' (PNG сохранит резкость линий и таблиц без JPEG-артефактов)' : ' (85–100% в JPG для компактного размера)'}.`
+        : 'Для фотографий в JPG оптимально качество 90–100%, для веба в WebP — 80–85%. Если нужно сохранить прозрачный фон или четкий текст на скриншотах и логотипах, выбирайте PNG.';
+    } else if (toUpper === 'CSV') {
+      optA = 'Используйте кодировку UTF-8 для корректного отображения кириллицы в Excel, CRM и базах данных. Для многостраничных таблиц Excel (XLSX) проверьте выбор нужного листа перед экспортом.';
+    } else if (toUpper === 'TXT') {
+      optA = 'Убедитесь, что исходный PDF содержит текстовый слой (выделяемый текст). Извлечение проходит в стандартной кодировке UTF-8, которая корректно открывается в любом редакторе.';
     } else {
-      optA = 'Рекомендуется использовать стандартные предустановленные параметры: они выверены экспертами для достижения наилучшего баланса между качеством, скоростью обработки и совместимостью.';
+      optA = `Стандартный профиль конвертации в ${toUpper} настроен на точный перенос содержимого в кодировке UTF-8 с сохранением совместимости со всеми популярными офисными пакетами.`;
     }
 
-    const devQ = `На каких устройствах и плеерах откроется полученный файл ${toUpper}?`;
-    const devA = `Файл формата ${toUpper} поддерживается абсолютно всеми современными и классическими операционными системами (Windows 11/10/8/7, macOS, Linux, Android, iOS), встроенными медиаплеерами, автомобильными системами, телевизорами Smart TV и популярными офисными пакетами.`;
+    let devQ = '';
+    let devA = '';
+    if (isAudioTarget) {
+      devQ = `На каких устройствах и плеерах откроется полученный файл ${toUpper}?`;
+      devA = `Аудиофайл ${toUpper} поддерживается абсолютно всеми современными и классическими системами: Windows, macOS, Linux, Android, iOS, любыми встроенными плеерами, браузерами, автомагнитолами и Smart TV.`;
+    } else if (isVideoTarget) {
+      devQ = `На каких устройствах и видеоплеерах воспроизведется файл ${toUpper}?`;
+      devA = `Видео ${toUpper} воспроизводится без установки дополнительных кодеков на Windows, macOS, iPhone/iPad, Android, в веб-браузерах (Chrome, Safari, Firefox, Edge), мессенджерах и на телевизорах Smart TV.`;
+    } else if (isImageTarget) {
+      devQ = `В каких программах и на каких устройствах откроется изображение ${toUpper}?`;
+      devA = toUpper === 'ICO'
+        ? 'Файл ICO нативно поддерживается операционной системой Windows для значков программ и ярлыков, а также всеми браузерами (Chrome, Safari, Firefox, Edge) в качестве favicon сайта.'
+        : `Изображение ${toUpper} открывается стандартными просмотрщиками Windows, macOS, iOS и Android, всеми браузерами, графическими редакторами (Photoshop, Figma, GIMP), офисными пакетами и принимается любыми сайтами и маркетплейсами.`;
+    } else {
+      devQ = `В каких программах откроется полученный файл ${toUpper}?`;
+      if (toUpper === 'CSV') {
+        devA = 'Файл CSV открывается в Microsoft Excel, LibreOffice Calc, Google Таблицах, Блокноте/VS Code, а также без проблем импортируется в 1С, CRM-системы, SQL-базы и скрипты анализа данных (Python, R).';
+      } else if (toUpper === 'TXT') {
+        devA = 'Обычный текстовый файл TXT открывается любым устройством и программой без исключений: Блокнот (Windows), TextEdit (macOS), VS Code, мобильные заметки и все веб-браузеры.';
+      } else {
+        devA = `Документ ${toUpper} открывается в Microsoft Office (Word), LibreOffice Writer, Google Документах, «МойОфис» и встроенных просмотрщиках на Windows, macOS, iOS и Android.`;
+      }
+    }
 
     const privQ = `Безопасно ли конвертировать конфиденциальные файлы на AllConvert?`;
     const privA = `Да, на 100% безопасно. Сервис AllConvert работает по принципу Zero-Server: вся обработка происходит исключительно в оперативной памяти вашего браузера с помощью WebAssembly. Ваши файлы никогда не отправляются на удаленные серверы и не покидают ваше устройство.`;
@@ -1415,101 +1483,197 @@ function generateFormatPairFAQs(
   }
 
   if (lang === 'en') {
+    const diffA = isVideoToAudio
+      ? `${fromUpper} is a full video container combining video frames and audio tracks, resulting in large files. Extracting to ${toUpper} isolates just the audio stream, cutting file size by 10–20x for convenient listening anywhere.`
+      : isDocTarget
+      ? `${fromUpper} and ${toUpper} serve distinct data workflows: ${fromUpper} preserves original layout or nested structures, while ${toUpper} provides clean, portable access in spreadsheets, editors, and analytics tools.`
+      : isImageTarget
+      ? `${fromUpper} and ${toUpper} are designed for different graphic pipelines: ${fromUpper} prioritizes source capture, web compression, or fixed page layout, whereas ${toUpper} guarantees universal compatibility across editors and platforms.`
+      : `${fromUpper} and ${toUpper} target different playback environments: converting ${fromUpper} to ${toUpper} maximizes cross-platform compatibility, compression efficiency, and instant opening on modern devices.`;
+
+    const lossA = ['PNG', 'WAV', 'FLAC'].includes(toUpper)
+      ? `No, ${toUpper} uses lossless encoding, preserving 100% of the visual or acoustic fidelity present in the ${fromUpper} source.`
+      : toUpper === 'CSV' || toUpper === 'TXT'
+      ? `All text and tabular values from ${fromUpper} are extracted accurately in UTF-8. Decorative formatting, fonts, and formulas are omitted because ${toUpper} stores pure plain data.`
+      : `AllConvert uses high-quality encoding profiles by default so ${toUpper} outputs retain crisp clarity and natural fidelity with minimal perceptual difference.`;
+
+    const optA = isAudioTarget
+      ? 'For music, 256–320 kbps at 44.1/48 kHz preserves studio detail. For voice recordings, lectures, and podcasts, 128–192 kbps gives clear speech with much smaller file sizes.'
+      : isVideoTarget
+      ? 'Use the default H.264/MP4 profile with original resolution and AAC audio for universal playback in web browsers, mobile devices, and desktop media players.'
+      : isImageTarget
+      ? (toUpper === 'ICO'
+        ? 'Upload a square transparent PNG (256×256 or 512×512 px) so your favicon or Windows icon stays sharp on high-DPI displays.'
+        : 'A 90%–100% quality setting is ideal for JPG photos, 80%–85% for web-ready WebP, and PNG when lossless edges or transparency are required.')
+      : 'Use standard UTF-8 export defaults for reliable character encoding in Excel, Google Sheets, databases, and text editors without garbled symbols.';
+
+    const devQ = isDocTarget
+      ? `Which apps and systems can open the converted ${toUpper} file?`
+      : isImageTarget
+      ? `Which programs and devices support the converted ${toUpper} image?`
+      : `Which devices and media players will open the converted ${toUpper} file?`;
+
+    const devA = isDocTarget
+      ? `The resulting ${toUpper} file opens seamlessly in Microsoft Office, Excel, LibreOffice, Google Docs/Sheets, VS Code, standard text editors, and data pipelines on Windows, macOS, Linux, iOS, and Android.`
+      : isImageTarget
+      ? `The converted ${toUpper} file opens natively in built-in photo viewers on Windows, macOS, iOS, and Android, all modern web browsers, and graphic editors such as Photoshop, Figma, and GIMP.`
+      : `The resulting ${toUpper} file plays natively across Windows, macOS, iOS (iPhone/iPad), Android, Linux, modern browsers, in-car multimedia systems, and smart TVs.`;
+
     return [
+      { q: `What is the key difference between ${fromUpper} and ${toUpper}?`, a: diffA },
+      { q: `Is there any quality or data loss when converting ${fromUpper} to ${toUpper}?`, a: lossA },
+      { q: `What are the recommended settings for converting to ${toUpper}?`, a: optA },
+      { q: devQ, a: devA },
       {
-        q: `What is the key difference between ${fromUpper} and ${toUpper}?`,
-        a: `${fromUpper} and ${toUpper} serve distinct technical objectives. While ${fromUpper} is tailored for specific capture workflows or archival retention, ${toUpper} delivers maximum cross-platform interoperability, refined compression efficiency, and hassle-free editing on modern systems.`,
-      },
-      {
-        q: `Is there any noticeable quality loss during ${fromUpper} to ${toUpper} conversion?`,
-        a: `AllConvert applies high-fidelity transcoding algorithms. For lossless targets (such as PNG or WAV), data preservation is 100% bit-exact. For lossy targets (like MP3 or JPG), our default maximum quality settings ensure that acoustic or visual differences remain imperceptible to human senses.`,
-      },
-      {
-        q: `What are the recommended settings for converting to ${toUpper}?`,
-        a: `For audio, we advise selecting 320 kbps for studio music or 192 kbps for spoken word podcasts. For images, a quality setting of 90%–100% retains crystal-clear sharpness. Default conversion profiles are already optimized for immediate, seamless use.`,
-      },
-      {
-        q: `Which devices, operating systems, and media players will open the converted ${toUpper} file?`,
-        a: `The resulting ${toUpper} file enjoys universal compatibility across Windows, macOS, iOS (iPhone/iPad), Android, Linux, native media players, modern web browsers, in-car stereos, and smart televisions.`,
-      },
-      {
-        q: `Is my personal data safe during this conversion?`,
-        a: `Absolutely 100% secure. AllConvert utilizes client-side WebAssembly technology. Your files are processed locally inside your browser's RAM and never get transmitted or stored on any external web servers.`,
+        q: 'Is my personal data safe during this conversion?',
+        a: "Absolutely 100% secure. AllConvert runs client-side via WebAssembly. Your files stay inside your browser's local RAM and are never uploaded or stored on any external servers.",
       },
     ];
   }
 
   if (lang === 'zh') {
+    const diffA = isVideoToAudio
+      ? `${fromUpper} 是包含画面与音轨的视频容器，文件体积较大；转换为 ${toUpper} 可直接提取纯净音频流，将体积缩小 10–20 倍，方便随时收听。`
+      : isDocTarget
+      ? `${fromUpper} 与 ${toUpper} 服务于不同的办公与数据处理场景：${fromUpper} 侧重原始排版或嵌套结构，而 ${toUpper} 便于在表格软件、文本编辑器及分析脚本中直接编辑与导入。`
+      : isImageTarget
+      ? `${fromUpper} 与 ${toUpper} 面向不同的图像应用：${fromUpper} 多用于原始拍摄、网页高压缩或固定文档页面，而 ${toUpper} 在各类操作系统、设计软件和网站上传中具有极佳兼容性。`
+      : `${fromUpper} 与 ${toUpper} 针对不同播放环境设计，转换为 ${toUpper} 可获得更广泛的设备兼容性和更理想的压缩效率。`;
+
+    const lossA = ['PNG', 'WAV', 'FLAC'].includes(toUpper)
+      ? `不会。${toUpper} 采用无损编码，可 100% 精准保留 ${fromUpper} 原文件中的全部画质或音质细节。`
+      : toUpper === 'CSV' || toUpper === 'TXT'
+      ? `${fromUpper} 中的文本和表格数据会以 UTF-8 编码精准提取；由于 ${toUpper} 仅保存纯数据，字体样式、颜色及公式不会被保留。`
+      : `AllConvert 默认采用高保真配置进行转换，确保生成的 ${toUpper} 文件保持清晰锐利，日常使用几乎察觉不到画质或音质损失。`;
+
+    const optA = isAudioTarget
+      ? '音乐建议选择 256–320 kbps 比特率；语音、讲座与播客选择 128–192 kbps 即可兼顾清晰人声与小巧体积。'
+      : isVideoTarget
+      ? '建议使用默认的 H.264/MP4 编码并保持原始分辨率，以确保在浏览器、手机和电脑上流畅兼容播放。'
+      : isImageTarget
+      ? (toUpper === 'ICO'
+        ? '推荐使用 256×256 或 512×512 像素的方形透明 PNG 原图，在高分屏下也能保持图标边缘锐利。'
+        : '照片转为 JPG 建议设为 90%–100% 质量，网页 WebP 建议 80%–85%，需要透明背景或无损清晰度时请选择 PNG。')
+      : '保持默认的 UTF-8 编码导出即可在 Excel、WPS、Google 表格与各类代码编辑器中正确显示中文，避免乱码。';
+
+    const devQ = isDocTarget
+      ? `转换生成的 ${toUpper} 文件可以在哪些软件中打开？`
+      : isImageTarget
+      ? `转换生成的 ${toUpper} 图片支持哪些程序和设备？`
+      : `转换生成的 ${toUpper} 文件可以在哪些设备和播放器上播放？`;
+
+    const devA = isDocTarget
+      ? `生成的 ${toUpper} 文件可在 Microsoft Office、Excel、WPS、LibreOffice、Google 文档/表格、VS Code 以及 Windows、macOS、iOS 和 Android 系统的默认编辑器中直接打开。`
+      : isImageTarget
+      ? `生成的 ${toUpper} 图像可直接通过 Windows、macOS、iOS 和 Android 自带看图工具、主流浏览器及 Photoshop、Figma 等设计软件原生打开。`
+      : `生成的 ${toUpper} 文件可在 Windows、macOS、iOS (iPhone/iPad)、Android、Linux 设备以及浏览器、车载系统和智能电视上原生播放。`;
+
     return [
+      { q: `${fromUpper} 与 ${toUpper} 之间有什么本质区别？`, a: diffA },
+      { q: `从 ${fromUpper} 转换为 ${toUpper} 会损失画质、音质或数据吗？`, a: lossA },
+      { q: `转换为 ${toUpper} 时的最佳推荐参数是什么？`, a: optA },
+      { q: devQ, a: devA },
       {
-        q: `${fromUpper} 与 ${toUpper} 之间有什么本质区别？`,
-        a: `${fromUpper} 与 ${toUpper} 是针对不同应用场景设计的格式。${fromUpper} 通常用于原始素材采集或特定平台，而 ${toUpper} 具备更广泛的通用兼容性、更高的压缩比以及在各类操作系统和设备上的即开即用能力。`,
-      },
-      {
-        q: `从 ${fromUpper} 转换为 ${toUpper} 会造成画质或音质损失吗？`,
-        a: `AllConvert 采用高保真算法进行转换。若目标格式为无损格式（如 PNG、WAV），则数据保留达到 100% 无损；若目标为高效压缩格式（如 MP3、JPG），系统默认采用最高品质输出，普通感官几乎无法察觉任何差异。`,
-      },
-      {
-        q: `转换为 ${toUpper} 时的最佳推荐参数是什么？`,
-        a: `对于音频，音乐类建议选择 320 kbps 或 256 kbps 比特率，人声播客建议选择 128–192 kbps。对于图像，选择 90%–100% 质量滑块可兼顾清晰度与文件体积。系统默认配置已达最佳平衡状态。`,
-      },
-      {
-        q: `转换生成的 ${toUpper} 文件可以在哪些设备和播放器上打开？`,
-        a: `生成的 ${toUpper} 文件可在 Windows、macOS、iOS (iPhone/iPad)、Android、Linux 手机和电脑以及车载音响、智能电视中原生打开，无需安装额外插件。`,
-      },
-      {
-        q: `在 AllConvert 上转换私人或商务文件安全吗？`,
-        a: `100% 绝对安全。AllConvert 完全基于浏览器端 WebAssembly 技术本地运行，文件仅在您设备的内存中处理，绝不会上传至任何云端服务器，全面守护您的数据隐私。`,
+        q: '在 AllConvert 上转换私人或商务文件安全吗？',
+        a: '100% 绝对安全。AllConvert 完全基于浏览器端 WebAssembly 技术本地运行，文件仅在您设备的内存中处理，绝不会上传至任何云端服务器。',
       },
     ];
   }
 
   if (lang === 'es') {
+    const diffA = isVideoToAudio
+      ? `${fromUpper} es un contenedor de vídeo completo con pista visual y sonido; extraerlo a ${toUpper} conserva únicamente el audio, reduciendo el tamaño entre 10 y 20 veces.`
+      : isDocTarget
+      ? `${fromUpper} y ${toUpper} cumplen distintos flujos de trabajo: ${fromUpper} conserva el diseño fijo o estructuras anidadas, mientras que ${toUpper} facilita la edición en hojas de cálculo, editores de texto e importación de datos.`
+      : isImageTarget
+      ? `${fromUpper} y ${toUpper} están orientados a diferentes usos gráficos: ${fromUpper} prioriza captura móvil, compresión web o página de documento, mientras que ${toUpper} garantiza compatibilidad universal.`
+      : `${fromUpper} y ${toUpper} responden a distintos entornos: convertir a ${toUpper} maximiza la compatibilidad, ligereza y reproducción inmediata en dispositivos actuales.`;
+
+    const lossA = ['PNG', 'WAV', 'FLAC'].includes(toUpper)
+      ? `No, ${toUpper} emplea compresión sin pérdidas (Lossless), preservando el 100% de los detalles del archivo ${fromUpper} original.`
+      : toUpper === 'CSV' || toUpper === 'TXT'
+      ? `Todos los valores de texto y tabla de ${fromUpper} se extraen con precisión en UTF-8; los estilos visuales y fórmulas se omiten porque ${toUpper} almacena datos puros.`
+      : `AllConvert utiliza perfiles de alta fidelidad de forma predeterminada para mantener la máxima nitidez y calidad en el archivo ${toUpper} resultante.`;
+
+    const optA = isAudioTarget
+      ? 'Para música recomendamos 256–320 kbps; para voz, clases y podcasts basta con 128–192 kbps para obtener audio nítido con un tamaño reducido.'
+      : isVideoTarget
+      ? 'Mantenga el perfil estándar H.264/MP4 con la resolución original para asegurar una reproducción fluida en navegadores, móviles y televisores.'
+      : isImageTarget
+      ? (toUpper === 'ICO'
+        ? 'Utilice una imagen PNG cuadrada transparente (256×256 o 512×512 px) para que su favicon o icono de Windows se vea nítido.'
+        : 'Un ajuste de calidad del 90%–100% es ideal para fotos JPG, 80%–85% para WebP web y PNG si necesita transparencia o bordes nítidos.')
+      : 'Use la exportación estándar en UTF-8 para abrir sus datos sin errores de caracteres en Excel, Google Sheets o bases de datos.';
+
+    const devQ = isDocTarget
+      ? `¿En qué programas se abrirá el archivo ${toUpper} convertido?`
+      : isImageTarget
+      ? `¿En qué programas y dispositivos se abrirá la imagen ${toUpper}?`
+      : `¿En qué dispositivos y reproductores se abrirá el archivo ${toUpper}?`;
+
+    const devA = isDocTarget
+      ? `El archivo ${toUpper} se abre sin problemas en Microsoft Office, Excel, LibreOffice, Documentos/Hojas de cálculo de Google, editores de texto y herramientas de análisis en Windows, Mac, Linux, iOS y Android.`
+      : isImageTarget
+      ? `La imagen ${toUpper} es compatible con los visores nativos de Windows, macOS, Android e iPhone, todos los navegadores web y editores gráficos como Photoshop o Figma.`
+      : `El archivo ${toUpper} es compatible con ordenadores Windows y Mac, teléfonos Android e iPhone, navegadores web, sistemas multimedia para automóviles y televisores inteligentes.`;
+
     return [
+      { q: `¿Cuál es la diferencia fundamental entre ${fromUpper} y ${toUpper}?`, a: diffA },
+      { q: `¿Se pierde calidad o información al convertir de ${fromUpper} a ${toUpper}?`, a: lossA },
+      { q: `¿Cuáles son los ajustes óptimos para convertir a ${toUpper}?`, a: optA },
+      { q: devQ, a: devA },
       {
-        q: `¿Cuál es la diferencia fundamental entre ${fromUpper} y ${toUpper}?`,
-        a: `${fromUpper} y ${toUpper} responden a diferentes propósitos tecnológicos. ${fromUpper} se enfoca en captura o edición original, mientras que ${toUpper} ofrece la máxima compatibilidad, ligereza y facilidad de apertura en cualquier dispositivo actual.`,
-      },
-      {
-        q: `¿Se pierde calidad al convertir de ${fromUpper} a ${toUpper}?`,
-        a: `AllConvert utiliza algoritmos de conversión de alta fidelidad. Si el destino es sin pérdidas (como PNG o WAV), la calidad se preserva al 100%. Si es con pérdidas (como MP3 o JPG), la configuración predeterminada garantiza una calidad óptima imperceptible para el oído o la vista.`,
-      },
-      {
-        q: `¿Cuáles son los ajustes óptimos para convertir a ${toUpper}?`,
-        a: `Para audio, recomendamos 320 kbps en música y 192 kbps para voz. Para imágenes, un nivel de compresión del 90% al 100% conserva gran nitidez. Los valores predeterminados ya están calibrados por expertos.`,
-      },
-      {
-        q: `¿En qué dispositivos y reproductores se abrirá el archivo ${toUpper}?`,
-        a: `El archivo ${toUpper} es compatible con el 100% de dispositivos: ordenadores Windows y Mac, teléfonos Android e iPhone, sistemas multimedia para automóviles y televisores inteligentes.`,
-      },
-      {
-        q: `¿Es seguro procesar archivos confidenciales en AllConvert?`,
-        a: `Totalmente seguro. AllConvert funciona mediante WebAssembly en el navegador de su dispositivo: ningún archivo se carga en servidores remotos ni abandona su equipo.`,
+        q: '¿Es seguro procesar archivos confidenciales en AllConvert?',
+        a: 'Totalmente seguro. AllConvert funciona mediante WebAssembly en el navegador de su dispositivo: ningún archivo se carga en servidores remotos ni abandona su equipo.',
       },
     ];
   }
 
-  // German fallback
+  // German
+  const diffA = isVideoToAudio
+    ? `${fromUpper} ist ein vollständiger Videocontainer mit Bild- und Tonspur; die Extraktion nach ${toUpper} speichert nur das Audiosignal und reduziert die Dateigröße um das 10- bis 20-Fache.`
+    : isDocTarget
+    ? `${fromUpper} und ${toUpper} erfüllen unterschiedliche Aufgaben: Während ${fromUpper} festes Layout oder verschachtelte Strukturen bewahrt, ermöglicht ${toUpper} die direkte Bearbeitung in Tabellen, Texteditoren und Datenpipelines.`
+    : isImageTarget
+    ? `${fromUpper} und ${toUpper} sind für verschiedene Grafik-Workflows gedacht: ${fromUpper} fokussiert mobile Aufnahme, Web-Kompression oder Dokumentseiten, während ${toUpper} maximale Kompatibilität in allen Programmen bietet.`
+    : `${fromUpper} und ${toUpper} sind für verschiedene Plattformen optimiert: Die Konvertierung in ${toUpper} sorgt für maximale Interoperabilität und flüssige Wiedergabe.`;
+
+  const lossA = ['PNG', 'WAV', 'FLAC'].includes(toUpper)
+    ? `Nein, ${toUpper} nutzt verlustfreie Kompression (Lossless) und bewahrt 100% der Details der ${fromUpper}-Quelldatei.`
+    : toUpper === 'CSV' || toUpper === 'TXT'
+    ? `Alle Text- und Tabellenwerte aus ${fromUpper} werden exakt in UTF-8 übertragen. Formatierungen, Schriftarten und Formeln entfallen, da ${toUpper} reine Rohdaten speichert.`
+    : `AllConvert nutzt standardmäßig hochwertige Kodierungsprofile, sodass die ${toUpper}-Ausgabe gestochen scharf und detailgetreu bleibt.`;
+
+  const optA = isAudioTarget
+    ? 'Für Musik empfehlen wir 256–320 kbps; für Sprachaufnahmen und Podcasts reichen 128–192 kbps bei deutlich kleinerer Dateigröße.'
+    : isVideoTarget
+    ? 'Verwenden Sie das Standardprofil H.264/MP4 bei Originalauflösung für optimale Wiedergabe in Browsern, auf Smartphones und Desktops.'
+    : isImageTarget
+    ? (toUpper === 'ICO'
+      ? 'Verwenden Sie ein quadratisches transparentes PNG (256×256 oder 512×512 Pixel), damit das Favicon bzw. Windows-Symbol gestochen scharf bleibt.'
+      : 'Eine Qualität von 90%–100% eignet sich ideal für JPG-Fotos, 80%–85% für WebP und PNG bei Bedarf an Transparenz oder verlustfreien Kanten.')
+    : 'Die Standard-UTF-8-Ausgabe sorgt für fehlerfreie Umlaute und Sonderzeichen in Excel, LibreOffice, Google Tabellen und Texteditoren.';
+
+  const devQ = isDocTarget
+    ? `In welchen Programmen lässt sich die konvertierte ${toUpper}-Datei öffnen?`
+    : isImageTarget
+    ? `Auf welchen Geräten und in welchen Programmen öffnet sich das ${toUpper}-Bild?`
+    : `Auf welchen Geräten und Playern lässt sich die konvertierte ${toUpper}-Datei abspielen?`;
+
+  const devA = isDocTarget
+    ? `Die fertige ${toUpper}-Datei öffnet sich problemlos in Microsoft Office, Excel, LibreOffice, Google Docs/Tabellen, Texteditoren und Datenanalyse-Tools auf Windows, macOS, Linux, iOS und Android.`
+    : isImageTarget
+    ? `Das ${toUpper}-Bild wird nativ von Bildbetrachtern unter Windows, macOS, iOS und Android, allen Webbrowsern sowie Grafikprogrammen wie Photoshop, Figma und GIMP unterstützt.`
+    : `Die fertige ${toUpper}-Datei kann auf Windows, macOS, Android, iPhone/iPad, Linux sowie in Webbrowsern, Autoradios und auf Smart-TVs direkt wiedergegeben werden.`;
+
   return [
+    { q: `Was ist der grundlegende Unterschied zwischen ${fromUpper} und ${toUpper}?`, a: diffA },
+    { q: `Geht bei der Konvertierung von ${fromUpper} in ${toUpper} Qualität oder Inhalt verloren?`, a: lossA },
+    { q: `Was sind die optimalen Einstellungen für die Konvertierung in ${toUpper}?`, a: optA },
+    { q: devQ, a: devA },
     {
-      q: `Was ist der grundlegende Unterschied zwischen ${fromUpper} und ${toUpper}?`,
-      a: `${fromUpper} und ${toUpper} wurden für unterschiedliche Zwecke konzipiert. Während ${fromUpper} oft an Aufnahmegeräte gebunden ist, bietet ${toUpper} maximale Interoperabilität, sparsame Dateigrößen und universelle Abspielbarkeit auf allen modernen Systemen.`,
-    },
-    {
-      q: `Geht bei der Konvertierung von ${fromUpper} in ${toUpper} Qualität verloren?`,
-      a: `AllConvert verwendet hochpräzise Transkodierungsroutinen. Bei verlustfreien Zielformaten (wie PNG oder WAV) bleibt die Qualität zu 100% erhalten. Bei komprimierten Formaten (wie MP3 oder JPG) garantiert die voreingestellte Maximalqualität ein unverfälschtes Erlebnis.`,
-    },
-    {
-      q: `Was sind die optimalen Einstellungen für die Konvertierung in ${toUpper}?`,
-      a: `Für Audio empfehlen wir 320 kbps bei Musik und 192 kbps für Sprachaufnahmen. Für Bilder gewährleistet eine Qualität von 90%–100% gestochen scharfe Details. Die Standardwerte sind bereits optimal eingestellt.`,
-    },
-    {
-      q: `Auf welchen Geräten und Playern lässt sich die konvertierte ${toUpper}-Datei öffnen?`,
-      a: `Die fertige ${toUpper}-Datei kann auf allen gängigen Plattformen geöffnet werden: Windows, macOS, Android, iPhone/iPad, Linux sowie auf Smart-TVs und Autoradios.`,
-    },
-    {
-      q: `Sind meine vertraulichen Dateien bei AllConvert sicher?`,
-      a: `Ja, zu 100%. AllConvert arbeitet lokal im Arbeitsspeicher Ihres Browsers mittels WebAssembly. Es werden keinerlei Dateien an externe Server übertragen.`,
+      q: 'Sind meine vertraulichen Dateien bei AllConvert sicher?',
+      a: 'Ja, zu 100%. AllConvert arbeitet lokal im Arbeitsspeicher Ihres Browsers mittels WebAssembly. Es werden keinerlei Dateien an externe Server übertragen.',
     },
   ];
 }

@@ -19,7 +19,8 @@ try {
   esbuild.buildSync({
     entryPoints: [
       path.join(__dirname, '..', 'src', 'lib', 'seoPages.ts'),
-      path.join(__dirname, '..', 'src', 'lib', 'i18n.ts')
+      path.join(__dirname, '..', 'src', 'lib', 'i18n.ts'),
+      path.join(__dirname, '..', 'src', 'lib', 'formatDossier.ts')
     ],
     bundle: true,
     outdir: tmpBundleDir,
@@ -34,9 +35,11 @@ try {
 
 const seoPagesModule = require(path.join(tmpBundleDir, 'seoPages.cjs'));
 const i18nModule = require(path.join(tmpBundleDir, 'i18n.cjs'));
+const formatDossierModule = require(path.join(tmpBundleDir, 'formatDossier.cjs'));
 
 const { POPULAR_SEO_ROUTES, getSeoPageDataBySlug, getLocalizedSeoRoute } = seoPagesModule;
-const { translations } = i18nModule;
+const { translations, formatDirectionLabel } = i18nModule;
+const { getDetailedConversionDossier } = formatDossierModule;
 
 const SUPPORTED_LANGS = ['ru', 'en', 'zh', 'es', 'de'];
 
@@ -82,7 +85,7 @@ const FEATURE_LIST_MAP = {
 };
 
 // Collect all normalized routes
-const routes = new Set(['/', '/privacy', '/terms', '/about', '/guide']);
+const routes = new Set(['/', '/formats', '/privacy', '/terms', '/about', '/guide']);
 
 // Add all routes from POPULAR_SEO_ROUTES
 for (const slug of Object.keys(POPULAR_SEO_ROUTES)) {
@@ -131,7 +134,7 @@ function generateSitemap(routesSet, supportedLangs) {
     } else if (cleanRoute === '/about/') {
       priority = '0.6';
       changefreq = 'monthly';
-    } else if (cleanRoute === '/guide/') {
+    } else if (cleanRoute === '/guide/' || cleanRoute === '/formats/') {
       priority = '0.9';
       changefreq = 'weekly';
     }
@@ -293,6 +296,8 @@ function renderRouteContent(routePath, lang = 'ru') {
     : `https://allconvert.ru/${lang}${normalizedRoute}`;
 
   const homeHref = getLocPath('/', lang);
+  const formatsHref = getLocPath('/formats', lang);
+  const guideHref = getLocPath('/guide', lang);
   const privacyHref = getLocPath('/privacy', lang);
   const termsHref = getLocPath('/terms', lang);
   const aboutHref = getLocPath('/about', lang);
@@ -309,14 +314,34 @@ function renderRouteContent(routePath, lang = 'ru') {
     };
     const keywords = keywordsDict[lang] || keywordsDict.ru;
 
+    const featuredSlugs = [
+      'heic-to-jpg', 'png-to-jpg', 'webp-to-jpg', 'pdf-to-word',
+      'mp4-to-mp3', 'mov-to-mp3', 'wav-to-mp3', 'xlsx-to-csv',
+      'pdf-to-txt', 'avif-to-jpg', 'pdf-to-png', 'mov-to-mp4'
+    ];
+    const featuredLinksHtml = featuredSlugs
+      .map((slug) => POPULAR_SEO_ROUTES[slug])
+      .filter(Boolean)
+      .map((route) => {
+        const href = getLocPath(`/convert/${route.slug}`, lang);
+        const label = formatDirectionLabel(route.fromFormat, route.toFormat, undefined, lang);
+        return `<a href="${href}" style="display:inline-block;padding:0.5rem 0.875rem;border-radius:0.75rem;background:#1e293b;color:#e2e8f0;text-decoration:none;border:1px solid #334155;">${escapeHtml(label)}</a>`;
+      })
+      .join(' ');
+
     const bodyContent = `
-      <header style="padding:1rem;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;">
+      <header style="padding:1rem;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
         <a href="${homeHref}" style="font-weight:bold;font-size:1.25rem;color:#fff;text-decoration:none;">All<span style="color:#38bdf8;">Convert</span></a>
-        <nav><a href="${privacyHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#94a3b8;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
+        <nav><a href="${formatsHref}" style="color:#38bdf8;margin-right:1rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${guideHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.guideBtn)}</a><a href="${privacyHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#94a3b8;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
       </header>
       <main style="max-width:1200px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;color:#f8fafc;">
         <h1 style="font-size:2rem;font-weight:800;margin-bottom:0.5rem;">${escapeHtml(t.appName)} — ${escapeHtml(t.appSub)}</h1>
         <p style="font-size:1.125rem;color:#cbd5e1;margin-bottom:2rem;">${escapeHtml(t.mainSubtitle)}</p>
+        <section style="margin-bottom:2rem;">
+          <h2 style="font-size:1.125rem;font-weight:700;color:#e2e8f0;margin-bottom:0.75rem;">${escapeHtml(t.popularDirectionsTitle)}</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${featuredLinksHtml}</div>
+          <p style="margin-top:0.875rem;"><a href="${formatsHref}" style="color:#38bdf8;font-weight:600;text-decoration:none;">${escapeHtml(t.allFormatsCta)} →</a></p>
+        </section>
         <section style="background:#1e293b;padding:1.5rem;border-radius:1rem;margin-bottom:2rem;">
           <h2 style="font-size:1.25rem;font-weight:700;color:#38bdf8;margin-bottom:0.5rem;">${escapeHtml(t.noAuthTitle)}</h2>
           <p style="color:#94a3b8;">${escapeHtml(t.noAuthDesc)}</p>
@@ -333,10 +358,76 @@ function renderRouteContent(routePath, lang = 'ru') {
         </section>
       </main>
       <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;">
+        <nav style="margin-bottom:0.75rem;"><a href="${formatsHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
         <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
       </footer>
     `;
     return { lang, title, description, keywords, canonicalUrl, bodyContent };
+  }
+
+  if (routePath === '/formats') {
+    const title = `${t.formatsCatalogTitle} — AllConvert`;
+    const description = t.formatsCatalogSubtitle;
+    const keywords = `${t.formatsCatalogTitle}, AllConvert`;
+    const allRoutes = Object.values(POPULAR_SEO_ROUTES);
+    const categories = [
+      { id: 'image', title: t.sectorImage },
+      { id: 'audio', title: t.sectorAudio },
+      { id: 'video', title: t.sectorVideo },
+      { id: 'document', title: t.sectorDoc },
+    ];
+
+    const sectionsHtml = categories.map((cat) => {
+      const catRoutes = allRoutes.filter((r) => r.category === cat.id);
+      if (catRoutes.length === 0) return '';
+      const cardsHtml = catRoutes.map((route) => {
+        const localized = getLocalizedSeoRoute(route, lang);
+        const href = getLocPath(`/convert/${route.slug}`, lang);
+        const label = formatDirectionLabel(route.fromFormat, route.toFormat, undefined, lang);
+        return `<a href="${href}" style="display:block;background:#1e293b;padding:1rem;border-radius:0.75rem;text-decoration:none;border:1px solid #334155;"><strong style="color:#38bdf8;display:block;margin-bottom:0.25rem;">${escapeHtml(label)}</strong><span style="font-size:0.875rem;color:#94a3b8;">${escapeHtml(localized.subtitle)}</span></a>`;
+      }).join('');
+
+      return `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;color:#fff;margin-bottom:1rem;">${escapeHtml(cat.title)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;">${cardsHtml}</div></section>`;
+    }).join('');
+
+    const bodyContent = `
+      <header style="padding:1rem;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;">
+        <a href="${homeHref}" style="font-weight:bold;font-size:1.25rem;color:#fff;text-decoration:none;">All<span style="color:#38bdf8;">Convert</span></a>
+        <nav><a href="${guideHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.guideBtn)}</a><a href="${privacyHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${aboutHref}" style="color:#94a3b8;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
+      </header>
+      <main style="max-width:1100px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;color:#f8fafc;">
+        <nav style="font-size:0.875rem;color:#94a3b8;margin-bottom:1.5rem;"><a href="${homeHref}" style="color:#38bdf8;">${escapeHtml(t.homeBreadcrumb)}</a> / <span>${escapeHtml(t.formatsCatalogBreadcrumb)}</span></nav>
+        <h1 style="font-size:2.25rem;font-weight:800;margin-bottom:0.75rem;">${escapeHtml(t.formatsCatalogTitle)}</h1>
+        <p style="font-size:1.125rem;color:#cbd5e1;margin-bottom:2rem;line-height:1.6;">${escapeHtml(t.formatsCatalogSubtitle)}</p>
+        ${sectionsHtml}
+      </main>
+      <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
+        <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
+      </footer>
+    `;
+
+    const additionalJsonLd = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+          {
+            '@type': 'ListItem',
+            'position': 1,
+            'name': t.homeBreadcrumb,
+            'item': `https://allconvert.ru${homeHref}`
+          },
+          {
+            '@type': 'ListItem',
+            'position': 2,
+            'name': t.formatsCatalogBreadcrumb,
+            'item': canonicalUrl
+          }
+        ]
+      }
+    ];
+
+    return { lang, title, description, keywords, canonicalUrl, bodyContent, additionalJsonLd };
   }
 
   if (routePath === '/privacy') {
@@ -476,6 +567,22 @@ function renderRouteContent(routePath, lang = 'ru') {
     const slug = routePath.replace('/convert/', '');
     const rawData = getSeoPageDataBySlug(slug);
     const seoData = getLocalizedSeoRoute(rawData, lang);
+    const dossier = getDetailedConversionDossier(
+      seoData.fromFormat,
+      seoData.toFormat,
+      seoData.category,
+      lang
+    );
+
+    // Combine dossier FAQs with route-specific FAQs without duplicates
+    const allFaqs = [...(dossier.faqs || [])];
+    if (seoData.faqs && seoData.faqs.length > 0) {
+      seoData.faqs.forEach((customFaq) => {
+        if (!allFaqs.some((item) => item.q.toLowerCase() === customFaq.q.toLowerCase())) {
+          allFaqs.push(customFaq);
+        }
+      });
+    }
 
     const title = seoData.title;
     const description = seoData.metaDescription;
@@ -497,13 +604,52 @@ function renderRouteContent(routePath, lang = 'ru') {
       ? seoData.features.map(f => `<div style="background:#1e293b;padding:1rem;border-radius:0.75rem;"><h3 style="font-weight:bold;color:#f8fafc;margin-bottom:0.25rem;">${escapeHtml(f.title)}</h3><p style="font-size:0.875rem;color:#94a3b8;">${escapeHtml(f.text)}</p></div>`).join('')
       : '';
 
-    const faqsHtml = seoData.faqs
-      ? seoData.faqs.map(faq => `<details style="background:#1e293b;padding:1rem;border-radius:0.75rem;margin-bottom:0.5rem;"><summary style="font-weight:bold;color:#f8fafc;cursor:pointer;">${escapeHtml(faq.q)}</summary><p style="margin-top:0.5rem;color:#cbd5e1;font-size:0.875rem;">${escapeHtml(faq.a)}</p></details>`).join('')
+    const renderProfileHtml = (profile) => {
+      if (!profile) return '';
+      const prosList = (profile.pros || []).map((p) => `<li>${escapeHtml(p)}</li>`).join('');
+      const consList = (profile.cons || []).map((c) => `<li>${escapeHtml(c)}</li>`).join('');
+      const specs = profile.technicalSpecs || {};
+      return `
+        <div style="background:#1e293b;padding:1.25rem;border-radius:0.75rem;margin-bottom:1.25rem;">
+          <h3 style="font-size:1.125rem;font-weight:bold;color:#38bdf8;margin-bottom:0.5rem;">${escapeHtml(profile.fullName)} (${escapeHtml(profile.name)})</h3>
+          <p style="color:#cbd5e1;line-height:1.6;margin-bottom:0.75rem;">${escapeHtml(profile.definition)}</p>
+          <p style="color:#94a3b8;line-height:1.6;margin-bottom:0.75rem;">${escapeHtml(profile.applications)}</p>
+          <ul style="color:#cbd5e1;font-size:0.875rem;padding-left:1.25rem;margin-bottom:0.75rem;">
+            ${specs.compression ? `<li>${escapeHtml(specs.compression)}</li>` : ''}
+            ${specs.bitDepthOrColor ? `<li>${escapeHtml(specs.bitDepthOrColor)}</li>` : ''}
+            ${specs.sampleRateOrResolution ? `<li>${escapeHtml(specs.sampleRateOrResolution)}</li>` : ''}
+            ${specs.channelsOrAlpha ? `<li>${escapeHtml(specs.channelsOrAlpha)}</li>` : ''}
+            ${specs.standards ? `<li>${escapeHtml(specs.standards)}</li>` : ''}
+          </ul>
+          ${prosList ? `<ul style="color:#86efac;font-size:0.875rem;padding-left:1.25rem;margin-bottom:0.5rem;">${prosList}</ul>` : ''}
+          ${consList ? `<ul style="color:#fda4af;font-size:0.875rem;padding-left:1.25rem;">${consList}</ul>` : ''}
+        </div>
+      `;
+    };
+
+    const dossierHtml = `
+      <section style="margin:2rem 0;">
+        <h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">${escapeHtml(t.aboutFormatTitle(seoData.fromFormat, seoData.toFormat))}</h2>
+        ${renderProfileHtml(dossier.fromProfile)}
+        ${renderProfileHtml(dossier.toProfile)}
+      </section>
+    `;
+
+    const faqsHtml = allFaqs.length > 0
+      ? allFaqs.map(faq => `<details open style="background:#1e293b;padding:1rem;border-radius:0.75rem;margin-bottom:0.5rem;"><summary style="font-weight:bold;color:#f8fafc;cursor:pointer;">${escapeHtml(faq.q)}</summary><p style="margin-top:0.5rem;color:#cbd5e1;font-size:0.875rem;">${escapeHtml(faq.a)}</p></details>`).join('')
+      : '';
+
+    const relatedRoutes = Object.values(POPULAR_SEO_ROUTES)
+      .filter((r) => r.slug !== seoData.slug && r.category === seoData.category)
+      .slice(0, 6);
+    const relatedHtml = relatedRoutes.length > 0
+      ? `<section style="margin:2rem 0;"><h2 style="font-size:1.25rem;font-weight:bold;margin-bottom:0.75rem;">${escapeHtml(t.relatedDirectionsTitle)}</h2><div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${relatedRoutes.map((rel) => `<a href="${getLocPath(`/convert/${rel.slug}`, lang)}" style="padding:0.5rem 0.875rem;border-radius:0.75rem;background:#1e293b;color:#38bdf8;text-decoration:none;border:1px solid #334155;">${escapeHtml(formatDirectionLabel(rel.fromFormat, rel.toFormat, undefined, lang))}</a>`).join(' ')}</div><p style="margin-top:0.75rem;"><a href="${formatsHref}" style="color:#38bdf8;">${escapeHtml(t.allFormatsCta)} →</a></p></section>`
       : '';
 
     const bodyContent = `
-      <header style="padding:1rem;background:#0f172a;color:#fff;">
+      <header style="padding:1rem;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;">
         <a href="${homeHref}" style="font-weight:bold;font-size:1.25rem;color:#fff;text-decoration:none;">All<span style="color:#38bdf8;">Convert</span></a>
+        <nav><a href="${formatsHref}" style="color:#38bdf8;margin-right:1rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#94a3b8;">${escapeHtml(t.privacyPolicy)}</a></nav>
       </header>
       <main style="max-width:1000px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;color:#f8fafc;">
         <nav style="font-size:0.875rem;color:#94a3b8;margin-bottom:1.5rem;"><a href="${homeHref}" style="color:#38bdf8;">AllConvert</a> / <span>${escapeHtml(seoData.fromFormat)} → ${escapeHtml(seoData.toFormat)}</span></nav>
@@ -512,13 +658,18 @@ function renderRouteContent(routePath, lang = 'ru') {
         
         ${seoData.descriptionParagraphs ? seoData.descriptionParagraphs.map(p => `<p style="margin-bottom:1rem;color:#94a3b8;line-height:1.6;">${escapeHtml(p)}</p>`).join('') : ''}
 
-        ${stepsHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">${escapeHtml(seoData.fromFormat)} → ${escapeHtml(seoData.toFormat)}</h2><ol style="padding-left:1.25rem;color:#cbd5e1;">${stepsHtml}</ol></section>` : ''}
+        ${stepsHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">${escapeHtml(t.howToConvertStepsTitle(seoData.fromFormat, seoData.toFormat))}</h2><ol style="padding-left:1.25rem;color:#cbd5e1;">${stepsHtml}</ol></section>` : ''}
 
         ${featuresHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">AllConvert</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;">${featuresHtml}</div></section>` : ''}
 
-        ${faqsHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">FAQ</h2><div>${faqsHtml}</div></section>` : ''}
+        ${dossierHtml}
+
+        ${faqsHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">${escapeHtml(t.faqTitle)}</h2><div>${faqsHtml}</div></section>` : ''}
+
+        ${relatedHtml}
       </main>
       <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
+        <nav style="margin-bottom:0.75rem;"><a href="${formatsHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
         <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
       </footer>
     `;
@@ -544,11 +695,11 @@ function renderRouteContent(routePath, lang = 'ru') {
       }
     ];
 
-    if (seoData.faqs && seoData.faqs.length > 0) {
+    if (allFaqs.length > 0) {
       additionalJsonLd.push({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        'mainEntity': seoData.faqs.map(faq => ({
+        'mainEntity': allFaqs.map(faq => ({
           '@type': 'Question',
           'name': faq.q,
           'acceptedAnswer': {

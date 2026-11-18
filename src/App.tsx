@@ -18,12 +18,13 @@ import { InfoSection } from './components/InfoSection';
 import { SeoConversionPage } from './components/SeoConversionPage';
 import { LegalPages } from './components/LegalPages';
 import { GuidePage } from './components/GuidePage';
+import { FormatsCatalogPage } from './components/FormatsCatalogPage';
 import { useConverterStore } from './store/useConverterStore';
 import { getTranslation, getLocalizedPath } from './lib/i18n';
 import { getSeoPageDataBySlug, SeoConversionRoute, getLocalizedSeoRoute } from './lib/seoPages';
 import { Lock, CheckCircle2 } from 'lucide-react';
 
-export type RouteType = 'home' | 'convert' | 'privacy' | 'terms' | 'about' | 'guide';
+export type RouteType = 'home' | 'convert' | 'formats' | 'privacy' | 'terms' | 'about' | 'guide';
 
 export interface RouteState {
   type: RouteType;
@@ -53,6 +54,7 @@ function getRouteStateFromPath(): RouteState {
   // Strip language prefix if present (e.g. zh/convert/ -> convert/ or zh -> '')
   rawPath = rawPath.replace(/^(ru|en|zh|es|de)(\/|$)/, '');
 
+  if (rawPath === 'formats') return { type: 'formats', slug: 'formats' };
   if (rawPath === 'privacy') return { type: 'privacy', slug: 'privacy' };
   if (rawPath === 'terms') return { type: 'terms', slug: 'terms' };
   if (rawPath === 'about' || rawPath === 'contact' || rawPath === 'contacts') return { type: 'about', slug: 'about' };
@@ -67,6 +69,7 @@ function getRouteStateFromPath(): RouteState {
 
   let rawHash = window.location.hash.replace(/^#+|\/+$/g, '');
   rawHash = rawHash.replace(/^(ru|en|zh|es|de)(\/|$)/, '');
+  if (rawHash === 'formats') return { type: 'formats', slug: 'formats' };
   if (rawHash === 'privacy') return { type: 'privacy', slug: 'privacy' };
   if (rawHash === 'terms') return { type: 'terms', slug: 'terms' };
   if (rawHash === 'about' || rawHash === 'contact' || rawHash === 'contacts') return { type: 'about', slug: 'about' };
@@ -175,7 +178,9 @@ export default function App() {
     // Determine current canonical URL path
     const rawBasePath = (routeState.type === 'convert' && routeState.slug)
       ? `/convert/${routeState.slug}/`
-      : (routeState.type === 'privacy' ? '/privacy/' : (routeState.type === 'terms' ? '/terms/' : (routeState.type === 'about' ? '/about/' : (routeState.type === 'guide' ? '/guide/' : '/'))));
+      : (routeState.type === 'formats'
+        ? '/formats/'
+        : (routeState.type === 'privacy' ? '/privacy/' : (routeState.type === 'terms' ? '/terms/' : (routeState.type === 'about' ? '/about/' : (routeState.type === 'guide' ? '/guide/' : '/')))));
 
     const canonicalPath = (language === 'ru' || !language)
       ? (rawBasePath === '/' ? 'https://allconvert.ru/' : `https://allconvert.ru${rawBasePath}`)
@@ -247,6 +252,16 @@ export default function App() {
       return;
     }
 
+    if (routeState.type === 'formats') {
+      setSeoData(null);
+      setPresetTargetFormat(null);
+      document.title = `${t.formatsCatalogTitle} — AllConvert`;
+      metaDesc.setAttribute('content', t.formatsCatalogSubtitle);
+      ogTitle.setAttribute('content', `${t.formatsCatalogTitle} — AllConvert`);
+      ogDesc.setAttribute('content', t.formatsCatalogSubtitle);
+      return;
+    }
+
     if (routeState.type === 'guide') {
       setSeoData(null);
       setPresetTargetFormat(null);
@@ -275,7 +290,8 @@ export default function App() {
 
   const handleNavigateRoute = (target: string) => {
     let newPath = '/';
-    if (target === 'privacy' || target === '/privacy') newPath = '/privacy';
+    if (target === 'formats' || target === '/formats') newPath = '/formats';
+    else if (target === 'privacy' || target === '/privacy') newPath = '/privacy';
     else if (target === 'terms' || target === '/terms') newPath = '/terms';
     else if (target === 'about' || target === '/about' || target === 'contact' || target === '/contact' || target === 'contacts' || target === '/contacts') newPath = '/about';
     else if (target === 'guide' || target === '/guide') newPath = '/guide';
@@ -327,6 +343,7 @@ export default function App() {
                 <span className="text-slate-400 dark:text-slate-600">/</span>
                 <span className="font-semibold text-slate-800 dark:text-white bg-white dark:bg-slate-800/80 px-2.5 py-0.5 rounded-lg border border-slate-200/90 dark:border-slate-700/60 shadow-xs">
                   {seoData && t.toDirection(seoData.fromFormat, seoData.toFormat)}
+                  {routeState.type === 'formats' && t.formatsCatalogBreadcrumb}
                   {routeState.type === 'privacy' && t.privacyPolicy}
                   {routeState.type === 'terms' && t.termsOfService}
                   {routeState.type === 'about' && t.aboutUsAndContacts}
@@ -339,7 +356,12 @@ export default function App() {
 
         {/* Main Content Container */}
         <main className="flex-1 pb-16">
-          {routeState.type === 'guide' ? (
+          {routeState.type === 'formats' ? (
+            <FormatsCatalogPage
+              onNavigateRoute={handleNavigateRoute}
+              onNavigateHome={() => handleNavigateRoute('')}
+            />
+          ) : routeState.type === 'guide' ? (
             <GuidePage onNavigateHome={() => handleNavigateRoute('')} />
           ) : routeState.type === 'privacy' || routeState.type === 'terms' || routeState.type === 'about' ? (
             <LegalPages

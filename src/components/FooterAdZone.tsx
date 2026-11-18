@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, FileText, Info } from 'lucide-react';
+import { ShieldCheck, FileText, Info, Layers } from 'lucide-react';
 import { useConverterStore } from '../store/useConverterStore';
 import { getTranslation, getLocalizedPath } from '../lib/i18n';
 
@@ -46,6 +46,14 @@ export const FooterAdZone: React.FC<FooterAdZoneProps> = ({ onNavigateRoute }) =
 
         {/* Footer Navigation Links */}
         <div className="flex flex-wrap items-center justify-center gap-6 font-semibold">
+          <a
+            href={getLocalizedPath('/formats', language)}
+            onClick={(e) => handleLinkClick(e, '/formats')}
+            className="hover:text-blue-400 transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <Layers className="w-4 h-4 text-sky-400" />
+            <span>{t.formatsCatalogLink}</span>
+          </a>
           <a
             href={getLocalizedPath('/privacy', language)}
             onClick={(e) => handleLinkClick(e, '/privacy')}

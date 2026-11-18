@@ -236,6 +236,12 @@ export interface TranslationDictionary {
   infoFaqA3: string;
   infoFaqQ4: string;
   infoFaqA4: string;
+  formatsCatalogLink: string;
+  formatsCatalogTitle: string;
+  formatsCatalogSubtitle: string;
+  formatsCatalogBreadcrumb: string;
+  relatedDirectionsTitle: string;
+  allFormatsCta: string;
 }
 
 const ruDict: TranslationDictionary = {
@@ -473,6 +479,12 @@ const ruDict: TranslationDictionary = {
     infoFaqA3: 'Нет. Сервис полностью готов к работе сразу при открытии страницы. Вам не нужно регистрироваться, входить через Google/Яндекс или скачивать программы. Все библиотеки загружаются один раз в ваш браузер.',
     infoFaqQ4: 'Работает ли сервис без доступа к интернету?',
     infoFaqA4: 'Да! После первоначальной загрузки веб-страницы AllConvert может работать полностью автономно в оффлайн-режиме, так как все модули конвертации сохранены в кэше браузера.',
+    formatsCatalogLink: 'Все форматы',
+    formatsCatalogTitle: 'Каталог форматов и направлений конвертации',
+    formatsCatalogSubtitle: 'Все поддерживаемые конвертации изображений, аудио, видео и документов онлайн в браузере без отправки на сервер.',
+    formatsCatalogBreadcrumb: 'Все форматы',
+    relatedDirectionsTitle: 'Похожие направления конвертации',
+    allFormatsCta: 'Смотреть все форматы',
   };
 
 const enDict: TranslationDictionary = {
@@ -710,6 +722,12 @@ const enDict: TranslationDictionary = {
     infoFaqA3: 'No. The service is ready immediately upon opening the page. No registration, login, or software installation is needed. All libraries load directly into your browser memory.',
     infoFaqQ4: 'Does the service work without an internet connection?',
     infoFaqA4: 'Yes! After the initial page load, AllConvert can work completely offline as all conversion modules are stored locally in your browser cache.',
+    formatsCatalogLink: 'All Formats',
+    formatsCatalogTitle: 'Supported Formats & Conversion Catalog',
+    formatsCatalogSubtitle: 'Browse all online image, audio, video, and document conversion pairs processed 100% locally in your browser.',
+    formatsCatalogBreadcrumb: 'All Formats',
+    relatedDirectionsTitle: 'Related Conversion Tools',
+    allFormatsCta: 'Browse all formats',
   };
 
 export const translations: Record<LanguageCode, TranslationDictionary> = {
@@ -950,6 +968,12 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     infoFaqA3: 'No. El servicio está listo para usarse inmediatamente. No se requiere registro, inicio de sesión ni instalación de software. Todas las bibliotecas se cargan en la memoria del navegador.',
     infoFaqQ4: '¿Funciona el servicio sin conexión a Internet?',
     infoFaqA4: '¡Sí! Después de la carga inicial de la página, AllConvert puede funcionar completamente fuera de línea, ya que todos los módulos de conversión se guardan en la caché de su navegador.',
+    formatsCatalogLink: 'Todos los formatos',
+    formatsCatalogTitle: 'Catálogo de formatos y conversiones',
+    formatsCatalogSubtitle: 'Todas las rutas de conversión en línea para imágenes, audio, vídeo y documentos procesadas 100% localmente en el navegador.',
+    formatsCatalogBreadcrumb: 'Formatos',
+    relatedDirectionsTitle: 'Conversiones relacionadas',
+    allFormatsCta: 'Ver todos los formatos',
   },
   de: {
     appName: 'AllConvert',
@@ -1186,6 +1210,12 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     infoFaqA3: 'Nein. Der Dienst ist sofort einsatzbereit. Keine Registrierung, Anmeldung oder Softwareinstallation erforderlich. Alle Bibliotheken werden direkt geladen.',
     infoFaqQ4: 'Funktioniert der Dienst ohne Internetverbindung?',
     infoFaqA4: 'Ja! Nach dem ersten Laden der Seite kann AllConvert vollständig offline arbeiten, da alle Konvertierungsmodule lokal im Cache gespeichert sind.',
+    formatsCatalogLink: 'Alle Formate',
+    formatsCatalogTitle: 'Katalog aller Formate und Konvertierungen',
+    formatsCatalogSubtitle: 'Alle unterstützten Online-Konvertierungen für Bilder, Audio, Video und Dokumente direkt im Browser ohne Server-Upload.',
+    formatsCatalogBreadcrumb: 'Alle Formate',
+    relatedDirectionsTitle: 'Ähnliche Konvertierungsrichtungen',
+    allFormatsCta: 'Alle Formate anzeigen',
   },
   zh: {
     appName: 'AllConvert',
@@ -1422,6 +1452,12 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     infoFaqA3: '不需要。打开页面即可直接使用，无需注册、登录或下载安装任何软件。所有模块均直接加载至浏览器中。',
     infoFaqQ4: '服务可以在没有网络连接的情况下工作吗？',
     infoFaqA4: '是的！首次加载网页后，AllConvert 即可完全离线工作，因为所有转换模块都已保存在浏览器缓存中。',
+    formatsCatalogLink: '全部格式',
+    formatsCatalogTitle: '支持格式与转换方向目录',
+    formatsCatalogSubtitle: '浏览所有在浏览器本地 100% 离线安全处理的图像、音频、视频与文档在线转换工具。',
+    formatsCatalogBreadcrumb: '全部格式',
+    relatedDirectionsTitle: '相关转换推荐',
+    allFormatsCta: '查看全部格式',
   },
 };
 
