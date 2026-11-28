@@ -10,8 +10,12 @@ import {
 } from '../types/converter';
 import { detectMagicBytes } from '../lib/magicBytes';
 import { getDefaultTargetForCategory, SUPPORTED_FORMATS } from '../lib/formatSpecs';
-import { convertFileClientSide } from '../lib/converterEngine';
+import { convertFileClientSide, isAbortError } from '../lib/converterEngine';
 import { addHistoryRecord, getAllHistoryRecords, clearAllHistoryRecords, deleteHistoryRecord } from '../lib/db';
+import { getTranslation } from '../lib/i18n';
+
+const activeAbortControllers = new Map<string, AbortController>();
+const activeBatchRuns = new Map<symbol, { ids: Set<string> }>();
 
 interface ConverterState {
   // Queue & Selection
@@ -84,6 +88,7 @@ interface ConverterState {
   applyFormatToSelected: (format: string, sector?: ConversionCategory) => void;
   
   startConversion: (id?: string, forceSelectedOnly?: boolean, sector?: ConversionCategory) => Promise<void>;
+  cancelConversion: (id?: string, sector?: ConversionCategory, selectedOnly?: boolean) => void;
   reconvertItem: (id: string, newTargetFormat: string) => Promise<void>;
   
   downloadItem: (id: string) => void;
@@ -222,6 +227,12 @@ export const useConverterStore = create<ConverterState>()(
   },
 
   removeFile: (id) => {
+    const controller = activeAbortControllers.get(id);
+    if (controller) {
+      controller.abort();
+      activeAbortControllers.delete(id);
+    }
+    activeBatchRuns.forEach((run) => run.ids.delete(id));
     set((state) => ({
       queue: state.queue.filter((f) => f.id !== id),
       selectedIds: state.selectedIds.filter((sid) => sid !== id),
@@ -236,6 +247,14 @@ export const useConverterStore = create<ConverterState>()(
     );
     if (itemsToRemove.length === 0) return;
     const removeIds = new Set(itemsToRemove.map((i) => i.id));
+    removeIds.forEach((id) => {
+      const controller = activeAbortControllers.get(id);
+      if (controller) {
+        controller.abort();
+        activeAbortControllers.delete(id);
+      }
+      activeBatchRuns.forEach((run) => run.ids.delete(id));
+    });
     set((state) => ({
       queue: state.queue.filter((f) => !removeIds.has(f.id)),
       selectedIds: state.selectedIds.filter((id) => !removeIds.has(id)),
@@ -243,7 +262,12 @@ export const useConverterStore = create<ConverterState>()(
     get().showToast(`Удалено файлов: ${itemsToRemove.length}`, 'info');
   },
 
-  clearQueue: () => set({ queue: [], selectedIds: [] }),
+  clearQueue: () => {
+    activeAbortControllers.forEach((controller) => controller.abort());
+    activeAbortControllers.clear();
+    activeBatchRuns.forEach((run) => run.ids.clear());
+    set({ queue: [], selectedIds: [] });
+  },
 
   clearCompleted: () =>
     set((state) => ({
@@ -276,7 +300,7 @@ export const useConverterStore = create<ConverterState>()(
       const formatCategory = targetFmtObj ? targetFmtObj.category : null;
 
       const targetItems = queue.filter(
-        (q) => !formatCategory || q.category === formatCategory
+        (q) => q.status !== 'converting' && (!formatCategory || q.category === formatCategory)
       );
       const targetSet = new Set(targetItems.map((i) => i.id));
       set((state) => ({
@@ -301,6 +325,7 @@ export const useConverterStore = create<ConverterState>()(
     const targetItems = queue.filter(
       (q) =>
         selectedIds.includes(q.id) &&
+        q.status !== 'converting' &&
         (!sector || sector === 'all' || q.category === sector) &&
         (!formatCategory || q.category === formatCategory)
     );
@@ -417,82 +442,217 @@ export const useConverterStore = create<ConverterState>()(
       return;
     }
 
-    for (const item of itemsToConvert) {
-      const startTime = Date.now();
-      
-      // Update item status to converting
-      set((state) => ({
-        queue: state.queue.map((q) =>
-          q.id === item.id ? { ...q, status: 'converting', progress: 5, statusText: 'Starting...' } : q
-        ),
-      }));
+    const runKey = Symbol('batch');
+    activeBatchRuns.set(runKey, {
+      ids: new Set(itemsToConvert.map((i) => i.id)),
+    });
 
-      try {
-        const { blob, fileName } = await convertFileClientSide(
-          item,
-          (percent, text) => {
+    try {
+      for (const item of itemsToConvert) {
+        const batchRun = activeBatchRuns.get(runKey);
+        if (!batchRun || !batchRun.ids.has(item.id)) {
+          continue;
+        }
+
+        const latestItem = get().queue.find((q) => q.id === item.id);
+        if (!latestItem || latestItem.status === 'converting' || latestItem.status === 'completed') {
+          continue;
+        }
+
+        const startTime = Date.now();
+        const controller = new AbortController();
+        activeAbortControllers.set(item.id, controller);
+
+        // Update item status to converting
+        set((state) => ({
+          queue: state.queue.map((q) =>
+            q.id === item.id
+              ? { ...q, status: 'converting', progress: 5, statusText: 'Starting...', error: undefined }
+              : q
+          ),
+        }));
+
+        try {
+          const { blob, fileName } = await convertFileClientSide(
+            latestItem,
+            (percent, text) => {
+              if (controller.signal.aborted) return;
+              set((state) => ({
+                queue: state.queue.map((q) =>
+                  q.id === item.id && q.status === 'converting'
+                    ? { ...q, progress: percent, statusText: text }
+                    : q
+                ),
+              }));
+            },
+            controller.signal
+          );
+
+          if (controller.signal.aborted) {
             set((state) => ({
               queue: state.queue.map((q) =>
-                q.id === item.id ? { ...q, progress: percent, statusText: text } : q
+                q.id === item.id
+                  ? { ...q, status: 'idle', progress: 0, statusText: undefined, error: undefined }
+                  : q
+              ),
+            }));
+            continue;
+          }
+
+          if (!get().queue.some((q) => q.id === item.id)) {
+            continue;
+          }
+
+          const durationMs = Date.now() - startTime;
+
+          // Add history log in IndexedDB
+          const historyRecord = {
+            fileName: latestItem.name,
+            originalFormat: latestItem.detectedFormat,
+            targetFormat: latestItem.targetFormat,
+            originalSize: latestItem.size,
+            convertedSize: blob.size,
+            category: latestItem.category,
+            durationMs,
+            timestamp: Date.now(),
+            status: 'success' as const,
+          };
+
+          await addHistoryRecord(historyRecord);
+
+          // Update state
+          set((state) => ({
+            totalConvertedCount: state.totalConvertedCount + 1,
+            totalBytesProcessed: state.totalBytesProcessed + latestItem.size,
+            queue: state.queue.map((q) =>
+              q.id === item.id
+                ? {
+                    ...q,
+                    status: 'completed',
+                    progress: 100,
+                    statusText: 'Converted',
+                    convertedBlob: blob,
+                    convertedName: fileName,
+                    convertedSize: blob.size,
+                    convertedAt: Date.now(),
+                  }
+                : q
+            ),
+          }));
+
+          await get().loadHistoryFromDB();
+        } catch (err: any) {
+          if (controller.signal.aborted || isAbortError(err)) {
+            set((state) => ({
+              queue: state.queue.map((q) =>
+                q.id === item.id
+                  ? {
+                      ...q,
+                      status: 'idle',
+                      progress: 0,
+                      statusText: undefined,
+                      error: undefined,
+                    }
+                  : q
+              ),
+            }));
+          } else {
+            console.error('Conversion error:', err);
+            set((state) => ({
+              queue: state.queue.map((q) =>
+                q.id === item.id
+                  ? {
+                      ...q,
+                      status: 'error',
+                      progress: 0,
+                      statusText: 'Error',
+                      error: err?.message || 'Conversion failed',
+                    }
+                  : q
               ),
             }));
           }
-        );
-
-        const durationMs = Date.now() - startTime;
-
-        // Add history log in IndexedDB
-        const historyRecord = {
-          fileName: item.name,
-          originalFormat: item.detectedFormat,
-          targetFormat: item.targetFormat,
-          originalSize: item.size,
-          convertedSize: blob.size,
-          category: item.category,
-          durationMs,
-          timestamp: Date.now(),
-          status: 'success' as const,
-        };
-
-        await addHistoryRecord(historyRecord);
-
-        // Update state
-        set((state) => ({
-          totalConvertedCount: state.totalConvertedCount + 1,
-          totalBytesProcessed: state.totalBytesProcessed + item.size,
-          queue: state.queue.map((q) =>
-            q.id === item.id
-              ? {
-                  ...q,
-                  status: 'completed',
-                  progress: 100,
-                  statusText: 'Converted',
-                  convertedBlob: blob,
-                  convertedName: fileName,
-                  convertedSize: blob.size,
-                  convertedAt: Date.now(),
-                }
-              : q
-          ),
-        }));
-
-        await get().loadHistoryFromDB();
-      } catch (err: any) {
-        console.error('Conversion error:', err);
-        set((state) => ({
-          queue: state.queue.map((q) =>
-            q.id === item.id
-              ? {
-                  ...q,
-                  status: 'error',
-                  progress: 0,
-                  statusText: 'Error',
-                  error: err?.message || 'Conversion failed',
-                }
-              : q
-          ),
-        }));
+        } finally {
+          if (activeAbortControllers.get(item.id) === controller) {
+            activeAbortControllers.delete(item.id);
+          }
+        }
       }
+    } finally {
+      activeBatchRuns.delete(runKey);
+    }
+  },
+
+  cancelConversion: (id, sector, selectedOnly) => {
+    const { queue, selectedIds, language } = get();
+    const t = getTranslation(language || 'ru');
+
+    if (id) {
+      const controller = activeAbortControllers.get(id);
+      if (controller) {
+        controller.abort();
+        activeAbortControllers.delete(id);
+      }
+      activeBatchRuns.forEach((run) => run.ids.delete(id));
+
+      const targetExists = queue.some((q) => q.id === id && q.status === 'converting');
+      set((state) => ({
+        queue: state.queue.map((q) =>
+          q.id === id && q.status === 'converting'
+            ? {
+                ...q,
+                status: 'idle',
+                progress: 0,
+                statusText: undefined,
+                error: undefined,
+              }
+            : q
+        ),
+      }));
+
+      if (targetExists) {
+        get().showToast(t.conversionCancelledToast(1), 'info');
+      }
+      return;
+    }
+
+    const matchingItems = queue.filter(
+      (q) =>
+        (!sector || sector === 'all' || q.category === sector) &&
+        (!selectedOnly || selectedIds.includes(q.id))
+    );
+    const matchingIdSet = new Set(matchingItems.map((i) => i.id));
+    const convertingTargets = matchingItems.filter((q) => q.status === 'converting');
+
+    activeBatchRuns.forEach((run) => {
+      matchingIdSet.forEach((mid) => run.ids.delete(mid));
+    });
+
+    const cancelledIds = new Set<string>();
+    convertingTargets.forEach((item) => {
+      cancelledIds.add(item.id);
+      const controller = activeAbortControllers.get(item.id);
+      if (controller) {
+        controller.abort();
+        activeAbortControllers.delete(item.id);
+      }
+    });
+
+    if (cancelledIds.size > 0) {
+      set((state) => ({
+        queue: state.queue.map((q) =>
+          cancelledIds.has(q.id)
+            ? {
+                ...q,
+                status: 'idle',
+                progress: 0,
+                statusText: undefined,
+                error: undefined,
+              }
+            : q
+        ),
+      }));
+      get().showToast(t.conversionCancelledToast(cancelledIds.size), 'info');
     }
   },
 

@@ -234,6 +234,12 @@ function waitForCodecDrain(
   });
 }
 
+function createAbortError(message = 'Операция отменена пользователем'): Error {
+  const err = new Error(message);
+  err.name = 'AbortError';
+  return err;
+}
+
 export async function runWebCodecsConversion(
   file: File,
   onUpdate: TelemetryCallback,
@@ -276,6 +282,7 @@ export async function runWebCodecsConversion(
   };
 
   const updateTelemetry = (changes: Partial<LabTelemetry>) => {
+    if (signal?.aborted) return;
     Object.assign(telemetry, changes);
     // Approximate RAM usage if browser supports performance.memory
     if ((performance as any).memory?.usedJSHeapSize) {
@@ -318,7 +325,7 @@ export async function runWebCodecsConversion(
 
   // Feed chunks until metadata is ready (microtask tick avoids background timer throttling)
   while (offset < file.size && !isMp4Ready && !mp4ReadyError) {
-    if (signal?.aborted) throw new Error('Операция отменена пользователем');
+    if (signal?.aborted) throw createAbortError();
     const end = Math.min(offset + CHUNK_SIZE, file.size);
     const chunkBlob = file.slice(offset, end);
     const buffer = await chunkBlob.arrayBuffer();
@@ -448,7 +455,7 @@ export async function runWebCodecsConversion(
       audioDecoder = new (window as any).AudioDecoder({
         output: (audioData: any) => {
           try {
-            if (audioEncoder && audioEncoder.state === 'configured') {
+            if (!signal?.aborted && audioEncoder && audioEncoder.state === 'configured') {
               audioEncoder.encode(audioData);
             }
           } finally {
@@ -505,61 +512,80 @@ export async function runWebCodecsConversion(
     rotationCtx = rotationCanvas.getContext('2d', { alpha: false, desynchronized: true }) as OffscreenCanvasRenderingContext2D;
   }
 
-  // 4. Create VideoEncoder
-  let encodedFramesCount = 0;
-  const videoEncoder = new (window as any).VideoEncoder({
-    output: (chunk: any, meta: any) => {
-      muxer.addVideoChunk(chunk, meta);
-      encodedFramesCount++;
-    },
-    error: (e: any) => {
-      throw new Error(`Ошибка VideoEncoder: ${e.message || e}`);
-    },
-  });
+  // 4. Create VideoEncoder & VideoDecoder with guaranteed cleanup on abort/error
+  let videoEncoder: any = null;
+  let videoDecoder: any = null;
 
-  videoEncoder.configure({
-    codec: vp9CodecString,
-    width: targetWidth,
-    height: targetHeight,
-    bitrate: targetBitrateMbps * 1_000_000,
-    bitrateMode: 'variable',
-    framerate: estimatedFps,
-    hardwareAcceleration: isHw ? 'prefer-hardware' : 'prefer-software',
-  });
-
-  // 5. Create VideoDecoder
-  let decodedFramesCount = 0;
-  const videoDecoder = new (window as any).VideoDecoder({
-    output: (frame: VideoFrame) => {
-      decodedFramesCount++;
-
-      // Rotate frame if needed
-      let frameToEncode = frame;
-      if (rotationCtx && rotationCanvas) {
-        rotationCtx.save();
-        if (rotation === 90) {
-          rotationCtx.translate(targetWidth, 0);
-          rotationCtx.rotate((90 * Math.PI) / 180);
-        } else if (rotation === 180) {
-          rotationCtx.translate(targetWidth, targetHeight);
-          rotationCtx.rotate((180 * Math.PI) / 180);
-        } else if (rotation === 270) {
-          rotationCtx.translate(0, targetHeight);
-          rotationCtx.rotate((270 * Math.PI) / 180);
-        }
-        rotationCtx.drawImage(frame, 0, 0, origWidth, origHeight);
-        rotationCtx.restore();
-
-        frameToEncode = new (window as any).VideoFrame(rotationCanvas, {
-          timestamp: frame.timestamp,
-          duration: frame.duration || undefined,
-        });
-        frame.close(); // release native frame immediately
+  const safeCloseCodec = (codec: any) => {
+    if (codec && codec.state !== 'closed') {
+      try {
+        codec.close();
+      } catch {
+        // ignore close errors during abort cleanup
       }
+    }
+  };
 
-      const keyFrame = decodedFramesCount % (estimatedFps * 2) === 1; // Keyframe every 2 seconds
-      videoEncoder.encode(frameToEncode, { keyFrame });
-      frameToEncode.close(); // release processed frame immediately
+  try {
+    let encodedFramesCount = 0;
+    videoEncoder = new (window as any).VideoEncoder({
+      output: (chunk: any, meta: any) => {
+        if (signal?.aborted) return;
+        muxer.addVideoChunk(chunk, meta);
+        encodedFramesCount++;
+      },
+      error: (e: any) => {
+        throw new Error(`Ошибка VideoEncoder: ${e.message || e}`);
+      },
+    });
+
+    videoEncoder.configure({
+      codec: vp9CodecString,
+      width: targetWidth,
+      height: targetHeight,
+      bitrate: targetBitrateMbps * 1_000_000,
+      bitrateMode: 'variable',
+      framerate: estimatedFps,
+      hardwareAcceleration: isHw ? 'prefer-hardware' : 'prefer-software',
+    });
+
+    // 5. Create VideoDecoder
+    let decodedFramesCount = 0;
+    videoDecoder = new (window as any).VideoDecoder({
+      output: (frame: VideoFrame) => {
+        if (signal?.aborted || !videoEncoder || videoEncoder.state !== 'configured') {
+          frame.close();
+          return;
+        }
+        decodedFramesCount++;
+
+        // Rotate frame if needed
+        let frameToEncode = frame;
+        if (rotationCtx && rotationCanvas) {
+          rotationCtx.save();
+          if (rotation === 90) {
+            rotationCtx.translate(targetWidth, 0);
+            rotationCtx.rotate((90 * Math.PI) / 180);
+          } else if (rotation === 180) {
+            rotationCtx.translate(targetWidth, targetHeight);
+            rotationCtx.rotate((180 * Math.PI) / 180);
+          } else if (rotation === 270) {
+            rotationCtx.translate(0, targetHeight);
+            rotationCtx.rotate((270 * Math.PI) / 180);
+          }
+          rotationCtx.drawImage(frame, 0, 0, origWidth, origHeight);
+          rotationCtx.restore();
+
+          frameToEncode = new (window as any).VideoFrame(rotationCanvas, {
+            timestamp: frame.timestamp,
+            duration: frame.duration || undefined,
+          });
+          frame.close(); // release native frame immediately
+        }
+
+        const keyFrame = decodedFramesCount % (estimatedFps * 2) === 1; // Keyframe every 2 seconds
+        videoEncoder.encode(frameToEncode, { keyFrame });
+        frameToEncode.close(); // release processed frame immediately
 
       // Telemetry update every few frames
       if (decodedFramesCount % 10 === 0 || decodedFramesCount === totalFrames) {
@@ -631,7 +657,7 @@ export async function runWebCodecsConversion(
   // Stream extraction from seek position
   let extractOffset = seekRes ? seekRes.offset : 0;
   while (extractOffset < file.size) {
-    if (signal?.aborted) throw new Error('Операция отменена пользователем');
+    if (signal?.aborted) throw createAbortError();
     const end = Math.min(extractOffset + CHUNK_SIZE, file.size);
     const chunkBlob = file.slice(extractOffset, end);
     const buffer = await chunkBlob.arrayBuffer();
@@ -642,7 +668,7 @@ export async function runWebCodecsConversion(
 
     // Process extracted video samples with backpressure
     while (videoSamplesQueue.length > 0) {
-      if (signal?.aborted) throw new Error('Операция отменена пользователем');
+      if (signal?.aborted) throw createAbortError();
 
       // Backpressure: wait for native dequeue event instead of throttled setTimeout
       if (videoDecoder.decodeQueueSize > 10 || videoEncoder.encodeQueueSize > 10) {
@@ -673,7 +699,7 @@ export async function runWebCodecsConversion(
     // Process extracted audio samples
     if (hasWorkingAudio && audioDecoder && audioDecoder.state === 'configured') {
       while (audioSamplesQueue.length > 0) {
-        if (signal?.aborted) throw new Error('Операция отменена пользователем');
+        if (signal?.aborted) throw createAbortError();
         if (audioDecoder.decodeQueueSize > 20 || audioEncoder.encodeQueueSize > 20) {
           await waitForCodecDrain(
             audioDecoder,
@@ -702,7 +728,7 @@ export async function runWebCodecsConversion(
 
   // Process remaining queued video samples
   while (videoSamplesQueue.length > 0) {
-    if (signal?.aborted) throw new Error('Операция отменена пользователем');
+    if (signal?.aborted) throw createAbortError();
     if (videoDecoder.decodeQueueSize > 10 || videoEncoder.encodeQueueSize > 10) {
       await waitForCodecDrain(
         videoDecoder,
@@ -729,7 +755,7 @@ export async function runWebCodecsConversion(
   // Process remaining queued audio samples
   if (hasWorkingAudio && audioDecoder && audioDecoder.state === 'configured') {
     while (audioSamplesQueue.length > 0) {
-      if (signal?.aborted) throw new Error('Операция отменена пользователем');
+      if (signal?.aborted) throw createAbortError();
       if (audioDecoder.decodeQueueSize > 20 || audioEncoder.encodeQueueSize > 20) {
         await waitForCodecDrain(
           audioDecoder,
@@ -753,37 +779,51 @@ export async function runWebCodecsConversion(
   }
 
   // 7. Flush decoders and encoders
-  updateTelemetry({ stage: 'finalizing', progress: 99, statusMessage: 'Финализация кодировщиков и сборка WebM...' });
-  addLog('Финализация VideoDecoder и VideoEncoder...');
+    if (signal?.aborted) throw createAbortError();
+    updateTelemetry({ stage: 'finalizing', progress: 99, statusMessage: 'Финализация кодировщиков и сборка WebM...' });
+    addLog('Финализация VideoDecoder и VideoEncoder...');
 
-  await videoDecoder.flush();
-  videoDecoder.close();
+    await videoDecoder.flush();
+    safeCloseCodec(videoDecoder);
 
-  await videoEncoder.flush();
-  videoEncoder.close();
+    await videoEncoder.flush();
+    safeCloseCodec(videoEncoder);
 
-  if (hasWorkingAudio && audioDecoder && audioDecoder.state === 'configured') {
-    addLog('Финализация AudioDecoder и AudioEncoder (Opus)...');
-    await audioDecoder.flush();
-    audioDecoder.close();
+    if (hasWorkingAudio && audioDecoder && audioDecoder.state === 'configured') {
+      addLog('Финализация AudioDecoder и AudioEncoder (Opus)...');
+      await audioDecoder.flush();
+      safeCloseCodec(audioDecoder);
+    }
+    if (hasWorkingAudio && audioEncoder && audioEncoder.state === 'configured') {
+      await audioEncoder.flush();
+      safeCloseCodec(audioEncoder);
+    }
+
+    if (signal?.aborted) throw createAbortError();
+
+    // 8. Finalize Muxer and produce result
+    muxer.finalize();
+    const resultBlob = chunkedStorage.toBlob();
+    addLog(`Сборка WebM завершена! Итоговый размер: ${(resultBlob.size / (1024 * 1024)).toFixed(2)} МБ.`);
+
+    updateTelemetry({
+      stage: 'completed',
+      progress: 100,
+      statusMessage: `Конвертация успешно завершена! Создан файл WebM (${(resultBlob.size / (1024 * 1024)).toFixed(2)} МБ).`,
+      outputBlob: resultBlob,
+      outputSizeMb: Number((resultBlob.size / (1024 * 1024)).toFixed(2)),
+    });
+
+    return resultBlob;
+  } finally {
+    safeCloseCodec(videoDecoder);
+    safeCloseCodec(videoEncoder);
+    safeCloseCodec(audioDecoder);
+    safeCloseCodec(audioEncoder);
+    try {
+      mp4boxFile.stop();
+    } catch {
+      // ignore mp4box stop errors
+    }
   }
-  if (hasWorkingAudio && audioEncoder && audioEncoder.state === 'configured') {
-    await audioEncoder.flush();
-    audioEncoder.close();
-  }
-
-  // 8. Finalize Muxer and produce result
-  muxer.finalize();
-  const resultBlob = chunkedStorage.toBlob();
-  addLog(`Сборка WebM завершена! Итоговый размер: ${(resultBlob.size / (1024 * 1024)).toFixed(2)} МБ.`);
-
-  updateTelemetry({
-    stage: 'completed',
-    progress: 100,
-    statusMessage: `Конвертация успешно завершена! Создан файл WebM (${(resultBlob.size / (1024 * 1024)).toFixed(2)} МБ).`,
-    outputBlob: resultBlob,
-    outputSizeMb: Number((resultBlob.size / (1024 * 1024)).toFixed(2)),
-  });
-
-  return resultBlob;
 }

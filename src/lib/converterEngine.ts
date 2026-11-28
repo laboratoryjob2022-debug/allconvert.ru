@@ -279,40 +279,70 @@ export async function getFFmpegInstance(onProgress?: (ratio: number) => void, fo
 /**
  * Main Client-Side Conversion Dispatcher
  */
+export function isAbortError(err: any): boolean {
+  return Boolean(
+    err &&
+      (err.name === 'AbortError' ||
+        err.message === 'ABORTED_BY_USER' ||
+        err.message === 'Операция отменена пользователем')
+  );
+}
+
+function createAbortError(message = 'Операция отменена пользователем'): Error {
+  const err = new Error(message);
+  err.name = 'AbortError';
+  return err;
+}
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) {
+    throw createAbortError();
+  }
+}
+
 export async function convertFileClientSide(
   item: FileItem,
-  onProgress: (percent: number, statusText: string) => void
+  onProgress: (percent: number, statusText: string) => void,
+  signal?: AbortSignal
 ): Promise<{ blob: Blob; fileName: string }> {
+  throwIfAborted(signal);
+
+  const safeProgress = (percent: number, statusText: string) => {
+    if (!signal?.aborted) {
+      onProgress(percent, statusText);
+    }
+  };
+
   const { file, detectedFormat, targetFormat, settings, category } = item;
   const baseName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
 
-  onProgress(10, 'Initializing conversion engine...');
+  safeProgress(10, 'Initializing conversion engine...');
+
+  let result: { blob: Blob; fileName: string };
 
   // ROUTING ACCORDING TO CATEGORY & FORMATS
   if (category === 'video') {
-    return await convertVideo(file, detectedFormat, targetFormat, settings, baseName, onProgress);
+    result = await convertVideo(file, detectedFormat, targetFormat, settings, baseName, safeProgress, signal);
+  } else if (category === 'document' || isDocumentFormat(detectedFormat) || isDocumentTargetFormat(targetFormat)) {
+    // 1. Documents, spreadsheets and structured text targets (including OCR from images)
+    result = await convertDocument(file, detectedFormat, targetFormat, settings, baseName, safeProgress);
+  } else if (category === 'image' || isImageTarget(targetFormat) || targetFormat.toUpperCase() === 'PDF') {
+    // 2. Images and Searchable PDF / raster PDF
+    result = await convertImage(file, detectedFormat, targetFormat, settings, baseName, safeProgress);
+  } else if (category === 'audio' || targetFormat === 'MP3_EXTRACT' || isAudioTarget(targetFormat)) {
+    // 3. Audio conversions and extraction
+    result = await convertAudio(file, detectedFormat, targetFormat, settings, baseName, safeProgress, signal);
+  } else {
+    // Fallback generic conversion
+    safeProgress(50, 'Processing generic blob stream...');
+    const text = await file.text();
+    throwIfAborted(signal);
+    const blob = new Blob([text], { type: 'text/plain' });
+    result = { blob, fileName: `${baseName}.${targetFormat.toLowerCase()}` };
   }
 
-  // 1. Documents, spreadsheets and structured text targets (including OCR from images)
-  if (category === 'document' || isDocumentFormat(detectedFormat) || isDocumentTargetFormat(targetFormat)) {
-    return await convertDocument(file, detectedFormat, targetFormat, settings, baseName, onProgress);
-  }
-
-  // 2. Images and Searchable PDF / raster PDF
-  if (category === 'image' || isImageTarget(targetFormat) || targetFormat.toUpperCase() === 'PDF') {
-    return await convertImage(file, detectedFormat, targetFormat, settings, baseName, onProgress);
-  }
-
-  // 3. Audio conversions and extraction
-  if (category === 'audio' || targetFormat === 'MP3_EXTRACT' || isAudioTarget(targetFormat)) {
-    return await convertAudio(file, detectedFormat, targetFormat, settings, baseName, onProgress);
-  }
-
-  // Fallback generic conversion
-  onProgress(50, 'Processing generic blob stream...');
-  const text = await file.text();
-  const blob = new Blob([text], { type: 'text/plain' });
-  return { blob, fileName: `${baseName}.${targetFormat.toLowerCase()}` };
+  throwIfAborted(signal);
+  return result;
 }
 
 function isDocumentFormat(fmt: string): boolean {
@@ -549,8 +579,10 @@ async function convertAudio(
   targetFormat: string,
   settings: ConversionSettings,
   baseName: string,
-  onProgress: (percent: number, text: string) => void
+  onProgress: (percent: number, text: string) => void,
+  signal?: AbortSignal
 ): Promise<{ blob: Blob; fileName: string }> {
+  throwIfAborted(signal);
   ensureLamejsGlobals();
   const isMp3 = targetFormat === 'MP3' || targetFormat === 'MP3_EXTRACT';
   const isWav = targetFormat === 'WAV';
@@ -560,13 +592,16 @@ async function convertAudio(
   if (isMp3 || isWav || isAiff) {
     onProgress(25, 'Декодирование аудио в памяти браузера...');
     const arrayBuffer = await file.arrayBuffer();
+    throwIfAborted(signal);
     const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
     
     let audioBuffer: AudioBuffer;
     try {
       audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+      throwIfAborted(signal);
     } catch (e) {
       audioCtx.close();
+      if (signal?.aborted || isAbortError(e)) throw createAbortError();
       throw new Error('Не удалось декодировать аудиофайл в браузере.');
     }
 
@@ -578,18 +613,21 @@ async function convertAudio(
         onProgress(60 + Math.round(p * 0.35), `Кодирование MP3 (${p}%)...`);
       });
       audioCtx.close();
+      throwIfAborted(signal);
       onProgress(100, 'Конвертация в MP3 завершена!');
       return { blob: mp3Blob, fileName: `${baseName}.mp3` };
     } else if (isWav) {
       onProgress(70, 'Кодирование 16-bit PCM WAV...');
       const wavBlob = audioBufferToWav(audioBuffer);
       audioCtx.close();
+      throwIfAborted(signal);
       onProgress(100, 'Конвертация в WAV завершена!');
       return { blob: wavBlob, fileName: `${baseName}.wav` };
     } else {
       onProgress(70, 'Кодирование PCM AIFF...');
       const aiffBlob = audioBufferToAiff(audioBuffer);
       audioCtx.close();
+      throwIfAborted(signal);
       onProgress(100, 'Конвертация в AIFF завершена!');
       return { blob: aiffBlob, fileName: `${baseName}.aiff` };
     }
@@ -604,6 +642,8 @@ async function convertAudio(
     ffmpegInstance = null;
     throw new Error(`Ошибка загрузки FFmpeg WASM: ${err.message || String(err)}`);
   }
+
+  throwIfAborted(signal);
 
   if (!ffmpeg) {
     ffmpegInstance = null;
@@ -675,10 +715,24 @@ async function convertAudio(
   ffmpeg.on('progress', audioProgressHandler);
   ffmpeg.on('log', logHandler);
 
+  let abortedBySignal = false;
+  const onAbort = () => {
+    abortedBySignal = true;
+    try {
+      ffmpegInstance = null;
+      ffmpeg.terminate();
+    } catch {}
+  };
+  signal?.addEventListener('abort', onAbort, { once: true });
+
   try {
+    throwIfAborted(signal);
     await ffmpeg.writeFile(inFileName, await fetchFile(file));
+    throwIfAborted(signal);
     await ffmpeg.exec(ffmpegArgs);
+    throwIfAborted(signal);
     const data = await ffmpeg.readFile(outFileName);
+    throwIfAborted(signal);
 
     const dataBuffer = data instanceof Uint8Array ? data : new TextEncoder().encode(data as string);
     if (!dataBuffer || dataBuffer.byteLength === 0) {
@@ -700,14 +754,21 @@ async function convertAudio(
     onProgress(100, `Конвертация в ${targetFormat} завершена!`);
     return { blob: outBlob, fileName: `${baseName}.${outExt}` };
   } catch (execErr: any) {
+    if (abortedBySignal || signal?.aborted || isAbortError(execErr)) {
+      ffmpegInstance = null;
+      throw createAbortError();
+    }
     console.error(`Ошибка выполнения FFmpeg WASM (${targetFormat}):`, execErr, logs.join('\n'));
     ffmpegInstance = null; // Reset singleton instance on failure
     throw new Error(`Ошибка конвертации в ${targetFormat} через FFmpeg WASM: ${execErr.message || String(execErr)}`);
   } finally {
-    try { ffmpeg.off('progress', audioProgressHandler); } catch (e) {}
-    try { ffmpeg.off('log', logHandler); } catch (e) {}
-    try { await ffmpeg.deleteFile(inFileName); } catch (e) {}
-    try { await ffmpeg.deleteFile(outFileName); } catch (e) {}
+    signal?.removeEventListener('abort', onAbort);
+    if (!abortedBySignal) {
+      try { ffmpeg.off('progress', audioProgressHandler); } catch (e) {}
+      try { ffmpeg.off('log', logHandler); } catch (e) {}
+      try { await ffmpeg.deleteFile(inFileName); } catch (e) {}
+      try { await ffmpeg.deleteFile(outFileName); } catch (e) {}
+    }
   }
 }
 
@@ -1014,8 +1075,10 @@ async function convertVideoToWebmOrMkvWithFallback(
   file: File,
   targetFormat: 'WEBM' | 'MKV',
   baseName: string,
-  onProgress: (percent: number, text: string) => void
+  onProgress: (percent: number, text: string) => void,
+  signal?: AbortSignal
 ): Promise<{ blob: Blob; fileName: string }> {
+  throwIfAborted(signal);
   const outExt = targetFormat.toLowerCase();
   const formatLabel = targetFormat === 'MKV' ? 'Matroska (MKV)' : 'WebM';
 
@@ -1049,8 +1112,9 @@ async function convertVideoToWebmOrMkvWithFallback(
           msg = `Финализация ${formatLabel} контейнера и сохранение...`;
         }
         onProgress(telemetry.progress, msg);
-      });
+      }, signal);
 
+      throwIfAborted(signal);
       console.log(`[ConverterEngine] Успешно завершено через WebCodecs для ${formatLabel}!`);
       // Matroska (MKV) и WebM бинарно EBML совместимы
       const targetBlob = targetFormat === 'MKV'
@@ -1062,6 +1126,9 @@ async function convertVideoToWebmOrMkvWithFallback(
         fileName: `${baseName}.${outExt}`,
       };
     } catch (webcodecsError: any) {
+      if (signal?.aborted || isAbortError(webcodecsError)) {
+        throw createAbortError();
+      }
       console.warn(
         `[ConverterEngine] WebCodecs завершился ошибкой или формат не поддержан GPU, переключаемся на Fallback для ${formatLabel}:`,
         webcodecsError
@@ -1073,8 +1140,11 @@ async function convertVideoToWebmOrMkvWithFallback(
   // 2. Fallback №1 для WEBM: Нативный MediaRecorder
   if (targetFormat === 'WEBM') {
     try {
-      return await convertVideoToWebmNative(file, baseName, onProgress);
+      return await convertVideoToWebmNative(file, baseName, onProgress, signal);
     } catch (nativeErr: any) {
+      if (signal?.aborted || isAbortError(nativeErr)) {
+        throw createAbortError();
+      }
       console.warn(
         '[ConverterEngine] Нативный MediaRecorder завершился ошибкой, переключаемся на Fallback №2 (FFmpeg WASM):',
         nativeErr
@@ -1090,9 +1160,15 @@ async function convertVideoToWebmOrMkvWithFallback(
 async function convertVideoToWebmNative(
   file: File,
   baseName: string,
-  onProgress: (percent: number, text: string) => void
+  onProgress: (percent: number, text: string) => void,
+  signal?: AbortSignal
 ): Promise<{ blob: Blob; fileName: string }> {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(createAbortError());
+      return;
+    }
+
     onProgress(10, 'Подготовка нативного браузерного рендера WebM в оригинальном качестве...');
 
     const video = document.createElement('video');
@@ -1118,6 +1194,8 @@ async function convertVideoToWebmNative(
     let audioCtx: AudioContext | null = null;
     let animFrameId: number | null = null;
     let bgIntervalId: any = null;
+    let mediaRecorderRef: MediaRecorder | null = null;
+    let isAborted = false;
 
     try {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
@@ -1128,7 +1206,23 @@ async function convertVideoToWebmNative(
       console.warn('AudioContext init error:', e);
     }
 
+    const onAbort = () => {
+      if (isAborted) return;
+      isAborted = true;
+      if (mediaRecorderRef && mediaRecorderRef.state !== 'inactive') {
+        try {
+          mediaRecorderRef.ondataavailable = null;
+          mediaRecorderRef.onstop = null;
+          mediaRecorderRef.onerror = null;
+          mediaRecorderRef.stop();
+        } catch {}
+      }
+      cleanup();
+      reject(createAbortError());
+    };
+
     const cleanup = () => {
+      signal?.removeEventListener('abort', onAbort);
       if (animFrameId !== null) cancelAnimationFrame(animFrameId);
       if (bgIntervalId !== null) clearInterval(bgIntervalId);
       URL.revokeObjectURL(videoUrl);
@@ -1139,7 +1233,10 @@ async function convertVideoToWebmNative(
       }
     };
 
+    signal?.addEventListener('abort', onAbort, { once: true });
+
     video.onloadedmetadata = async () => {
+      if (isAborted || signal?.aborted) return;
       try {
         const width = video.videoWidth || 1920;
         const height = video.videoHeight || 1080;
@@ -1227,9 +1324,11 @@ async function convertVideoToWebmNative(
           videoBitsPerSecond: targetBitrate,
           audioBitsPerSecond: 320000,
         });
+        mediaRecorderRef = mediaRecorder;
 
         const chunks: Blob[] = [];
         mediaRecorder.ondataavailable = (e) => {
+          if (isAborted || signal?.aborted) return;
           if (e.data && e.data.size > 0) {
             chunks.push(e.data);
           }
@@ -1237,6 +1336,9 @@ async function convertVideoToWebmNative(
 
         mediaRecorder.onstop = async () => {
           cleanup();
+          if (isAborted || signal?.aborted) {
+            return reject(createAbortError());
+          }
           const rawBlob = new Blob(chunks, { type: 'video/webm' });
           if (rawBlob.size === 0) {
             return reject(new Error('Ошибка записи WebM: сформированный файл пуст.'));
@@ -1249,6 +1351,9 @@ async function convertVideoToWebmNative(
             duration,
             baseName,
           });
+          if (isAborted || signal?.aborted) {
+            return reject(createAbortError());
+          }
 
           onProgress(100, 'Конвертация в WebM завершена!');
           resolve({ blob: finalBlob, fileName: `${baseName}.webm` });
@@ -1256,6 +1361,9 @@ async function convertVideoToWebmNative(
 
         mediaRecorder.onerror = (recorderErr: any) => {
           cleanup();
+          if (isAborted || signal?.aborted) {
+            return reject(createAbortError());
+          }
           reject(new Error(`MediaRecorder error: ${recorderErr.message || String(recorderErr)}`));
         };
 
@@ -1345,13 +1453,19 @@ async function convertVideo(
   targetFormat: string,
   settings: ConversionSettings,
   baseName: string,
-  onProgress: (percent: number, text: string) => void
+  onProgress: (percent: number, text: string) => void,
+  signal?: AbortSignal
 ): Promise<{ blob: Blob; fileName: string }> {
+  throwIfAborted(signal);
+
   // 1. Аппаратный конвейер WebCodecs для WEBM и MKV (Tier 1 GPU)
   if (targetFormat === 'WEBM' || targetFormat === 'MKV') {
     try {
-      return await convertVideoToWebmOrMkvWithFallback(file, targetFormat, baseName, onProgress);
+      return await convertVideoToWebmOrMkvWithFallback(file, targetFormat, baseName, onProgress, signal);
     } catch (tierErr: any) {
+      if (signal?.aborted || isAbortError(tierErr)) {
+        throw createAbortError();
+      }
       if (tierErr.message !== 'WEBCODECS_FALLBACK_TO_FFMPEG') {
         throw tierErr;
       }
@@ -1378,12 +1492,15 @@ async function convertVideo(
     throw new Error(`Ошибка загрузки FFmpeg WASM: ${err.message || String(err)}`);
   }
 
+  throwIfAborted(signal);
+
   if (!ffmpeg) {
     ffmpegInstance = null;
     throw new Error(`Модуль FFmpeg WASM недоступен для транскодирования видео.`);
   }
 
   await cleanupFFmpegMemFS(ffmpeg);
+  throwIfAborted(signal);
 
   const { fetchFile } = await import('@ffmpeg/util');
   const inExt = file.name.split('.').pop() || 'mp4';
@@ -1483,10 +1600,24 @@ async function convertVideo(
   ffmpeg.on('progress', progressHandler);
   ffmpeg.on('log', logHandler);
 
+  let abortedBySignal = false;
+  const onAbort = () => {
+    abortedBySignal = true;
+    try {
+      ffmpegInstance = null;
+      ffmpeg.terminate();
+    } catch {}
+  };
+  signal?.addEventListener('abort', onAbort, { once: true });
+
   try {
+    throwIfAborted(signal);
     await ffmpeg.writeFile(inName, await fetchFile(file));
+    throwIfAborted(signal);
     await ffmpeg.exec(args);
+    throwIfAborted(signal);
     const data = await ffmpeg.readFile(outName);
+    throwIfAborted(signal);
 
     const dataBuffer = data instanceof Uint8Array ? data : new TextEncoder().encode(data as string);
     if (!dataBuffer || dataBuffer.byteLength === 0) {
@@ -1513,15 +1644,22 @@ async function convertVideo(
     onProgress(100, 'Конвертация видео завершена!');
     return { blob, fileName: `${baseName}.${outExt}` };
   } catch (execErr: any) {
+    if (abortedBySignal || signal?.aborted || isAbortError(execErr)) {
+      ffmpegInstance = null;
+      throw createAbortError();
+    }
     console.error(`Ошибка транскодирования видео FFmpeg WASM (${targetFormat}):`, execErr, logs.join('\n'));
     ffmpegInstance = null; // Reset singleton instance on failure
 
     throw new Error(`Ошибка транскодирования видео в ${targetFormat} через FFmpeg WASM: ${execErr.message || String(execErr)}`);
   } finally {
-    try { ffmpeg.off('progress', progressHandler); } catch (e) {}
-    try { ffmpeg.off('log', logHandler); } catch (e) {}
-    try { await ffmpeg.deleteFile(inName); } catch (e) {}
-    try { await ffmpeg.deleteFile(outName); } catch (e) {}
+    signal?.removeEventListener('abort', onAbort);
+    if (!abortedBySignal) {
+      try { ffmpeg.off('progress', progressHandler); } catch (e) {}
+      try { ffmpeg.off('log', logHandler); } catch (e) {}
+      try { await ffmpeg.deleteFile(inName); } catch (e) {}
+      try { await ffmpeg.deleteFile(outName); } catch (e) {}
+    }
   }
 }
 

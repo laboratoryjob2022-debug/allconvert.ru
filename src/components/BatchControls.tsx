@@ -15,6 +15,7 @@ import {
   Sparkles,
   Check,
   Loader2,
+  XCircle,
 } from 'lucide-react';
 
 export const BatchControls: React.FC = () => {
@@ -28,6 +29,7 @@ export const BatchControls: React.FC = () => {
     selectAllItems,
     clearSelection,
     startConversion,
+    cancelConversion,
     downloadSelected,
     removeSelected,
     downloadAllZip,
@@ -64,7 +66,11 @@ export const BatchControls: React.FC = () => {
   const selectedIdleInSector = selectedItemsInSector.filter(
     (q) => q.status === 'idle' || q.status === 'error'
   ).length;
+  const selectedConvertingInSector = selectedItemsInSector.filter(
+    (q) => q.status === 'converting'
+  ).length;
   const totalIdleCount = filteredQueue.filter((q) => q.status === 'idle' || q.status === 'error').length;
+  const convertingInSectorCount = filteredQueue.filter((q) => q.status === 'converting').length;
 
   const firstFileCategory = queue[0]?.category;
   const priorityCategory = activeSector !== 'all' ? activeSector : firstFileCategory;
@@ -231,6 +237,17 @@ export const BatchControls: React.FC = () => {
               <span className="text-white font-bold">{t.convertSelected(selectedIdleInSector)}</span>
             </button>
 
+            {selectedConvertingInSector > 0 && (
+              <button
+                onClick={() => cancelConversion(undefined, activeSector, true)}
+                className="w-full py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 shadow-xs transition-all flex items-center justify-center space-x-2 active:scale-98"
+                title={t.queueCancelTooltip}
+              >
+                <XCircle className="w-4 h-4 shrink-0" />
+                <span>{t.cancelSelected(selectedConvertingInSector)}</span>
+              </button>
+            )}
+
             {/* Secondary Buttons Row: 50/50 Grid */}
             <div className="grid grid-cols-2 gap-2 w-full">
               <button
@@ -311,6 +328,17 @@ export const BatchControls: React.FC = () => {
                 <span className="text-white font-bold">{t.convertSelected(selectedIdleInSector)}</span>
               </button>
 
+              {selectedConvertingInSector > 0 && (
+                <button
+                  onClick={() => cancelConversion(undefined, activeSector, true)}
+                  className="px-3.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs border border-amber-200 hover:border-amber-300 shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer active:scale-95"
+                  title={t.queueCancelTooltip}
+                >
+                  <XCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.cancelSelected(selectedConvertingInSector)}</span>
+                </button>
+              )}
+
               <button
                 onClick={() => downloadSelected(activeSector)}
                 className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-xs flex items-center space-x-1.5 cursor-pointer active:scale-95"
@@ -374,6 +402,17 @@ export const BatchControls: React.FC = () => {
               >
                 <Play className="w-4 h-4 fill-white text-white shrink-0" />
                 <span className="text-white font-bold">{t.convertAll(totalIdleCount)}</span>
+              </button>
+            )}
+
+            {convertingInSectorCount > 0 && (
+              <button
+                onClick={() => cancelConversion(undefined, activeSector)}
+                className="w-full py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 shadow-xs transition-all flex items-center justify-center space-x-2 active:scale-98"
+                title={t.queueCancelTooltip}
+              >
+                <XCircle className="w-4 h-4 shrink-0" />
+                <span>{t.cancelAll(convertingInSectorCount)}</span>
               </button>
             )}
 
@@ -451,6 +490,17 @@ export const BatchControls: React.FC = () => {
                 >
                   <Play className="w-3.5 h-3.5 fill-white text-white" />
                   <span>{t.convertAll(totalIdleCount)}</span>
+                </button>
+              )}
+
+              {convertingInSectorCount > 0 && (
+                <button
+                  onClick={() => cancelConversion(undefined, activeSector)}
+                  className="px-3.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs border border-amber-200 hover:border-amber-300 shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer active:scale-98"
+                  title={t.queueCancelTooltip}
+                >
+                  <XCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.cancelAll(convertingInSectorCount)}</span>
                 </button>
               )}
 

@@ -26,7 +26,8 @@ import {
   X,
   Filter,
   Layers,
-  Archive
+  Archive,
+  XCircle
 } from 'lucide-react';
 
 export const QueueTable: React.FC = () => {
@@ -46,6 +47,7 @@ export const QueueTable: React.FC = () => {
     setTargetFormat,
     removeFile,
     startConversion,
+    cancelConversion,
     reconvertItem,
     downloadItem,
     openShareModal,
@@ -368,22 +370,32 @@ export const QueueTable: React.FC = () => {
                     )}
 
                     {item.status === 'converting' && (
-                      <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
-                        <div className="flex items-center justify-between text-xs mb-1.5">
-                          <span className="text-emerald-600 font-medium flex items-center">
-                            <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin shrink-0" />
-                            <span className="truncate">{item.statusText || t.queueConverting}</span>
-                          </span>
-                          <span className="font-mono text-slate-700 font-bold shrink-0">
-                            {item.progress}%
-                          </span>
+                      <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2.5">
+                        <div>
+                          <div className="flex items-center justify-between text-xs mb-1.5">
+                            <span className="text-emerald-600 font-medium flex items-center min-w-0 mr-2">
+                              <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin shrink-0" />
+                              <span className="truncate">{item.statusText || t.queueConverting}</span>
+                            </span>
+                            <span className="font-mono text-slate-700 font-bold shrink-0">
+                              {item.progress}%
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
+                              style={{ width: `${item.progress}%` }}
+                            />
+                          </div>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
-                            style={{ width: `${item.progress}%` }}
-                          />
-                        </div>
+                        <button
+                          onClick={() => cancelConversion(item.id)}
+                          className="w-full py-1.5 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center justify-center space-x-1.5 transition-colors active:scale-98"
+                          title={t.queueCancelTooltip}
+                        >
+                          <XCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{t.queueCancelAction}</span>
+                        </button>
                       </div>
                     )}
 
@@ -673,6 +685,18 @@ export const QueueTable: React.FC = () => {
                                 title={t.queueShareTooltip}
                               >
                                 <Share2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+
+                            {/* Cancel Active Conversion (keeps file in queue) */}
+                            {item.status === 'converting' && (
+                              <button
+                                onClick={() => cancelConversion(item.id)}
+                                className="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 hover:border-amber-300 shadow-xs transition-colors flex items-center space-x-1 text-xs font-semibold cursor-pointer active:scale-95"
+                                title={t.queueCancelTooltip}
+                              >
+                                <XCircle className="w-3.5 h-3.5 shrink-0" />
+                                <span>{t.queueCancelAction}</span>
                               </button>
                             )}
 

@@ -24,8 +24,11 @@ export interface TranslationDictionary {
   applyFormat: string;
   convertSelected: (count: number) => string;
   deleteSelected: (count: number) => string;
+  cancelSelected: (count: number) => string;
   downloadSelected: (count: number) => string;
   convertAll: (count: number) => string;
+  cancelAll: (count: number) => string;
+  conversionCancelledToast: (count: number) => string;
   downloadAllZip: (count: number) => string;
   searchPlaceholder: string;
   clearSearch: string;
@@ -180,12 +183,14 @@ export interface TranslationDictionary {
   queueTableHeaderStatus: string;
   queueTableHeaderActions: string;
   queueConvertAction: string;
+  queueCancelAction: string;
   queueDownloadAction: string;
   queueRetryAction: string;
   queueReconvertTooltip: string;
   queuePreviewTooltip: string;
   queueShareTooltip: string;
   queueDeleteTooltip: string;
+  queueCancelTooltip: string;
   queuePageSettingsTooltip: string;
   queueClearCompleted: string;
   queueClearAll: string;
@@ -268,8 +273,11 @@ const ruDict: TranslationDictionary = {
     applyFormat: 'Применить формат',
     convertSelected: (count) => `Конвертировать выбранные (${count})`,
     deleteSelected: (count) => `Удалить выбранные (${count})`,
+    cancelSelected: (count) => `Отменить (${count})`,
     downloadSelected: (count) => `Скачать выбранные (${count})`,
     convertAll: (count) => `Конвертировать все (${count})`,
+    cancelAll: (count) => `Отменить все (${count})`,
+    conversionCancelledToast: (count) => count === 1 ? 'Конвертация отменена — можно выбрать другой формат' : `Отменено конвертаций: ${count}`,
     downloadAllZip: (count) => `Скачать ZIP (${count})`,
     searchPlaceholder: 'Поиск файлов в очереди по имени или формату...',
     clearSearch: 'Очистить поиск',
@@ -423,12 +431,14 @@ const ruDict: TranslationDictionary = {
     queueTableHeaderStatus: 'Конвертация & статус',
     queueTableHeaderActions: 'Опции',
     queueConvertAction: 'Конвертировать',
+    queueCancelAction: 'Отменить',
     queueDownloadAction: 'Скачать',
     queueRetryAction: 'Повторить',
     queueReconvertTooltip: 'Переконвертировать в другой формат',
     queuePreviewTooltip: 'Предпросмотр файла',
     queueShareTooltip: 'Поделиться файлом',
     queueDeleteTooltip: 'Удалить из очереди',
+    queueCancelTooltip: 'Отменить конвертацию и сохранить файл в очереди',
     queuePageSettingsTooltip: 'Настройки листов и страниц',
     queueClearCompleted: 'Очистить готовые',
     queueClearAll: 'Очистить очередь',
@@ -511,8 +521,11 @@ const enDict: TranslationDictionary = {
     applyFormat: 'Apply Format',
     convertSelected: (count) => `Convert Selected (${count})`,
     deleteSelected: (count) => `Delete Selected (${count})`,
+    cancelSelected: (count) => `Cancel (${count})`,
     downloadSelected: (count) => `Download Selected (${count})`,
     convertAll: (count) => `Convert All (${count})`,
+    cancelAll: (count) => `Cancel All (${count})`,
+    conversionCancelledToast: (count) => count === 1 ? 'Conversion cancelled — you can choose another format' : `Cancelled conversions: ${count}`,
     downloadAllZip: (count) => `Download All ZIP (${count})`,
     searchPlaceholder: 'Search queue files by name or format...',
     clearSearch: 'Clear Search',
@@ -666,12 +679,14 @@ const enDict: TranslationDictionary = {
     queueTableHeaderStatus: 'Conversion & Status',
     queueTableHeaderActions: 'Options',
     queueConvertAction: 'Convert',
+    queueCancelAction: 'Cancel',
     queueDownloadAction: 'Download',
     queueRetryAction: 'Retry',
     queueReconvertTooltip: 'Re-convert to another format',
     queuePreviewTooltip: 'Preview file',
     queueShareTooltip: 'Share file',
     queueDeleteTooltip: 'Remove from queue',
+    queueCancelTooltip: 'Cancel conversion and keep file in queue',
     queuePageSettingsTooltip: 'Sheet & page settings',
     queueClearCompleted: 'Clear completed',
     queueClearAll: 'Clear queue',
@@ -757,8 +772,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     applyFormat: 'Aplicar formato',
     convertSelected: (count) => `Convertir seleccionados (${count})`,
     deleteSelected: (count) => `Eliminar seleccionados (${count})`,
+    cancelSelected: (count) => `Cancelar (${count})`,
     downloadSelected: (count) => `Descargar seleccionados (${count})`,
     convertAll: (count) => `Convertir todo (${count})`,
+    cancelAll: (count) => `Cancelar todo (${count})`,
+    conversionCancelledToast: (count) => count === 1 ? 'Conversión cancelada: puedes elegir otro formato' : `Conversiones canceladas: ${count}`,
     downloadAllZip: (count) => `Descargar ZIP (${count})`,
     searchPlaceholder: 'Buscar archivos en la cola por nombre...',
     clearSearch: 'Limpiar búsqueda',
@@ -912,12 +930,14 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueTableHeaderStatus: 'Conversión y estado',
     queueTableHeaderActions: 'Opciones',
     queueConvertAction: 'Convertir',
+    queueCancelAction: 'Cancelar',
     queueDownloadAction: 'Descargar',
     queueRetryAction: 'Reintentar',
     queueReconvertTooltip: 'Reconvertir a otro formato',
     queuePreviewTooltip: 'Vista previa del archivo',
     queueShareTooltip: 'Compartir archivo',
     queueDeleteTooltip: 'Eliminar de la cola',
+    queueCancelTooltip: 'Cancelar conversión y mantener el archivo en la cola',
     queuePageSettingsTooltip: 'Configuración de hojas y páginas',
     queueClearCompleted: 'Limpiar completados',
     queueClearAll: 'Limpiar cola',
@@ -999,8 +1019,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     applyFormat: 'Format anwenden',
     convertSelected: (count) => `Ausgewählte konvertieren (${count})`,
     deleteSelected: (count) => `Ausgewählte löschen (${count})`,
+    cancelSelected: (count) => `Abbrechen (${count})`,
     downloadSelected: (count) => `Ausgewählte herunterladen (${count})`,
     convertAll: (count) => `Alle konvertieren (${count})`,
+    cancelAll: (count) => `Alle abbrechen (${count})`,
+    conversionCancelledToast: (count) => count === 1 ? 'Konvertierung abgebrochen — anderes Format wählbar' : `Abgebrochene Konvertierungen: ${count}`,
     downloadAllZip: (count) => `Alle als ZIP (${count})`,
     searchPlaceholder: 'Warteschlange durchsuchen...',
     clearSearch: 'Suche löschen',
@@ -1154,12 +1177,14 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueTableHeaderStatus: 'Konvertierung & Status',
     queueTableHeaderActions: 'Optionen',
     queueConvertAction: 'Konvertieren',
+    queueCancelAction: 'Abbrechen',
     queueDownloadAction: 'Herunterladen',
     queueRetryAction: 'Wiederholen',
     queueReconvertTooltip: 'In anderes Format konvertieren',
     queuePreviewTooltip: 'Dateivorschau',
     queueShareTooltip: 'Datei teilen',
     queueDeleteTooltip: 'Aus Warteschlange entfernen',
+    queueCancelTooltip: 'Konvertierung abbrechen und Datei in Warteschlange behalten',
     queuePageSettingsTooltip: 'Blatt- und Seiteneinstellungen',
     queueClearCompleted: 'Fertige löschen',
     queueClearAll: 'Warteschlange leeren',
@@ -1241,8 +1266,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     applyFormat: '应用格式',
     convertSelected: (count) => `转换选中 (${count})`,
     deleteSelected: (count) => `删除选中 (${count})`,
+    cancelSelected: (count) => `取消 (${count})`,
     downloadSelected: (count) => `下载选中 (${count})`,
     convertAll: (count) => `全部转换 (${count})`,
+    cancelAll: (count) => `全部取消 (${count})`,
+    conversionCancelledToast: (count) => count === 1 ? '已取消转换 — 可重新选择格式' : `已取消转换：${count} 个文件`,
     downloadAllZip: (count) => `打包下载 ZIP (${count})`,
     searchPlaceholder: '在队列中搜索文件...',
     clearSearch: '清除搜索',
@@ -1396,12 +1424,14 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueTableHeaderStatus: '转换与状态',
     queueTableHeaderActions: '选项',
     queueConvertAction: '转换',
+    queueCancelAction: '取消',
     queueDownloadAction: '下载',
     queueRetryAction: '重试',
     queueReconvertTooltip: '重新转换为其他格式',
     queuePreviewTooltip: '预览文件',
     queueShareTooltip: '分享文件',
     queueDeleteTooltip: '从队列中移除',
+    queueCancelTooltip: '取消转换并在队列中保留文件',
     queuePageSettingsTooltip: '工作表与页面设置',
     queueClearCompleted: '清除已完成',
     queueClearAll: '清空队列',
