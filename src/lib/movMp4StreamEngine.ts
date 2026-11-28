@@ -66,12 +66,14 @@ function snapAacBitrate(requestedBps: number): number {
 async function selectVideoTranscodeConfig(
   width: number,
   height: number,
-  targetBitrateBps: number
+  targetBitrateBps: number,
+  frameRate: number
 ): Promise<{
   codec: VideoCodec;
   quality: Quality;
   hardwareAcceleration: 'prefer-hardware' | 'no-preference';
 } | null> {
+  const safeTargetBitrate = Math.max(30_000_000, Math.round(targetBitrateBps));
   const candidates: Array<{
     codec: VideoCodec;
     quality: Quality;
@@ -79,32 +81,42 @@ async function selectVideoTranscodeConfig(
   }> = [
     {
       codec: 'avc',
-      quality: new Quality({ bitrate: targetBitrateBps, bitrateMode: 'variable' }),
+      quality: new Quality({ bitrate: safeTargetBitrate, bitrateMode: 'variable' }),
       hardwareAcceleration: 'prefer-hardware',
     },
     {
       codec: 'avc',
-      quality: new Quality({ bitrate: targetBitrateBps, bitrateMode: 'variable' }),
-      hardwareAcceleration: 'no-preference',
-    },
-    {
-      codec: 'avc',
-      quality: new Quality({ bitrate: Math.min(targetBitrateBps, 30_000_000), bitrateMode: 'variable' }),
-      hardwareAcceleration: 'no-preference',
-    },
-    {
-      codec: 'avc',
-      quality: new Quality('very-high'),
+      quality: new Quality({ bitrate: safeTargetBitrate, bitrateMode: 'variable' }),
       hardwareAcceleration: 'no-preference',
     },
     {
       codec: 'hevc',
-      quality: new Quality({ bitrate: targetBitrateBps, bitrateMode: 'variable' }),
+      quality: new Quality({ bitrate: safeTargetBitrate, bitrateMode: 'variable' }),
       hardwareAcceleration: 'prefer-hardware',
     },
     {
       codec: 'hevc',
-      quality: new Quality({ bitrate: targetBitrateBps, bitrateMode: 'variable' }),
+      quality: new Quality({ bitrate: safeTargetBitrate, bitrateMode: 'variable' }),
+      hardwareAcceleration: 'no-preference',
+    },
+    {
+      codec: 'avc',
+      quality: new Quality({ bitrate: Math.min(safeTargetBitrate, 50_000_000), bitrateMode: 'variable' }),
+      hardwareAcceleration: 'prefer-hardware',
+    },
+    {
+      codec: 'avc',
+      quality: new Quality({ bitrate: Math.min(safeTargetBitrate, 50_000_000), bitrateMode: 'variable' }),
+      hardwareAcceleration: 'no-preference',
+    },
+    {
+      codec: 'avc',
+      quality: new Quality({ bitrate: Math.min(safeTargetBitrate, 30_000_000), bitrateMode: 'variable' }),
+      hardwareAcceleration: 'no-preference',
+    },
+    {
+      codec: 'hevc',
+      quality: new Quality({ bitrate: Math.min(safeTargetBitrate, 30_000_000), bitrateMode: 'variable' }),
       hardwareAcceleration: 'no-preference',
     },
   ];
@@ -114,6 +126,7 @@ async function selectVideoTranscodeConfig(
       const supported = await canEncodeVideo(candidate.codec, {
         width,
         height,
+        frameRate,
         quality: candidate.quality,
         hardwareAcceleration: candidate.hardwareAcceleration,
       });
@@ -291,11 +304,27 @@ export async function runMovMp4StreamConversion(
       (await input.computeDuration()) ??
       0;
 
+    let detectedFps = 30;
+    try {
+      const fpsMetrics = await videoTrack.computeFrameRateMetrics({ targetPacketCount: 128 });
+      const rawFps = fpsMetrics.bestGuessFrameRate || fpsMetrics.averageFrameRate;
+      if (Number.isFinite(rawFps) && rawFps > 0) {
+        detectedFps = Number(rawFps.toFixed(6));
+      }
+    } catch {
+      // Keep default 30 FPS fallback if timestamps cannot be probed
+    }
+
     const trackAvgBitrate = await videoTrack.getAverageBitrate();
     const fileBitrate = durationSec > 0 ? Math.round((file.size * 8) / durationSec) : 30_000_000;
-    const targetVideoBitrate = Math.max(trackAvgBitrate ?? 0, fileBitrate, 30_000_000);
+    const targetVideoBitrate = Math.round(Math.max(trackAvgBitrate ?? 0, fileBitrate, 30_000_000));
 
-    const selectedVideo = await selectVideoTranscodeConfig(encodeWidth, encodeHeight, targetVideoBitrate);
+    const selectedVideo = await selectVideoTranscodeConfig(
+      encodeWidth,
+      encodeHeight,
+      targetVideoBitrate,
+      detectedFps
+    );
     if (!selectedVideo) {
       throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
     }
@@ -388,6 +417,7 @@ export async function runMovMp4StreamConversion(
         codec: selectedVideo.codec,
         quality: selectedVideo.quality,
         hardwareAcceleration: selectedVideo.hardwareAcceleration,
+        frameRate: detectedFps,
         forceTranscode: true,
         keyFrameInterval: 2,
         ...(needsEvenResize ? { width: encodeWidth, height: encodeHeight, fit: 'fill' as const } : {}),
