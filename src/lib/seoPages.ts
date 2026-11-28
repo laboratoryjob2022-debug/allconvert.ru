@@ -3288,6 +3288,1840 @@ export const POPULAR_SEO_ROUTES: Record<string, SeoConversionRoute> = {
         ]
       }
     }
+  },
+  'mp4-to-mov': {
+    slug: 'mp4-to-mov',
+    fromFormat: 'MP4',
+    toFormat: 'MOV',
+    category: 'video',
+    title: 'Конвертер MP4 в MOV онлайн — без потери качества | AllConvert',
+    metaDescription: 'Конвертируйте MP4 в Apple QuickTime MOV прямо в браузере. Аппаратное перекодирование WebCodecs, поддержка больших файлов 1+ ГБ и потоковая запись на диск.',
+    h1: 'Онлайн конвертер MP4 в MOV',
+    subtitle: 'Быстрое преобразование видео MP4 в контейнер Apple QuickTime (MOV) локально в браузере с сохранением исходного разрешения и FPS',
+    descriptionParagraphs: [
+      'Контейнер Apple MOV (QuickTime) является стандартом для видеомонтажа в Final Cut Pro, iMovie, DaVinci Resolve на macOS и воспроизведения в экосистеме Apple. Конвертация MP4 в MOV позволяет без проблем импортировать ролики в профессиональные монтажные проекты.',
+      'AllConvert использует аппаратный движок WebCodecs с потоковой записью на диск: даже тяжелые видео 1–2 ГБ в 2K/4K при 60–120 fps конвертируются локально без переполнения оперативной памяти и без отправки файлов в облако.'
+    ],
+    steps: [
+      { step: 1, title: 'Выберите видео MP4', text: 'Перетащите MP4-файл в зону загрузки или выберите его с диска.' },
+      { step: 2, title: 'Проверьте целевой формат MOV', text: 'Контейнер Apple MOV выбран автоматически. При желании выберите папку сохранения для потоковой записи.' },
+      { step: 3, title: 'Сохраните готовый MOV', text: 'Нажмите «Конвертировать» и получите файл .mov с сохранением четкости и частоты кадров.' }
+    ],
+    features: [
+      { title: '🎬 Поддержка 2K/4K и 120 FPS', text: 'Аппаратный конвейер WebCodecs сохраняет исходное разрешение и высокую частоту кадров.' },
+      { title: '💾 Потоковая запись на диск', text: 'Большие видеофайлы 1.5+ ГБ обрабатываются напрямую на диск без зависания браузера.' },
+      { title: '🔒 100% локально', text: 'Видеоролики никогда не загружаются на сервер и обрабатываются на вашем компьютере.' }
+    ],
+    faqs: [
+      { q: 'Подойдет ли полученный MOV для Final Cut Pro и QuickTime?', a: 'Да, AllConvert формирует стандартный QuickTime-контейнер (.mov) со звуком AAC и совместимой видеодорожкой.' },
+      { q: 'Можно ли конвертировать MP4 размером более 1 ГБ в MOV?', a: 'Да, благодаря потоковому движку WebCodecs в браузерах на базе Chromium поддерживаются файлы объемом более 1 ГБ.' },
+      { q: 'Снизится ли разрешение или частота кадров?', a: 'По умолчанию сохраняются исходные ширина, высота кадра и частота кадров исходного MP4.' }
+    ],
+    translations: {
+      en: {
+        title: 'MP4 to MOV Converter Online Free — Fast & Lossless Quality | AllConvert',
+        metaDescription: 'Convert MP4 videos to Apple QuickTime MOV directly in your browser. Hardware-accelerated WebCodecs with disk streaming for 1GB+ files.',
+        h1: 'Free Online MP4 to MOV Converter',
+        subtitle: 'Convert MP4 recordings into Apple QuickTime MOV containers locally in your browser while preserving resolution and frame rate',
+        descriptionParagraphs: [
+          'QuickTime MOV is the preferred container for Final Cut Pro, iMovie, Apple Keynote, and macOS workflows. Converting MP4 to MOV ensures smooth editing timeline compatibility and native playback on Apple devices.',
+          'AllConvert accelerates MP4-to-MOV conversion with browser WebCodecs and direct disk streaming, allowing multi-gigabyte high-FPS clips to process locally without server uploads.'
+        ],
+        steps: [
+          { step: 1, title: 'Add MP4 video', text: 'Drag & drop your MP4 file into the dropzone or choose it from your device.' },
+          { step: 2, title: 'Confirm MOV output', text: 'Apple MOV (.mov) is preselected automatically as the target container.' },
+          { step: 3, title: 'Convert & download MOV', text: 'Start conversion and save your ready-to-edit .mov file locally.' }
+        ],
+        features: [
+          { title: '🎬 2K/4K & High-FPS Ready', text: 'Preserves original frame dimensions and high refresh rates like 60fps or 120fps.' },
+          { title: '💾 Disk-Streamed Large Files', text: 'Handles 1GB+ recordings smoothly via direct browser disk streaming without RAM spikes.' },
+          { title: '🔒 Zero Cloud Uploads', text: 'Private footage never leaves your machine during encoding.' }
+        ],
+        faqs: [
+          { q: 'Will the exported MOV work in Final Cut Pro and QuickTime Player?', a: 'Yes, AllConvert outputs a standard QuickTime (.mov) container with compatible video and AAC audio streams.' },
+          { q: 'Can I convert large MP4 files over 1 GB to MOV?', a: 'Yes, Chromium-based browsers stream output chunks directly to disk so multi-gigabyte videos convert reliably.' },
+          { q: 'Does MP4 to MOV reduce resolution or FPS?', a: 'No, original frame size and frame rate are kept intact by default.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 MP4 转 MOV 转换器 — 浏览器本地处理 | AllConvert',
+        metaDescription: '直接在浏览器中将 MP4 视频转换为 Apple QuickTime MOV 格式。支持 WebCodecs 硬件加速与大文件磁盘流式写入。',
+        h1: '免费在线 MP4 转 MOV 转换器',
+        subtitle: '在浏览器本地将 MP4 视频转换为苹果 QuickTime (MOV) 格式，保留原始分辨率与高帧率',
+        descriptionParagraphs: [
+          'MOV 是 Apple QuickTime、Final Cut Pro 与 iMovie 常用的标准视频容器。将 MP4 转换为 MOV 后，可更顺畅地导入剪辑软件或在 macOS/iOS 设备上原生播放。',
+          'AllConvert 借助浏览器 WebCodecs 硬件加速和磁盘流式导出技术，即使 1GB 以上的高清高帧率视频也能在本地完成转换，绝不上传至任何服务器。'
+        ],
+        steps: [
+          { step: 1, title: '添加 MP4 视频', text: '将需要转换的 MP4 视频拖入上传区或点击选择文件。' },
+          { step: 2, title: '确认目标为 MOV', text: '系统已自动预设 Apple MOV (.mov) 为输出格式。' },
+          { step: 3, title: '导出 MOV 文件', text: '点击开始转换，完成后即可直接保存高清 MOV 视频。' }
+        ],
+        features: [
+          { title: '🎬 保留 2K/4K 与高帧率', text: '忠实保留原始画面尺寸及 60fps/120fps 高帧率流畅度。' },
+          { title: '💾 支持大文件流式导出', text: '通过磁盘流式写入轻松处理 1GB 以上大体积视频，不卡顿不爆内存。' },
+          { title: '🔒 100% 本地隐私安全', text: '所有画面解码与封装都在本地完成，不上传云端。' }
+        ],
+        faqs: [
+          { q: '转换后的 MOV 文件能在 Final Cut Pro 中使用吗？', a: '可以，生成的 .mov 采用标准 QuickTime 封装及 AAC 音轨，兼容主流剪辑软件与 QuickTime 播放器。' },
+          { q: '支持转换超过 1GB 的 MP4 文件吗？', a: '支持。在桌面浏览器中 AllConvert 会启用本地磁盘流式写入，轻松完成大文件转换。' },
+          { q: '转换会压缩画面分辨率或降低帧率吗？', a: '默认保持原片分辨率和原始帧率不变。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de MP4 a MOV en línea gratis — Alta calidad | AllConvert',
+        metaDescription: 'Convierta vídeos MP4 a Apple QuickTime MOV directamente en su navegador con aceleración WebCodecs y escritura directa en disco.',
+        h1: 'Convertidor gratuito de MP4 a MOV en línea',
+        subtitle: 'Transforme archivos MP4 en contenedores Apple MOV localmente en su navegador conservando resolución y FPS',
+        descriptionParagraphs: [
+          'El formato QuickTime MOV es el estándar en macOS para editar vídeo en Final Cut Pro, iMovie y DaVinci Resolve. Pasar de MP4 a MOV facilita la importación en flujos profesionales de edición Apple.',
+          'AllConvert utiliza WebCodecs por hardware y transmisión directa a disco para procesar vídeos MP4 grandes de más de 1 GB sin subirlos a servidores externos.'
+        ],
+        steps: [
+          { step: 1, title: 'Seleccione el archivo MP4', text: 'Arrastre su vídeo MP4 a la zona de carga o elíjalo desde su equipo.' },
+          { step: 2, title: 'Confirme salida MOV', text: 'El formato destino Apple MOV (.mov) ya aparece preseleccionado.' },
+          { step: 3, title: 'Convierta y descargue MOV', text: 'Inicie la conversión y guarde su archivo .mov listo para editar.' }
+        ],
+        features: [
+          { title: '🎬 2K/4K y hasta 120 FPS', text: 'Conserva las dimensiones originales del vídeo y las altas tasas de fotogramas.' },
+          { title: '💾 Flujo directo a disco', text: 'Convierte grabaciones pesadas de más de 1 GB sin saturar la memoria RAM.' },
+          { title: '🔒 Privacidad 100% local', text: 'Sus grabaciones nunca salen de su ordenador o dispositivo.' }
+        ],
+        faqs: [
+          { q: '¿Funciona el MOV resultante en Final Cut Pro y QuickTime?', a: 'Sí, se genera un contenedor QuickTime (.mov) estándar con audio AAC totalmente compatible.' },
+          { q: '¿Puedo convertir archivos MP4 de más de 1 GB a MOV?', a: 'Sí, en navegadores compatibles AllConvert escribe el resultado directamente al disco duro.' },
+          { q: '¿Se reduce la resolución o los FPS?', a: 'No, por defecto se mantienen el tamaño de cuadro y los fotogramas por segundo originales.' }
+        ]
+      },
+      de: {
+        title: 'MP4 in MOV umwandeln kostenlos online — Ohne Qualitätsverlust | AllConvert',
+        metaDescription: 'Konvertieren Sie MP4-Videos direkt im Browser in Apple QuickTime MOV. Hardware-WebCodecs mit Festplatten-Streaming für große Dateien.',
+        h1: 'Kostenloser Online MP4-zu-MOV Konverter',
+        subtitle: 'MP4-Videos lokal im Browser in das Apple QuickTime-Format (MOV) mit voller Auflösung und Bildrate umwandeln',
+        descriptionParagraphs: [
+          'Der QuickTime-Container MOV ist der Standard für den Videoschnitt in Final Cut Pro, iMovie und auf macOS-Geräten. Die Umwandlung von MP4 in MOV sorgt für reibungslose Kompatibilität in Apple-Workflows.',
+          'AllConvert nutzt Hardware-WebCodecs mit direktem Festplatten-Streaming, sodass auch mehrgigabytegroße 2K/4K-Clips lokal ohne Server-Upload verarbeitet werden.'
+        ],
+        steps: [
+          { step: 1, title: 'MP4-Video auswählen', text: 'Ziehen Sie Ihre MP4-Datei in den Upload-Bereich oder wählen Sie sie aus.' },
+          { step: 2, title: 'MOV als Ziel bestätigen', text: 'Apple MOV (.mov) ist bereits als Ausgabeformat voreingestellt.' },
+          { step: 3, title: 'Konvertieren & MOV speichern', text: 'Starten Sie den Vorgang und laden Sie Ihre fertige .mov-Datei herunter.' }
+        ],
+        features: [
+          { title: '🎬 Bereit für 2K/4K & 120 FPS', text: 'Behält originale Bildgröße und hohe Bildwiederholraten zuverlässig bei.' },
+          { title: '💾 Festplatten-Streaming', text: 'Große Videos über 1 GB werden direkt auf die Festplatte gestreamt, ohne den RAM zu überlasten.' },
+          { title: '🔒 100% lokaler Datenschutz', text: 'Ihre Videos verlassen zu keinem Zeitpunkt Ihren Computer.' }
+        ],
+        faqs: [
+          { q: 'Ist die erzeugte MOV-Datei mit Final Cut Pro und QuickTime kompatibel?', a: 'Ja, AllConvert erstellt einen standardkonformen QuickTime-Container (.mov) mit AAC-Tonspur.' },
+          { q: 'Kann ich MP4-Dateien über 1 GB in MOV konvertieren?', a: 'Ja, dank lokalem Festplatten-Streaming in Chromium-Browsern werden auch sehr große Dateien sicher verarbeitet.' },
+          { q: 'Bleiben Auflösung und FPS unverändert?', a: 'Ja, standardmäßig werden Originalauflösung und Bildrate vollständig beibehalten.' }
+        ]
+      }
+    }
+  },
+  'mp4-to-webm': {
+    slug: 'mp4-to-webm',
+    fromFormat: 'MP4',
+    toFormat: 'WEBM',
+    category: 'video',
+    title: 'Конвертер MP4 в WEBM онлайн бесплатно — для сайтов и HTML5 | AllConvert',
+    metaDescription: 'Преобразуйте видео MP4 в открытый веб-формат WebM (VP9 + Opus) прямо в браузере. Аппаратное ускорение, без загрузки на сервер и без водяных знаков.',
+    h1: 'Онлайн конвертер MP4 в WEBM',
+    subtitle: 'Оптимизируйте видео MP4 в современный формат WebM для быстрой загрузки на сайтах прямо в браузере',
+    descriptionParagraphs: [
+      'Формат WebM на базе кодеков VP9 и Opus создан специально для веба и HTML5-видеоплееров. При одинаковом качестве изображения файлы WebM часто занимают меньше места, чем MP4, и быстрее буферизуются в браузерах.',
+      'AllConvert кодирует MP4 в WebM локально с использованием аппаратного WebCodecs и резервного FFmpeg WebAssembly, не передавая ваши видеоролики на внешние серверы.'
+    ],
+    steps: [
+      { step: 1, title: 'Загрузите видео MP4', text: 'Перетащите один или несколько MP4-роликов в окно конвертера.' },
+      { step: 2, title: 'Убедитесь, что выбран WEBM', text: 'Целевой формат WebM (.webm) активируется автоматически.' },
+      { step: 3, title: 'Скачайте готовый WEBM', text: 'Нажмите «Конвертировать» и сохраните оптимизированный видеофайл WebM.' }
+    ],
+    features: [
+      { title: '🌐 Идеально для HTML5 и веб-сайтов', text: 'Нативная поддержка в Chrome, Firefox, Edge и современных CMS без плагинов.' },
+      { title: '⚡ Аппаратное кодирование VP9', text: 'Быстрое преобразование через WebCodecs с высокой четкостью деталей.' },
+      { title: '🔒 Локальная обработка', text: 'Исходники остаются исключительно на вашем устройстве.' }
+    ],
+    faqs: [
+      { q: 'Зачем конвертировать MP4 в WebM?', a: 'WebM обеспечивает отличное сжатие для публикации на веб-сайтах, в Telegram, блогах и презентациях без потери четкости.' },
+      { q: 'Какой аудиокодек используется в WebM?', a: 'Аудиодорожка кодируется в современный открытый формат Opus с высокой чистотой звучания.' },
+      { q: 'Есть ли ограничения по количеству файлов?', a: 'Нет, вы можете конвертировать ролики по одному или пачкой бесплатно и без регистрации.' }
+    ],
+    translations: {
+      en: {
+        title: 'MP4 to WEBM Converter Online Free — HTML5 Web Video | AllConvert',
+        metaDescription: 'Convert MP4 to open WebM (VP9/Opus) video directly inside your browser. Fast hardware encoding, zero server uploads, no watermarks.',
+        h1: 'Free Online MP4 to WEBM Converter',
+        subtitle: 'Transcode MP4 clips into lightweight HTML5 WebM videos locally in your browser without uploading files',
+        descriptionParagraphs: [
+          'WebM (VP9 video + Opus audio) is an open, royalty-free video format built specifically for modern web pages and HTML5 streaming. Converting MP4 to WebM reduces bandwidth usage while keeping crisp visual detail.',
+          'AllConvert converts MP4 to WebM right inside your browser using WebCodecs hardware acceleration and WebAssembly fallbacks — zero cloud queues or file leaks.'
+        ],
+        steps: [
+          { step: 1, title: 'Select MP4 files', text: 'Drop your MP4 videos into the converter area or pick them from disk.' },
+          { step: 2, title: 'Confirm WEBM format', text: 'WebM (.webm) is automatically set as the output target.' },
+          { step: 3, title: 'Convert & export WEBM', text: 'Run conversion and download your web-ready .webm clips.' }
+        ],
+        features: [
+          { title: '🌐 Built for Web & HTML5', text: 'Produces compact VP9/Opus videos ready for websites, docs, and web apps.' },
+          { title: '⚡ Hardware Accelerated', text: 'Uses browser WebCodecs pipelines for rapid encoding of high-resolution clips.' },
+          { title: '🔒 100% Client-Side Privacy', text: 'No server uploads, watermarks, or account walls.' }
+        ],
+        faqs: [
+          { q: 'Why convert MP4 to WebM for a website?', a: 'WebM delivers strong VP9 compression and native HTML5 playback across desktop and Android browsers.' },
+          { q: 'Does WebM preserve the audio track?', a: 'Yes, audio is encoded to high-efficiency Opus inside the WebM container.' },
+          { q: 'Can I convert large MP4 videos to WebM?', a: 'Yes, desktop Chromium browsers support streaming output to disk for large files.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 MP4 转 WEBM 转换器 — HTML5 网页视频 | AllConvert',
+        metaDescription: '在浏览器本地免费将 MP4 转换为 WebM (VP9/Opus) 网页视频格式，无需上传服务器，无水印。',
+        h1: '免费在线 MP4 转 WEBM 转换器',
+        subtitle: '在浏览器本地将 MP4 视频转换为轻量级的 WebM 格式，适合网站嵌入与快速加载',
+        descriptionParagraphs: [
+          'WebM 是专为现代网页与 HTML5 播放器设计的开源视频格式（VP9 视频 + Opus 音频）。将 MP4 转为 WebM 可以在保证清晰度的同时显著降低网页加载带宽。',
+          'AllConvert 通过浏览器 WebCodecs 硬件编码在本地完成转换，您的视频文件全程不上传服务器。'
+        ],
+        steps: [
+          { step: 1, title: '添加 MP4 视频', text: '将 MP4 文件拖入页面或点击选择本地视频。' },
+          { step: 2, title: '确认输出 WEBM', text: '输出格式已自动设为 WebM (.webm)。' },
+          { step: 3, title: '下载 WEBM 视频', text: '点击转换并保存优化后的 .webm 视频。' }
+        ],
+        features: [
+          { title: '🌐 专为 HTML5 网页优化', text: '主流现代浏览器原生播放，体积小、加载快。' },
+          { title: '⚡ 硬件加速编码', text: '支持 WebCodecs 加速输出高清 VP9 视频。' },
+          { title: '🔒 本地安全无水印', text: '不上传云端，不添加任何水印。' }
+        ],
+        faqs: [
+          { q: '为什么网站推荐将 MP4 转为 WebM？', a: 'WebM 采用高效的 VP9 压缩和 Opus 音频，在保持清晰度的情况下能有效节省流量并加快网页缓冲。' },
+          { q: '转换后的 WebM 会保留声音吗？', a: '会的，原视频音轨会自动封装为高音质 Opus 音频。' },
+          { q: '支持批量转换多个 MP4 吗？', a: '支持，可一次性拖入多个视频并行队列处理。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de MP4 a WEBM en línea gratis — Vídeo HTML5 | AllConvert',
+        metaDescription: 'Convierta MP4 a WebM (VP9/Opus) directamente en el navegador sin subir archivos. Ideal para web, rápido y sin marcas de agua.',
+        h1: 'Convertidor gratuito de MP4 a WEBM en línea',
+        subtitle: 'Transforme vídeos MP4 a formato abierto WebM localmente en su navegador para sitios web HTML5',
+        descriptionParagraphs: [
+          'WebM combina vídeo VP9 y audio Opus para ofrecer reproducción fluida en reproductores HTML5 con archivos más ligeros. Convertir MP4 a WebM mejora la velocidad de carga en páginas web y aplicaciones.',
+          'AllConvert ejecuta toda la codificación en su propio navegador mediante WebCodecs y WebAssembly, sin colas ni envíos a la nube.'
+        ],
+        steps: [
+          { step: 1, title: 'Añada archivos MP4', text: 'Arrastre sus vídeos MP4 a la zona de carga o selecciónelos.' },
+          { step: 2, title: 'Confirme formato WEBM', text: 'WebM (.webm) queda seleccionado automáticamente como salida.' },
+          { step: 3, title: 'Descargue su WEBM', text: 'Pulse «Convertir» y guarde el archivo .webm optimizado.' }
+        ],
+        features: [
+          { title: '🌐 Óptimo para HTML5 y Web', text: 'Compatible nativamente con Chrome, Firefox y Edge sin complementos.' },
+          { title: '⚡ Aceleración WebCodecs', text: 'Codificación rápida en VP9 con excelente nitidez.' },
+          { title: '🔒 Sin subidas al servidor', text: 'Privacidad absoluta con procesamiento local.' }
+        ],
+        faqs: [
+          { q: '¿Por qué convertir MP4 a WebM para la web?', a: 'WebM reduce el peso del vídeo manteniendo gran nitidez, acelerando la carga en navegadores.' },
+          { q: '¿Incluye audio el archivo WebM?', a: 'Sí, la pista de sonido se codifica en Opus de alta calidad.' },
+          { q: '¿Tiene coste o marca de agua?', a: 'No, es 100% gratuito y no añade marcas de agua.' }
+        ]
+      },
+      de: {
+        title: 'MP4 in WEBM umwandeln kostenlos online — Für HTML5 & Web | AllConvert',
+        metaDescription: 'Konvertieren Sie MP4-Videos lokal im Browser in WebM (VP9/Opus). Ohne Server-Upload, schnell und ohne Wasserzeichen.',
+        h1: 'Kostenloser Online MP4-zu-WEBM Konverter',
+        subtitle: 'MP4-Clips lokal im Browser in schlankes HTML5-WebM-Video umwandeln — komplett ohne Server-Upload',
+        descriptionParagraphs: [
+          'WebM (VP9 + Opus) wurde speziell für moderne Websites und HTML5-Player entwickelt. Durch die Umwandlung von MP4 in WebM reduzieren Sie Ladezeiten und Dateigröße bei hoher Bildschärfe.',
+          'AllConvert verarbeitet die Videodaten direkt im Browser per WebCodecs und WebAssembly — absolut privat und ohne Wasserzeichen.'
+        ],
+        steps: [
+          { step: 1, title: 'MP4-Dateien laden', text: 'Ziehen Sie Ihre MP4-Videos in den Upload-Bereich.' },
+          { step: 2, title: 'WEBM bestätigen', text: 'WebM (.webm) ist automatisch als Zielformat eingestellt.' },
+          { step: 3, title: 'Konvertieren & WEBM speichern', text: 'Klicken Sie auf „Konvertieren“ und laden Sie das fertige WebM-Video herunter.' }
+        ],
+        features: [
+          { title: '🌐 Ideal für Websites & HTML5', text: 'Kompakte VP9/Opus-Dateien für schnelle Web-Wiedergabe.' },
+          { title: '⚡ WebCodecs-Beschleunigung', text: 'Schnelle lokale Videocodierung ohne Wartezeiten.' },
+          { title: '🔒 100% lokal & privat', text: 'Ihre Videos werden niemals auf fremde Server hochgeladen.' }
+        ],
+        faqs: [
+          { q: 'Warum sollte man MP4 für Websites in WebM umwandeln?', a: 'WebM bietet sehr effiziente Komprimierung und wird von modernen Browsern nativ unterstützt.' },
+          { q: 'Bleibt die Tonspur im WebM-Video erhalten?', a: 'Ja, der Ton wird sauber im hochwertigen Opus-Codec gespeichert.' },
+          { q: 'Gibt es Dateilimits oder Wasserzeichen?', a: 'Nein, AllConvert ist kostenlos und fügt keine Wasserzeichen hinzu.' }
+        ]
+      }
+    }
+  },
+  'mp4-to-mkv': {
+    slug: 'mp4-to-mkv',
+    fromFormat: 'MP4',
+    toFormat: 'MKV',
+    category: 'video',
+    title: 'Конвертер MP4 в MKV онлайн бесплатно — без серверов | AllConvert',
+    metaDescription: 'Переведите видео MP4 в контейнер Matroska MKV прямо в браузере. Аппаратное ускорение WebCodecs, высокая четкость и поддержка больших файлов.',
+    h1: 'Онлайн конвертер MP4 в MKV',
+    subtitle: 'Быстрая упаковка и перекодирование MP4 в универсальный контейнер Matroska (MKV) локально на вашем устройстве',
+    descriptionParagraphs: [
+      'Matroska (MKV) — гибкий мультимедийный контейнер с открытым стандартом, который ценят за надежность при хранении фильмов, записей экрана, игр и потокового видео в высоком качестве.',
+      'AllConvert преобразует MP4 в MKV прямо в браузере с помощью WebCodecs и потоковой записи на диск, позволяя конвертировать даже гигабайтные файлы без загрузки на сервер.'
+    ],
+    steps: [
+      { step: 1, title: 'Добавьте файл MP4', text: 'Перетащите MP4-видео в область загрузки или выберите файл на компьютере.' },
+      { step: 2, title: 'Проверьте формат MKV', text: 'Контейнер MKV (.mkv) уже установлен как целевой формат.' },
+      { step: 3, title: 'Скачайте готовый MKV', text: 'Запустите обработку и сохраните видеофайл .mkv на устройство.' }
+    ],
+    features: [
+      { title: '🎞️ Контейнер Matroska (.mkv)', text: 'Идеален для медиатек, VLC, OBS-записей и архивного хранения.' },
+      { title: '💾 Работа с большими файлами', text: 'Потоковая запись на диск позволяет обрабатывать видео размером более 1 ГБ.' },
+      { title: '🔒 Абсолютная приватность', text: 'Вся работа выполняется локально в браузере.' }
+    ],
+    faqs: [
+      { q: 'Чем MKV отличается от MP4?', a: 'MKV — открытый универсальный контейнер, устойчивый к сбоям и отлично поддерживающий современные видео- и аудиопотоки в медиаплеерах.' },
+      { q: 'Сохраняется ли качество видео при переходе в MKV?', a: 'Да, AllConvert использует аппаратное кодирование с высоким битрейтом, сохраняя четкость и плавность исходника.' },
+      { q: 'Отправляются ли видеофайлы в интернет?', a: 'Нет, обработка полностью происходит на вашем ПК или телефоне.' }
+    ],
+    translations: {
+      en: {
+        title: 'MP4 to MKV Converter Online Free — Fast & Private | AllConvert',
+        metaDescription: 'Convert MP4 videos to Matroska MKV locally in your browser. Hardware-accelerated WebCodecs with support for large multi-GB recordings.',
+        h1: 'Free Online MP4 to MKV Converter',
+        subtitle: 'Convert MP4 videos into open Matroska (MKV) containers locally in your browser without cloud uploads',
+        descriptionParagraphs: [
+          'Matroska (MKV) is a resilient open multimedia container widely favored for archival video, game captures, and desktop media players like VLC and MPV.',
+          'AllConvert encodes MP4 into MKV inside your browser with hardware WebCodecs and direct disk streaming, so even multi-gigabyte recordings convert safely offline.'
+        ],
+        steps: [
+          { step: 1, title: 'Drop your MP4 video', text: 'Select or drag your MP4 file into the upload box.' },
+          { step: 2, title: 'Confirm MKV target', text: 'Matroska MKV (.mkv) is automatically preselected.' },
+          { step: 3, title: 'Download your MKV', text: 'Click Convert and save your finished .mkv video locally.' }
+        ],
+        features: [
+          { title: '🎞️ Open Matroska Container', text: 'Works smoothly with VLC, Plex, Jellyfin, OBS, and video workflows.' },
+          { title: '💾 Large Recording Support', text: 'Streams chunks to disk so multi-gigabyte MP4 files finish reliably.' },
+          { title: '🔒 Zero Server Transfers', text: 'Processing stays strictly inside your browser.' }
+        ],
+        faqs: [
+          { q: 'Why convert MP4 to MKV?', a: 'MKV is an open, fault-tolerant container widely supported by desktop media players, media servers, and editing tools.' },
+          { q: 'Does conversion keep original sharpness?', a: 'Yes, WebCodecs preserves original resolution, high frame rates, and crisp detail.' },
+          { q: 'Is there any upload limit?', a: 'No server upload occurs, and desktop Chromium browsers support streaming multi-GB exports.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 MP4 转 MKV 转换器 — 本地高速处理 | AllConvert',
+        metaDescription: '直接在浏览器中将 MP4 视频转换为 Matroska MKV 格式，支持硬件加速与大文件本地流式导出。',
+        h1: '免费在线 MP4 转 MKV 转换器',
+        subtitle: '在浏览器本地将 MP4 转换为通用的 Matroska (MKV) 视频容器，无需上传服务器',
+        descriptionParagraphs: [
+          'MKV (Matroska) 是功能强大且抗损坏能力强的开源多媒体容器，广泛用于高清影片收藏、游戏录屏和 VLC/Kodi 等媒体中心播放。',
+          'AllConvert 利用浏览器 WebCodecs 硬件加速与本地磁盘写入，让您无需上传即可快速完成大体积 MP4 到 MKV 的转换。'
+        ],
+        steps: [
+          { step: 1, title: '选择 MP4 文件', text: '将 MP4 视频拖入上传区或点击选择。' },
+          { step: 2, title: '确认目标为 MKV', text: '已自动为您选定 Matroska MKV (.mkv) 格式。' },
+          { step: 3, title: '保存 MKV 视频', text: '点击转换并在完成后直接保存到本地磁盘。' }
+        ],
+        features: [
+          { title: '🎞️ 开源 MKV 容器', text: '完美兼容 VLC、PotPlayer、Plex 及各类桌面播放器。' },
+          { title: '💾 大文件流式处理', text: '支持 1GB 以上高清录屏直接写入磁盘，避免内存溢出。' },
+          { title: '🔒 隐私绝不外泄', text: '所有操作都在本地浏览器内存中完成。' }
+        ],
+        faqs: [
+          { q: 'MKV 相比 MP4 有什么优势？', a: 'MKV 属于开放容器，结构更健壮，适合高清归档与媒体服务器播放。' },
+          { q: '转换过程会损坏画质吗？', a: '不会，系统保持原片尺寸与帧率，并匹配高码率保障清晰度。' },
+          { q: '视频需要上传到远程服务器吗？', a: '完全不需要，全程离线本地完成。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de MP4 a MKV en línea gratis — Rápido y privado | AllConvert',
+        metaDescription: 'Convierta vídeos MP4 a Matroska MKV localmente en su navegador con aceleración WebCodecs y soporte para archivos grandes.',
+        h1: 'Convertidor gratuito de MP4 a MKV en línea',
+        subtitle: 'Transforme vídeos MP4 al contenedor abierto Matroska (MKV) en su navegador sin subir nada a servidores',
+        descriptionParagraphs: [
+          'MKV (Matroska) es un contenedor multimedia versátil y resistente muy utilizado en bibliotecas multimedia, grabaciones de juegos y reproductores como VLC o Plex.',
+          'AllConvert procesa la conversión de MP4 a MKV directamente en su equipo usando WebCodecs y transmisión a disco.'
+        ],
+        steps: [
+          { step: 1, title: 'Cargue su MP4', text: 'Arrastre o elija el archivo MP4 desde su dispositivo.' },
+          { step: 2, title: 'Confirme salida MKV', text: 'El contenedor MKV (.mkv) está preseleccionado.' },
+          { step: 3, title: 'Descargue el MKV', text: 'Pulse «Convertir» y guarde el archivo .mkv resultante.' }
+        ],
+        features: [
+          { title: '🎞️ Contenedor Matroska', text: 'Compatible con VLC, Kodi, Plex y servidores multimedia.' },
+          { title: '💾 Soporte para archivos grandes', text: 'Escritura directa en disco para grabaciones pesadas.' },
+          { title: '🔒 100% en su navegador', text: 'Ningún vídeo se envía a servidores externos.' }
+        ],
+        faqs: [
+          { q: '¿Por qué elegir MKV frente a MP4?', a: 'MKV es un contenedor abierto muy estable ideal para archivo multimedia y reproductores de escritorio.' },
+          { q: '¿Mantiene la resolución y los FPS?', a: 'Sí, conserva el tamaño de fotograma y la fluidez originales.' },
+          { q: '¿Es necesario registrarse?', a: 'No, es totalmente gratuito y sin cuentas.' }
+        ]
+      },
+      de: {
+        title: 'MP4 in MKV umwandeln kostenlos online — Privat im Browser | AllConvert',
+        metaDescription: 'Konvertieren Sie MP4-Videos lokal im Browser in Matroska MKV. Hardware-WebCodecs ohne Server-Upload.',
+        h1: 'Kostenloser Online MP4-zu-MKV Konverter',
+        subtitle: 'MP4-Dateien lokal im Browser in das flexible Matroska-Format (MKV) umwandeln',
+        descriptionParagraphs: [
+          'Matroska (MKV) ist ein offener, robuster Multimedia-Container, der sich besonders für Filmarchive, Bildschirmaufnahmen und Mediaplayer wie VLC oder Plex eignet.',
+          'AllConvert wandelt MP4 direkt im Browser mit WebCodecs und Festplatten-Streaming in MKV um — schnell und ohne Cloud-Upload.'
+        ],
+        steps: [
+          { step: 1, title: 'MP4-Datei auswählen', text: 'Ziehen Sie Ihre MP4-Datei in das Eingabefeld.' },
+          { step: 2, title: 'MKV bestätigen', text: 'MKV (.mkv) ist bereits als Zielformat aktiviert.' },
+          { step: 3, title: 'MKV herunterladen', text: 'Starten Sie die Konvertierung und speichern Sie Ihre .mkv-Datei.' }
+        ],
+        features: [
+          { title: '🎞️ Matroska-Container (.mkv)', text: 'Optimal für VLC, Plex, Kodi und lokale Medienarchive.' },
+          { title: '💾 Streaming für große Videos', text: 'Unterstützt mehrgigabytegroße Aufnahmen direkt auf die Festplatte.' },
+          { title: '🔒 100% Datenschutz', text: 'Keine Übertragung an fremde Server.' }
+        ],
+        faqs: [
+          { q: 'Warum MP4 in MKV konvertieren?', a: 'MKV ist ein sehr zuverlässiger offener Standard-Container für Mediatheken und Desktop-Player.' },
+          { q: 'Bleiben Bildqualität und FPS erhalten?', a: 'Ja, Auflösung und Bildwiederholrate bleiben standardmäßig erhalten.' },
+          { q: 'Ist der Konverter kostenlos?', a: 'Ja, ohne Limits, Wasserzeichen oder Registrierung.' }
+        ]
+      }
+    }
+  },
+  'avi-to-mp4': {
+    slug: 'avi-to-mp4',
+    fromFormat: 'AVI',
+    toFormat: 'MP4',
+    category: 'video',
+    title: 'Конвертер AVI в MP4 онлайн бесплатно — без потери качества | AllConvert',
+    metaDescription: 'Переведите старые видео AVI в современный MP4 прямо в браузере. Работает на iPhone, Android, Smart TV и в любых браузерах без загрузки на сервер.',
+    h1: 'Онлайн конвертер AVI в MP4',
+    subtitle: 'Мгновенное преобразование файлов AVI в универсальный формат MP4 локально в браузере с 100% приватностью',
+    descriptionParagraphs: [
+      'Формат AVI (Audio Video Interleave) широко применялся на Windows, в цифровых камерах и архивных записях, но плохо поддерживается на iPhone, iPad, Android, в браузерах и соцсетях, а также занимает много места.',
+      'AllConvert перекодирует AVI в современный компактный MP4 (H.264/AAC) прямо в вашем браузере через FFmpeg WebAssembly, делая архивные видео совместимыми со всеми современными экранами.'
+    ],
+    steps: [
+      { step: 1, title: 'Загрузите файл AVI', text: 'Перетащите одно или несколько видео AVI в зону загрузки.' },
+      { step: 2, title: 'Проверьте формат MP4', text: 'Формат MP4 (.mp4) выбран по умолчанию для максимальной совместимости.' },
+      { step: 3, title: 'Скачайте готовый MP4', text: 'Нажмите «Конвертировать» и сохраните современный файл MP4.' }
+    ],
+    features: [
+      { title: '📱 Воспроизведение везде', text: 'Открывайте видео на iPhone, Android, Mac, Windows и Smart TV.' },
+      { title: '📦 Компактный размер', text: 'Современное сжатие H.264 уменьшает объем тяжелых AVI-записей.' },
+      { title: '🔒 Локальная обработка', text: 'Личные видеоархивы не передаются на серверы.' }
+    ],
+    faqs: [
+      { q: 'Почему AVI не открывается на iPhone и в браузере?', a: 'AVI — устаревший контейнер, для которого большинство мобильных ОС и веб-плееров не имеют встроенной поддержки. MP4 поддерживается везде.' },
+      { q: 'Сохранится ли звук после конвертации AVI в MP4?', a: 'Да, аудиодорожка автоматически перекодируется в стандартный AAC.' },
+      { q: 'Нужно ли устанавливать кодеки на компьютер?', a: 'Нет, AllConvert содержит встроенный движок FFmpeg WebAssembly прямо на странице.' }
+    ],
+    translations: {
+      en: {
+        title: 'AVI to MP4 Converter Online Free — Fast & Private | AllConvert',
+        metaDescription: 'Convert legacy AVI videos to universal MP4 directly in your browser. Works on iPhone, Android, Mac, and Smart TVs with zero server uploads.',
+        h1: 'Free Online AVI to MP4 Converter',
+        subtitle: 'Convert AVI video files into universally playable MP4 clips inside your browser without uploading footage',
+        descriptionParagraphs: [
+          'AVI (Audio Video Interleave) was common on older camcorders and Windows PCs, yet iPhones, web browsers, messaging apps, and many Smart TVs refuse to play AVI files natively.',
+          'AllConvert transcodes AVI recordings to modern H.264/AAC MP4 directly in browser memory via WebAssembly — shrinking bloated files while preserving clarity and audio sync.'
+        ],
+        steps: [
+          { step: 1, title: 'Select AVI videos', text: 'Drag & drop your .avi files into the converter area.' },
+          { step: 2, title: 'Confirm MP4 format', text: 'Universal MP4 (.mp4) is selected automatically.' },
+          { step: 3, title: 'Convert & save MP4', text: 'Click Convert and download your compatible MP4 file.' }
+        ],
+        features: [
+          { title: '📱 Play on Any Device', text: 'Runs smoothly on iOS, Android, macOS, Windows, and social platforms.' },
+          { title: '📦 Smaller File Size', text: 'Efficient MP4 encoding replaces bulky legacy AVI streams.' },
+          { title: '🔒 Private Video Archive', text: 'Family videos and recordings stay strictly on your device.' }
+        ],
+        faqs: [
+          { q: 'Why convert AVI to MP4?', a: 'MP4 is universally supported across phones, web browsers, TVs, and messaging apps, unlike legacy AVI files.' },
+          { q: 'Will audio stay in sync?', a: 'Yes, AllConvert resamples audio cleanly into AAC inside the MP4 container.' },
+          { q: 'Do I need extra codecs installed?', a: 'No, everything runs inside your browser with WebAssembly.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 AVI 转 MP4 转换器 — 安全私密 | AllConvert',
+        metaDescription: '直接在浏览器中将传统 AVI 视频转换为通用 MP4，完美兼容 iPhone、安卓、网页和智能电视，无需上传服务器。',
+        h1: '免费在线 AVI 转 MP4 转换器',
+        subtitle: '在浏览器本地将老旧 AVI 视频转换为兼容全设备的 MP4 格式，保护个人影像隐私',
+        descriptionParagraphs: [
+          'AVI 是早期电脑和数码相机常用的视频格式，但如今的 iPhone、网页浏览器和社交软件往往无法直接播放，而且体积通常偏大。',
+          'AllConvert 通过浏览器内置的 WebAssembly FFmpeg 引擎将 AVI 本地转码为标准 MP4 (H.264 + AAC)，画面清晰且文件更小。'
+        ],
+        steps: [
+          { step: 1, title: '添加 AVI 视频', text: '将 .avi 文件拖入页面或点击选择本地文件。' },
+          { step: 2, title: '确认目标为 MP4', text: '系统默认为您选择通用性最好的 MP4 (.mp4)。' },
+          { step: 3, title: '下载 MP4 文件', text: '点击开始转换，完成后直接保存至设备。' }
+        ],
+        features: [
+          { title: '📱 全平台兼容播放', text: '转换后的 MP4 可直接发到微信、iPhone、安卓与智能电视播放。' },
+          { title: '📦 显著减小体积', text: '现代 H.264 编码比老式 AVI 更省空间。' },
+          { title: '🔒 珍贵录像不上传', text: '家庭录像全程本地处理，绝不离开您的设备。' }
+        ],
+        faqs: [
+          { q: '为什么我的手机打不开 AVI 文件？', a: '多数手机系统和浏览器已不再内置传统 AVI 解码器，转换为 MP4 即可正常播放。' },
+          { q: '转换后声音会不同步吗？', a: 'AllConvert 会自动将音轨重采样为标准 AAC 并保持音画同步。' },
+          { q: '需要下载安装客户端吗？', a: '不需要，打开浏览器即可直接使用。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de AVI a MP4 en línea gratis — Rápido y privado | AllConvert',
+        metaDescription: 'Convierta vídeos AVI antiguos a MP4 universal directamente en su navegador. Compatible con iPhone, Android y Smart TV sin subir archivos.',
+        h1: 'Convertidor gratuito de AVI a MP4 en línea',
+        subtitle: 'Transforme archivos AVI en vídeos MP4 compatibles con móviles y navegadores localmente en su dispositivo',
+        descriptionParagraphs: [
+          'El formato AVI suele generar archivos pesados y no se reproduce de forma nativa en iPhone, navegadores web ni redes sociales. Pasarlos a MP4 soluciona al instante la compatibilidad.',
+          'AllConvert recodifica sus vídeos AVI a MP4 (H.264/AAC) dentro del navegador con FFmpeg WebAssembly, manteniendo privacidad total.'
+        ],
+        steps: [
+          { step: 1, title: 'Suba su archivo AVI', text: 'Arrastre sus vídeos .avi a la zona de carga.' },
+          { step: 2, title: 'Confirme MP4 como salida', text: 'MP4 (.mp4) aparece preseleccionado automáticamente.' },
+          { step: 3, title: 'Descargue el MP4', text: 'Pulse «Convertir» y guarde el vídeo ya compatible.' }
+        ],
+        features: [
+          { title: '📱 Compatible con todo', text: 'Reproduzca sus vídeos en iOS, Android, Mac, Windows y TV.' },
+          { title: '📦 Menor peso de archivo', text: 'La compresión H.264 optimiza grabaciones AVI pesadas.' },
+          { title: '🔒 Sin envíos a servidores', text: 'Sus grabaciones personales nunca salen de su equipo.' }
+        ],
+        faqs: [
+          { q: '¿Por qué convertir AVI a MP4?', a: 'MP4 funciona en prácticamente cualquier dispositivo moderno y navegador, mientras que AVI requiere códecs antiguos.' },
+          { q: '¿Se conserva el audio original?', a: 'Sí, el sonido se convierte a AAC con sincronización precisa.' },
+          { q: '¿Es gratis y sin registro?', a: 'Sí, completamente gratuito y sin cuentas.' }
+        ]
+      },
+      de: {
+        title: 'AVI in MP4 umwandeln kostenlos online — Privat im Browser | AllConvert',
+        metaDescription: 'Konvertieren Sie ältere AVI-Videos direkt im Browser in modernes MP4. Läuft auf iPhone, Android & Smart TV ohne Server-Upload.',
+        h1: 'Kostenloser Online AVI-zu-MP4 Konverter',
+        subtitle: 'AVI-Dateien lokal im Browser in universelles MP4 umwandeln — ohne Softwareinstallation und ohne Server-Upload',
+        descriptionParagraphs: [
+          'Das klassische AVI-Format verursacht auf iPhones, Android-Smartphones, Webbrowsern und Messengern häufig Wiedergabeprobleme. Durch die Konvertierung in MP4 werden Ihre Videos überall abspielbar.',
+          'AllConvert transkodiert AVI mit integriertem FFmpeg WebAssembly lokal zu kompaktem H.264/AAC-MP4, sodass Ihre privaten Aufnahmen Ihren Computer nie verlassen.'
+        ],
+        steps: [
+          { step: 1, title: 'AVI-Video auswählen', text: 'Ziehen Sie Ihre .avi-Dateien in das Upload-Feld.' },
+          { step: 2, title: 'MP4 bestätigen', text: 'MP4 (.mp4) ist bereits als universelles Zielformat gewählt.' },
+          { step: 3, title: 'MP4 herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie das fertige MP4-Video.' }
+        ],
+        features: [
+          { title: '📱 Überall abspielbar', text: 'Ideal für Smartphones, Browser, Smart-TVs und Messenger.' },
+          { title: '📦 Kompaktere Dateigröße', text: 'Moderne H.264-Codierung spart Speicherplatz gegenüber alten AVI-Dateien.' },
+          { title: '🔒 100% lokal verarbeitet', text: 'Kein Upload an externe Server.' }
+        ],
+        faqs: [
+          { q: 'Warum spielt mein Smartphone keine AVI-Dateien ab?', a: 'Moderne Mobilgeräte unterstützen AVI oft nicht nativ — MP4 ist der weltweite Standard.' },
+          { q: 'Bleibt die Tonspur synchron?', a: 'Ja, das Audio wird sauber als AAC in den MP4-Container übertragen.' },
+          { q: 'Muss ich zusätzliche Codecs installieren?', a: 'Nein, alles läuft direkt im Webbrowser.' }
+        ]
+      }
+    }
+  },
+  'mkv-to-mp4': {
+    slug: 'mkv-to-mp4',
+    fromFormat: 'MKV',
+    toFormat: 'MP4',
+    category: 'video',
+    title: 'Конвертер MKV в MP4 онлайн бесплатно — быстро и без серверов | AllConvert',
+    metaDescription: 'Конвертируйте видео MKV (Matroska) в универсальный MP4 прямо в браузере. Аппаратное ускорение WebCodecs, совместимость с iPhone, Premiere Pro и браузерами.',
+    h1: 'Онлайн конвертер MKV в MP4',
+    subtitle: 'Преобразуйте файлы MKV в стандартный формат MP4 локально в браузере без отправки видео в интернет',
+    descriptionParagraphs: [
+      'Хотя формат MKV отлично подходит для хранения видео на компьютере и записей OBS, многие устройства Apple, веб-сайты, соцсети и видеоредакторы вроде Adobe Premiere или iMovie требуют именно MP4.',
+      'AllConvert конвертирует MKV в MP4 прямо в вашем браузере с помощью аппаратного WebCodecs и потоковой записи на диск или FFmpeg WebAssembly, сохраняя четкость, разрешение и плавность кадра.'
+    ],
+    steps: [
+      { step: 1, title: 'Выберите файлы MKV', text: 'Перетащите один или несколько файлов .mkv в зону загрузки.' },
+      { step: 2, title: 'Убедитесь, что выбран MP4', text: 'Целевой формат MP4 (.mp4) установлен автоматически.' },
+      { step: 3, title: 'Скачайте готовый MP4', text: 'Запустите конвертацию и сохраните универсальный видеофайл MP4.' }
+    ],
+    features: [
+      { title: '📱 Совместимость с iOS и монтажом', text: 'Открывайте готовые MP4 на iPhone, iPad, Mac, в Premiere Pro и мессенджерах.' },
+      { title: '⚡ Аппаратное ускорение', text: 'WebCodecs быстро обрабатывает даже тяжелые MKV-записи экрана.' },
+      { title: '🔒 100% без облака', text: 'Файлы не покидают ваш компьютер или телефон.' }
+    ],
+    faqs: [
+      { q: 'Зачем переводить MKV в MP4?', a: 'MP4 открывается на любом телефоне, в любом браузере и принимается практически всеми программами видеомонтажа.' },
+      { q: 'Подходит ли конвертер для записей OBS в MKV?', a: 'Да, MKV-записи из OBS легко конвертируются в MP4 для редактирования и публикации.' },
+      { q: 'Есть ли водяные знаки или платный лимит?', a: 'Нет, AllConvert полностью бесплатен и не добавляет логотипы на видео.' }
+    ],
+    translations: {
+      en: {
+        title: 'MKV to MP4 Converter Online Free — Fast & Private | AllConvert',
+        metaDescription: 'Convert Matroska MKV videos to universal MP4 directly in your browser. Ideal for OBS recordings, iPhone playback, and video editors with zero server uploads.',
+        h1: 'Free Online MKV to MP4 Converter',
+        subtitle: 'Convert Matroska MKV recordings into universally compatible MP4 videos locally in your browser',
+        descriptionParagraphs: [
+          'OBS Studio and media libraries frequently save captures in MKV, yet iPhones, mobile messaging apps, web platforms, and editors like Premiere Pro or iMovie expect MP4.',
+          'AllConvert converts MKV to MP4 right inside your browser using hardware-accelerated WebCodecs or FFmpeg WebAssembly with zero cloud uploads.'
+        ],
+        steps: [
+          { step: 1, title: 'Add MKV files', text: 'Drag & drop your .mkv videos into the dropzone or choose from disk.' },
+          { step: 2, title: 'Verify MP4 target', text: 'MP4 (.mp4) is preselected automatically.' },
+          { step: 3, title: 'Convert & download MP4', text: 'Run conversion and save your ready-to-share .mp4 file.' }
+        ],
+        features: [
+          { title: '📱 Ready for iPhone & Editors', text: 'Plays everywhere and imports cleanly into Premiere, CapCut, and iMovie.' },
+          { title: '⚡ Fast Hardware Pipeline', text: 'Handles large OBS captures smoothly with WebCodecs disk streaming.' },
+          { title: '🔒 100% Local Processing', text: 'Your videos never upload to external servers.' }
+        ],
+        faqs: [
+          { q: 'Can I convert OBS MKV recordings to MP4?', a: 'Yes, MKV captures from OBS convert cleanly to MP4 for editing and social sharing.' },
+          { q: 'Will the exported MP4 play on iPhone and Safari?', a: 'Yes, standard H.264/AAC MP4 plays natively on all Apple and Android devices.' },
+          { q: 'Does AllConvert add watermarks?', a: 'Never. All exports are completely clean and free.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 MKV 转 MP4 转换器 — 无需上传 | AllConvert',
+        metaDescription: '在浏览器本地将 Matroska MKV 视频转换为通用 MP4，支持 OBS 录屏与硬件加速，兼容 iPhone 与各类剪辑软件。',
+        h1: '免费在线 MKV 转 MP4 转换器',
+        subtitle: '在浏览器本地将 MKV 视频转换为全平台兼容的 MP4 文件，支持大体积录屏转换',
+        descriptionParagraphs: [
+          'OBS 录屏与高清影视常采用 MKV 格式，但 iPhone 相册、网页上传以及 Premiere/剪映等软件往往更兼容 MP4。',
+          'AllConvert 通过浏览器 WebCodecs 硬件加速或 WebAssembly 本地将 MKV 转为标准 MP4，无需上传即可完成转换。'
+        ],
+        steps: [
+          { step: 1, title: '添加 MKV 视频', text: '拖入您的 .mkv 文件或点击选择本地视频。' },
+          { step: 2, title: '确认目标为 MP4', text: '默认已为您选中通用 MP4 (.mp4)。' },
+          { step: 3, title: '保存 MP4 文件', text: '点击开始转换，完成后下载标准的 MP4 视频。' }
+        ],
+        features: [
+          { title: '📱 手机与剪辑通用', text: '转换后可直接在 iOS、安卓、Premiere 与各大平台使用。' },
+          { title: '⚡ 支持 OBS 大体积录屏', text: '桌面浏览器支持流式写入磁盘，大文件同样稳妥。' },
+          { title: '🔒 本地安全零水印', text: '不上传、无水、完全免费。' }
+        ],
+        faqs: [
+          { q: 'OBS 录制的 MKV 能直接转 MP4 吗？', a: '完全可以，转换后的 MP4 可直接导入剪辑软件或上传平台。' },
+          { q: '导出后能在苹果手机上播放吗？', a: '可以，标准 H.264/AAC 编码的 MP4 原生兼容所有 iPhone 与 iPad。' },
+          { q: '会有片头广告或水印吗？', a: '绝对没有，导出画面 100% 保持纯净。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de MKV a MP4 en línea gratis — Rápido y privado | AllConvert',
+        metaDescription: 'Convierta archivos MKV a MP4 directamente en su navegador. Ideal para grabaciones de OBS, iPhone y editores de vídeo sin subir archivos.',
+        h1: 'Convertidor gratuito de MKV a MP4 en línea',
+        subtitle: 'Transforme vídeos Matroska (MKV) a MP4 compatible en cualquier dispositivo localmente en su navegador',
+        descriptionParagraphs: [
+          'Aunque MKV es muy habitual en grabaciones de OBS y descargas HD, los iPhone, redes sociales y muchos editores requieren el estándar MP4.',
+          'AllConvert convierte MKV a MP4 directamente en su ordenador mediante WebCodecs y WebAssembly sin enviar sus vídeos a ningún servidor.'
+        ],
+        steps: [
+          { step: 1, title: 'Seleccione su vídeo MKV', text: 'Arrastre sus archivos .mkv a la zona de carga.' },
+          { step: 2, title: 'Confirme salida MP4', text: 'El formato MP4 (.mp4) aparece seleccionado automáticamente.' },
+          { step: 3, title: 'Descargue su MP4', text: 'Pulse «Convertir» y guarde el archivo .mp4 terminado.' }
+        ],
+        features: [
+          { title: '📱 Listo para iPhone y editores', text: 'Compatible con iOS, Android, Premiere Pro e iMovie.' },
+          { title: '⚡ Aceleración por hardware', text: 'Procesa grabaciones largas con WebCodecs y guardado directo a disco.' },
+          { title: '🔒 Privacidad total', text: 'Procesamiento 100% local en su navegador.' }
+        ],
+        faqs: [
+          { q: '¿Sirve para grabaciones MKV de OBS?', a: 'Sí, convierte capturas MKV de OBS a MP4 listo para editar o publicar.' },
+          { q: '¿Funciona en iPhone?', a: 'Sí, el archivo MP4 resultante se reproduce de forma nativa en iOS.' },
+          { q: '¿Añade marcas de agua?', a: 'Nunca. Es gratuito y sin marcas.' }
+        ]
+      },
+      de: {
+        title: 'MKV in MP4 umwandeln kostenlos online — Schnell & Privat | AllConvert',
+        metaDescription: 'Konvertieren Sie Matroska-MKV-Videos direkt im Browser in universelles MP4. Ideal für OBS-Aufnahmen und iPhone ohne Server-Upload.',
+        h1: 'Kostenloser Online MKV-zu-MP4 Konverter',
+        subtitle: 'MKV-Videos lokal im Browser in überall abspielbares MP4 umwandeln — ohne Cloud-Upload und ohne Wasserzeichen',
+        descriptionParagraphs: [
+          'OBS Studio und viele Videotheken speichern im MKV-Format, doch Smartphones, Browser sowie Schnittprogramme wie Premiere Pro oder iMovie bevorzugen meist MP4.',
+          'AllConvert wandelt MKV lokal über WebCodecs oder FFmpeg WebAssembly in kompatibles MP4 um — Ihre Videos bleiben jederzeit auf Ihrem Gerät.'
+        ],
+        steps: [
+          { step: 1, title: 'MKV-Datei auswählen', text: 'Ziehen Sie Ihre .mkv-Videos in den Upload-Bereich.' },
+          { step: 2, title: 'MP4 bestätigen', text: 'MP4 (.mp4) ist automatisch als Zielformat eingestellt.' },
+          { step: 3, title: 'MP4 speichern', text: 'Klicken Sie auf „Konvertieren“ und laden Sie das fertige MP4-Video herunter.' }
+        ],
+        features: [
+          { title: '📱 Ideal für iPhone & Schnitt', text: 'Kompatibel mit iOS, Android, Premiere Pro, CapCut und Social Media.' },
+          { title: '⚡ Hardware-Pipeline', text: 'Schnelle Verarbeitung auch bei langen OBS-Aufnahmen.' },
+          { title: '🔒 100% ohne Server-Upload', text: 'Alle Videodaten bleiben privat auf Ihrem PC.' }
+        ],
+        faqs: [
+          { q: 'Eignet sich der Konverter für OBS-Aufnahmen in MKV?', a: 'Ja, MKV-Mitschnitte aus OBS werden sauber in direkt editierbares MP4 umgewandelt.' },
+          { q: 'Läuft das exportierte MP4 auf dem iPhone?', a: 'Ja, das standardisierte MP4 spielt nativ auf iOS und macOS.' },
+          { q: 'Entstehen Kosten oder Wasserzeichen?', a: 'Nein, alles ist kostenlos und komplett ohne Wasserzeichen.' }
+        ]
+      }
+    }
+  },
+  'mp4-to-gif': {
+    slug: 'mp4-to-gif',
+    fromFormat: 'MP4',
+    toFormat: 'GIF',
+    category: 'video',
+    title: 'Конвертер MP4 в GIF онлайн бесплатно — без водяных знаков | AllConvert',
+    metaDescription: 'Сделайте анимированный GIF из видео MP4 прямо в браузере. Высококачественная палитра Lanczos, без загрузки на сервер и без водяных знаков.',
+    h1: 'Онлайн конвертер MP4 в GIF',
+    subtitle: 'Превращайте фрагменты видео MP4 в плавную циклическую GIF-анимацию прямо в браузере за секунды',
+    descriptionParagraphs: [
+      'Анимация GIF идеально подходит для мемов, инструкций в блогах, документации GitHub, презентаций и публикаций в соцсетях, где анимация запускается автоматически и бесконечно повторяется без нажатия Play.',
+      'AllConvert конвертирует видео MP4 в GIF локально через WebAssembly-движок FFmpeg с масштабированием Lanczos — без водяных знаков и без отправки ваших роликов в облако.'
+    ],
+    steps: [
+      { step: 1, title: 'Выберите видео MP4', text: 'Перетащите короткий видеоклип MP4 в окно конвертера.' },
+      { step: 2, title: 'Подтвердите формат GIF', text: 'Выходной режим анимированного GIF уже выбран автоматически.' },
+      { step: 3, title: 'Скачайте готовый GIF', text: 'Нажмите «Конвертировать» и сохраните циклическую GIF-анимацию.' }
+    ],
+    features: [
+      { title: '🎞️ Чистое сглаживание Lanczos', text: 'Оптимальное масштабирование и передача кадров без грубых лесенок.' },
+      { title: '🚫 Без водяных знаков', text: 'Готовый GIF полностью чистый — никаких логотипов в углу.' },
+      { title: '🔒 Локальная обработка', text: 'Видеоролики не покидают память вашего браузера.' }
+    ],
+    faqs: [
+      { q: 'Будет ли GIF проигрываться автоматически по кругу?', a: 'Да, создаваемый файл представляет собой стандартный зацикленный анимированный GIF.' },
+      { q: 'Подойдет ли GIF для GitHub, Notion и Telegram?', a: 'Да, файлы GIF отображаются и воспроизводятся автоматически практически на всех веб-платформах.' },
+      { q: 'Добавляет ли сервис водяной знак на гифку?', a: 'Нет, AllConvert никогда не накладывает водяные знаки.' }
+    ],
+    translations: {
+      en: {
+        title: 'MP4 to GIF Converter Online Free — No Watermark | AllConvert',
+        metaDescription: 'Turn MP4 video clips into smooth animated GIFs directly in your browser. Clean Lanczos scaling, zero watermarks, and 100% client-side privacy.',
+        h1: 'Free Online MP4 to GIF Converter',
+        subtitle: 'Create looping animated GIFs from MP4 clips directly inside your browser without watermarks or server uploads',
+        descriptionParagraphs: [
+          'Animated GIFs are perfect for product demos, GitHub READMEs, Slack reactions, tutorials, and social posts where looping motion plays automatically without a video player.',
+          'AllConvert transforms MP4 clips into animated GIFs right in browser RAM via FFmpeg WebAssembly using crisp Lanczos scaling — completely free and watermark-free.'
+        ],
+        steps: [
+          { step: 1, title: 'Add MP4 clip', text: 'Drop your short MP4 video into the upload area or pick a file from disk.' },
+          { step: 2, title: 'Confirm GIF output', text: 'Animated GIF mode is automatically selected for your video.' },
+          { step: 3, title: 'Convert & download GIF', text: 'Click Convert and save your smooth looping .gif file.' }
+        ],
+        features: [
+          { title: '🎞️ Crisp Lanczos Scaling', text: 'Produces clean, web-friendly looping animations with smooth motion.' },
+          { title: '🚫 Zero Watermarks', text: 'Export clean GIFs without corner logos or paywall limits.' },
+          { title: '🔒 100% In-Browser Privacy', text: 'Your video footage stays strictly on your device.' }
+        ],
+        faqs: [
+          { q: 'Does the exported GIF loop automatically?', a: 'Yes, AllConvert generates a standard infinitely looping animated GIF.' },
+          { q: 'Are watermarks added to converted GIFs?', a: 'Never. Every GIF is exported completely clean and free.' },
+          { q: 'Is there any server upload?', a: 'No, conversion runs locally inside your browser using WebAssembly.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 MP4 转 GIF 转换器 — 无水印 | AllConvert',
+        metaDescription: '直接在浏览器中将 MP4 视频制作成流畅循环 GIF 动图，支持高质量缩放，无水印，无需上传服务器。',
+        h1: '免费在线 MP4 转 GIF 转换器',
+        subtitle: '在浏览器本地几秒内将 MP4 短视频生成清晰流畅的循环 GIF 动图，全程无水印',
+        descriptionParagraphs: [
+          'GIF 动图无需播放器即可在网页、GitHub 文档、聊天工具及教程演示中自动循环播放，非常直观。',
+          'AllConvert 通过浏览器内置 WebAssembly FFmpeg 使用 Lanczos 算法将 MP4 转为清晰 GIF，绝不添加水印，视频也不会上传到服务器。'
+        ],
+        steps: [
+          { step: 1, title: '添加 MP4 视频片段', text: '将需要制作动图的 MP4 视频拖入上传区。' },
+          { step: 2, title: '确认导出 GIF', text: '系统已自动为您选中视频转动态 GIF 模式。' },
+          { step: 3, title: '下载 GIF 动图', text: '点击开始转换，完成后保存高清循环 .gif 文件。' }
+        ],
+        features: [
+          { title: '🎞️ Lanczos 高清缩放', text: '画面边缘锐利流畅，体积小巧易于分享。' },
+          { title: '🚫 彻底无水印', text: '免费导出纯净动图，无任何角标广告。' },
+          { title: '🔒 本地安全处理', text: '原视频仅在浏览器内存中读取，不上传云端。' }
+        ],
+        faqs: [
+          { q: '生成的 GIF 会自动循环播放吗？', a: '是的，导出的文件为标准无限循环动态 GIF。' },
+          { q: '导出的 GIF 上会有水印吗？', a: '不会，AllConvert 完全免费且绝不添加任何水印。' },
+          { q: '需要把视频上传到网上吗？', a: '不需要，全过程在您的设备浏览器内离线完成。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de MP4 a GIF en línea gratis — Sin marca de agua | AllConvert',
+        metaDescription: 'Convierta clips MP4 a GIF animado directamente en su navegador. Escalado limpio Lanczos, sin marcas de agua y sin subir vídeos.',
+        h1: 'Convertidor gratuito de MP4 a GIF en línea',
+        subtitle: 'Cree animaciones GIF en bucle a partir de vídeos MP4 localmente en su navegador y sin marcas de agua',
+        descriptionParagraphs: [
+          'Los GIF animados se reproducen automáticamente en bucle en blogs, documentación, chats y redes sociales sin necesidad de pulsar Play.',
+          'AllConvert convierte sus clips MP4 a GIF directamente en la memoria del navegador mediante FFmpeg WebAssembly, sin subidas ni logotipos añadidos.'
+        ],
+        steps: [
+          { step: 1, title: 'Añada su vídeo MP4', text: 'Arrastre un clip MP4 corto a la zona de carga.' },
+          { step: 2, title: 'Confirme salida GIF', text: 'La conversión a GIF animado queda seleccionada automáticamente.' },
+          { step: 3, title: 'Descargue su GIF', text: 'Pulse «Convertir» y guarde su animación .gif lista para compartir.' }
+        ],
+        features: [
+          { title: '🎞️ Escalado nítido Lanczos', text: 'Genera animaciones fluidas y ligeras optimizadas para web.' },
+          { title: '🚫 Sin marcas de agua', text: 'GIF 100% limpios y sin restricciones.' },
+          { title: '🔒 Privacidad local', text: 'Sus vídeos no salen de su ordenador o móvil.' }
+        ],
+        faqs: [
+          { q: '¿El GIF resultante se reproduce en bucle?', a: 'Sí, el archivo .gif generado se repite automáticamente de forma continua.' },
+          { q: '¿Aparecen marcas de agua?', a: 'Nunca. Todas las conversiones son limpias y gratuitas.' },
+          { q: '¿Se suben mis clips a algún servidor?', a: 'No, todo ocurre localmente en su navegador.' }
+        ]
+      },
+      de: {
+        title: 'MP4 in GIF umwandeln kostenlos online — Ohne Wasserzeichen | AllConvert',
+        metaDescription: 'Erstellen Sie animierte GIFs aus MP4-Videos direkt im Browser. Saubere Lanczos-Skalierung ohne Wasserzeichen und ohne Server-Upload.',
+        h1: 'Kostenloser Online MP4-zu-GIF Konverter',
+        subtitle: 'MP4-Videoclips lokal im Browser in flüssige Endlos-GIFs umwandeln — komplett ohne Wasserzeichen',
+        descriptionParagraphs: [
+          'Animierte GIFs starten in Chats, GitHub-Dokumentationen, Blogs und Präsentationen automatisch in Dauerschleife, ohne dass ein Videoplayer nötig ist.',
+          'AllConvert wandelt MP4 per FFmpeg WebAssembly direkt im Arbeitsspeicher Ihres Browsers mit sauberer Lanczos-Skalierung in GIF um.'
+        ],
+        steps: [
+          { step: 1, title: 'MP4-Clip laden', text: 'Ziehen Sie Ihr kurzes MP4-Video in das Eingabefeld.' },
+          { step: 2, title: 'GIF bestätigen', text: 'Der Modus für animiertes GIF ist bereits vorausgewählt.' },
+          { step: 3, title: 'GIF herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie Ihre fertige .gif-Animation.' }
+        ],
+        features: [
+          { title: '🎞️ Saubere Lanczos-Skalierung', text: 'Scharfe Frames bei kompakter Web-Dateigröße.' },
+          { title: '🚫 Keine Wasserzeichen', text: '100% saubere GIFs ohne störende Logos.' },
+          { title: '🔒 Privat im Browser', text: 'Ihre Videos verlassen niemals Ihr Gerät.' }
+        ],
+        faqs: [
+          { q: 'Läuft das exportierte GIF automatisch in Dauerschleife?', a: 'Ja, das erzeugte GIF ist standardmäßig endlos geloopt.' },
+          { q: 'Fügt AllConvert Wasserzeichen hinzu?', a: 'Nein, alle Exporte sind komplett kostenlos und ohne Wasserzeichen.' },
+          { q: 'Werden meine Videos hochgeladen?', a: 'Nein, alles läuft lokal über WebAssembly in Ihrem Browser.' }
+        ]
+      }
+    }
+  },
+  'mp3-to-wav': {
+    slug: 'mp3-to-wav',
+    fromFormat: 'MP3',
+    toFormat: 'WAV',
+    category: 'audio',
+    title: 'Конвертер MP3 в WAV онлайн бесплатно — PCM 16-bit | AllConvert',
+    metaDescription: 'Конвертируйте MP3 в несжатый студийный формат WAV (PCM) прямо в браузере. Идеально для монтажа видео, DAW, радио и программ озвучки.',
+    h1: 'Онлайн конвертер MP3 в WAV',
+    subtitle: 'Мгновенное декодирование MP3 в стандартный несжатый аудиоформат WAV (PCM) локально в браузере',
+    descriptionParagraphs: [
+      'Несжатый формат WAV (Waveform Audio File Format) является золотым стандартом для звукорежиссуры, монтажа видео, Ableton Live, FL Studio, Logic Pro, Premiere Pro и аппаратных проигрывателей, которым нужна точная покадровая синхронизация без декодирования MP3.',
+      'AllConvert декодирует MP3-треки в чистый 16-битный PCM WAV прямо в памяти вашего браузера без отправки файлов на сервер и поддерживает пакетную выгрузку в ZIP.'
+    ],
+    steps: [
+      { step: 1, title: 'Добавьте файлы MP3', text: 'Перетащите один или несколько MP3-треков в область загрузки.' },
+      { step: 2, title: 'Проверьте формат WAV', text: 'Целевой формат WAV (PCM) выбран автоматически.' },
+      { step: 3, title: 'Скачайте готовый WAV', text: 'Запустите конвертацию и сохраните файлы .wav по отдельности или в ZIP.' }
+    ],
+    features: [
+      { title: '🎚️ Стандарт PCM WAV', text: 'Безупречная совместимость с любыми DAW, видеоредакторами и сэмплерами.' },
+      { title: '⚡ Мгновенная пакетная работа', text: 'Конвертируйте целые папки сэмплов и озвучки за секунды.' },
+      { title: '🔒 100% локально', text: 'Ваши аудиозаписи и подкасты никогда не загружаются на сервер.' }
+    ],
+    faqs: [
+      { q: 'Зачем переводить MP3 в WAV, если файл станет больше?', a: 'WAV не использует межкадровое сжатие, поэтому монтажные программы и DAW работают с ним быстрее, точнее по таймлайну и без задержек декодирования.' },
+      { q: 'Какая битность у итогового WAV-файла?', a: 'Формируется стандартный несжатый поток PCM 16-bit, совместимый со всеми программами и оборудованием.' },
+      { q: 'Можно ли обработать сразу несколько MP3 в WAV?', a: 'Да, AllConvert поддерживает пакетную конвертацию и скачивание всех WAV одним ZIP-архивом.' }
+    ],
+    translations: {
+      en: {
+        title: 'MP3 to WAV Converter Online Free — Uncompressed PCM | AllConvert',
+        metaDescription: 'Convert MP3 audio tracks to uncompressed 16-bit PCM WAV directly in your browser. Ready for DAWs, video editors, and hardware samplers.',
+        h1: 'Free Online MP3 to WAV Converter',
+        subtitle: 'Decode MP3 files into uncompressed PCM WAV audio locally in your browser with zero server uploads',
+        descriptionParagraphs: [
+          'WAV (PCM) is the industry-standard audio format for DAWs like Ableton Live, FL Studio, Logic Pro, video editors, and broadcast hardware because it requires zero decompression overhead on the timeline.',
+          'AllConvert decodes your MP3 files straight into clean PCM WAV in browser memory, supporting unlimited batch processing and one-click ZIP downloads.'
+        ],
+        steps: [
+          { step: 1, title: 'Select MP3 tracks', text: 'Drag & drop your MP3 files into the dropzone or choose them from disk.' },
+          { step: 2, title: 'Confirm WAV output', text: 'WAV Lossless (.wav) is automatically preselected.' },
+          { step: 3, title: 'Download WAV files', text: 'Click Convert and save individual .wav files or a single ZIP archive.' }
+        ],
+        features: [
+          { title: '🎚️ Studio-Ready PCM WAV', text: 'Works natively in all DAWs, NLE video editors, and hardware samplers.' },
+          { title: '⚡ Batch Audio Decoding', text: 'Process multiple voiceovers, stems, or SFX clips at once.' },
+          { title: '🔒 Private Local Processing', text: 'Unreleased music and recordings never leave your device.' }
+        ],
+        faqs: [
+          { q: 'Why convert MP3 to WAV?', a: 'Video editors, DJ gear, and DAWs scrub uncompressed PCM WAV instantaneously with frame-accurate precision.' },
+          { q: 'Does WAV conversion alter audio timing?', a: 'No, AllConvert outputs standard sample-accurate PCM WAV streams.' },
+          { q: 'Can I convert a whole batch of MP3s to WAV?', a: 'Yes, add multiple files together and download everything in a ZIP.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 MP3 转 WAV 转换器 — 无压缩 PCM 音质 | AllConvert',
+        metaDescription: '在浏览器本地将 MP3 音频转换为标准无压缩 PCM WAV 格式，适用于视频剪辑、DAW 编曲与广播配音，无需上传服务器。',
+        h1: '免费在线 MP3 转 WAV 转换器',
+        subtitle: '在浏览器本地将 MP3 解码为标准 PCM WAV 音频文件，适用于剪辑软件与专业音频工作站',
+        descriptionParagraphs: [
+          'WAV 采用无压缩 PCM 编码，是视频剪辑软件（Premiere、达芬奇）、数字音频工作站（FL Studio、Logic Pro）以及硬件采样器最青睐的音频格式，时间轴定位精准且无需实时解码。',
+          'AllConvert 在您的浏览器内存中直接将 MP3 解码为 16-bit PCM WAV，支持批量转换与一键 ZIP 打包下载。'
+        ],
+        steps: [
+          { step: 1, title: '添加 MP3 音频', text: '将一个或多个 MP3 文件拖入上传区域。' },
+          { step: 2, title: '确认目标为 WAV', text: '系统默认已为您选定 WAV (.wav) 格式。' },
+          { step: 3, title: '导出 WAV 文件', text: '点击开始转换，完成后单独下载或打包 ZIP 保存。' }
+        ],
+        features: [
+          { title: '🎚️ 专业 PCM WAV 标准', text: '完美兼容各类 DAW 编曲软件、剪辑软件与舞台播放器。' },
+          { title: '⚡ 极速批量解码', text: '一次性处理多首配音或音效文件。' },
+          { title: '🔒 保护原创音频隐私', text: '音频全程不上传云端服务器。' }
+        ],
+        faqs: [
+          { q: '为什么转成 WAV 后文件体积变大了？', a: 'WAV 存储的是未压缩的原始 PCM 采样数据，虽然体积更大，但剪辑与硬件兼容性和响应速度极佳。' },
+          { q: '支持同时转换多个 MP3 文件吗？', a: '支持，可批量添加并在转换后打包为一个 ZIP 下载。' },
+          { q: '需要注册账号吗？', a: '不需要，打开网页即可免费使用。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de MP3 a WAV en línea gratis — PCM sin compresión | AllConvert',
+        metaDescription: 'Convierta pistas MP3 a audio WAV PCM sin compresión directamente en su navegador. Ideal para editores de vídeo y DAWs sin subir archivos.',
+        h1: 'Convertidor gratuito de MP3 a WAV en línea',
+        subtitle: 'Decodifique archivos MP3 a audio WAV PCM estándar localmente en su navegador con total privacidad',
+        descriptionParagraphs: [
+          'El formato WAV (PCM) es el estándar profesional para programas de edición de vídeo, estaciones de audio (Ableton, FL Studio, Logic) y equipos de sonido por su precisión en la línea de tiempo.',
+          'AllConvert decodifica sus pistas MP3 a WAV directamente en la memoria del navegador, admitiendo lotes completos y descarga en ZIP.'
+        ],
+        steps: [
+          { step: 1, title: 'Añada sus archivos MP3', text: 'Arrastre sus pistas MP3 a la zona de carga.' },
+          { step: 2, title: 'Confirme salida WAV', text: 'WAV (.wav) queda seleccionado automáticamente.' },
+          { step: 3, title: 'Descargue los WAV', text: 'Pulse «Convertir» y guarde sus archivos .wav individuales o en ZIP.' }
+        ],
+        features: [
+          { title: '🎚️ Estándar PCM WAV', text: 'Totalmente compatible con DAWs, editores de vídeo y reproductores profesionales.' },
+          { title: '⚡ Conversión por lotes', text: 'Procese docenas de efectos o locuciones de una sola vez.' },
+          { title: '🔒 100% en su dispositivo', text: 'Sus grabaciones nunca se envían a la nube.' }
+        ],
+        faqs: [
+          { q: '¿Por qué convertir MP3 a WAV?', a: 'WAV no requiere descompresión en tiempo real, por lo que editores y software de audio responden con mayor precisión.' },
+          { q: '¿Puedo convertir varios MP3 a la vez?', a: 'Sí, puede subir varios archivos juntos y descargarlos en un solo ZIP.' },
+          { q: '¿Es gratuito?', a: 'Sí, 100% gratuito y sin registro.' }
+        ]
+      },
+      de: {
+        title: 'MP3 in WAV umwandeln kostenlos online — Unkomprimiertes PCM | AllConvert',
+        metaDescription: 'Konvertieren Sie MP3-Audios lokal im Browser in unkomprimiertes PCM WAV. Perfekt für DAWs, Videoschnitt und Sampler ohne Server-Upload.',
+        h1: 'Kostenloser Online MP3-zu-WAV Konverter',
+        subtitle: 'MP3-Dateien lokal im Browser in unkomprimiertes PCM-WAV umwandeln — schnell und absolut privat',
+        descriptionParagraphs: [
+          'Das unkomprimierte WAV-Format (PCM) ist der Industriestandard für DAWs wie Ableton Live, FL Studio, Logic Pro, Videoschnittprogramme und Hardware-Sampler.',
+          'AllConvert dekodiert Ihre MP3-Dateien direkt im Arbeitsspeicher Ihres Browsers in sauberes WAV — inklusive Stapelverarbeitung und ZIP-Export.'
+        ],
+        steps: [
+          { step: 1, title: 'MP3-Dateien laden', text: 'Ziehen Sie Ihre MP3-Tracks in das Eingabefeld.' },
+          { step: 2, title: 'WAV bestätigen', text: 'WAV (.wav) ist bereits als Zielformat aktiviert.' },
+          { step: 3, title: 'WAV herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie Ihre .wav-Dateien.' }
+        ],
+        features: [
+          { title: '🎚️ Studio-Standard PCM WAV', text: 'Nahtlose Kompatibilität mit Schnittsoftware, DAWs und Samplern.' },
+          { title: '⚡ Stapelverarbeitung', text: 'Mehrere Audiospuren gleichzeitig verarbeiten und als ZIP sichern.' },
+          { title: '🔒 100% lokal im Browser', text: 'Keine Uploads auf fremde Server.' }
+        ],
+        faqs: [
+          { q: 'Warum sollte man MP3 in WAV umwandeln?', a: 'Unkomprimiertes PCM WAV lässt sich in DAWs und Video-Timelines verzögerungsfrei und samplegenau schneiden.' },
+          { q: 'Kann ich mehrere MP3s gleichzeitig konvertieren?', a: 'Ja, AllConvert unterstützt unbegrenzte Stapelverarbeitung mit ZIP-Download.' },
+          { q: 'Ist eine Anmeldung nötig?', a: 'Nein, der Dienst ist kostenlos und sofort einsatzbereit.' }
+        ]
+      }
+    }
+  },
+  'flac-to-wav': {
+    slug: 'flac-to-wav',
+    fromFormat: 'FLAC',
+    toFormat: 'WAV',
+    category: 'audio',
+    title: 'Конвертер FLAC в WAV онлайн бесплатно — без потери качества | AllConvert',
+    metaDescription: 'Распакуйте Lossless FLAC в несжатый PCM WAV прямо в браузере. Абсолютное сохранение студийного качества 1:1 для диджеев, CD-записи и звукорежиссуры.',
+    h1: 'Онлайн конвертер FLAC в WAV',
+    subtitle: 'Мгновенное преобразование FLAC без потерь в студийный формат PCM WAV прямо на вашем устройстве',
+    descriptionParagraphs: [
+      'FLAC сжимает звук без потери качества, но не поддерживается частью диджейского оборудования CDJ, старых DAW, сэмплеров и встроенных систем автомобилей. Конвертация FLAC в WAV распаковывает исходный аудиопоток PCM 1:1.',
+      'AllConvert выполняет декодирование FLAC в WAV прямо в оперативной памяти браузера без загрузки треков на сервер, обеспечивая студийную точность и пакетный экспорт в ZIP.'
+    ],
+    steps: [
+      { step: 1, title: 'Выберите файлы FLAC', text: 'Перетащите альбомы или отдельные треки FLAC в зону загрузки.' },
+      { step: 2, title: 'Проверьте формат WAV', text: 'Целевой формат WAV (.wav) выбран автоматически.' },
+      { step: 3, title: 'Скачайте готовый WAV', text: 'Запустите обработку и сохраните несжатые WAV-файлы или ZIP-архив.' }
+    ],
+    features: [
+      { title: '💎 100% Lossless распаковка', text: 'Никакого пересжатия: поток декодируется бит в бит в чистый PCM WAV.' },
+      { title: '🎛️ Готовность для DJ и DAW', text: 'Подходит для Pioneer CDJ, Rekordbox, Ableton Live и Logic Pro.' },
+      { title: '🔒 Полная приватность', text: 'Мастер-записи и фонограммы не покидают ваш компьютер.' }
+    ],
+    faqs: [
+      { q: 'Теряется ли качество при конвертации FLAC в WAV?', a: 'Нет! Оба формата являются Lossless (без потерь) — звук распаковывается без малейшей деградации.' },
+      { q: 'Почему WAV-файл занимает больше места, чем FLAC?', a: 'FLAC сжимает тишину и повторяющиеся данные без потерь (как ZIP для звука), а WAV хранит сырой несжатый PCM-поток.' },
+      { q: 'Можно ли конвертировать целый альбом FLAC за один раз?', a: 'Да, перетащите все треки разом и скачайте готовые WAV одним архивом ZIP.' }
+    ],
+    translations: {
+      en: {
+        title: 'FLAC to WAV Converter Online Free — 100% Lossless PCM | AllConvert',
+        metaDescription: 'Decode lossless FLAC tracks to uncompressed PCM WAV in your browser. Zero quality loss for DJs, CDJs, DAWs, and audio mastering.',
+        h1: 'Free Online FLAC to WAV Converter',
+        subtitle: 'Unpack lossless FLAC files into uncompressed PCM WAV audio directly in your browser without cloud uploads',
+        descriptionParagraphs: [
+          'While FLAC stores audio losslessly with compact compression, many DJ decks (CDJs), hardware samplers, and legacy studio tools require raw uncompressed PCM WAV files.',
+          'AllConvert unpacks FLAC into clean PCM WAV right inside browser RAM — zero audio quality loss, batch ZIP export, and zero external server uploads.'
+        ],
+        steps: [
+          { step: 1, title: 'Drop FLAC files', text: 'Drag & drop one or more .flac tracks into the upload zone.' },
+          { step: 2, title: 'Confirm WAV target', text: 'WAV (.wav) is preselected automatically.' },
+          { step: 3, title: 'Download WAV files', text: 'Click Convert and save your lossless .wav files individually or as a ZIP.' }
+        ],
+        features: [
+          { title: '💎 True Lossless Unpacking', text: 'Preserves full studio fidelity without lossy re-encoding.' },
+          { title: '🎛️ Built for DJs & Studios', text: 'Compatible with CDJ players, DAWs, and audio workstations.' },
+          { title: '🔒 Zero Server Uploads', text: 'Your masters and lossless libraries remain on your device.' }
+        ],
+        faqs: [
+          { q: 'Is any audio quality lost when converting FLAC to WAV?', a: 'None at all. FLAC and WAV are both lossless audio formats.' },
+          { q: 'Why is the output WAV larger than the source FLAC?', a: 'FLAC applies lossless compression similar to ZIP, while WAV stores raw uncompressed PCM samples.' },
+          { q: 'Can I batch convert an entire FLAC album?', a: 'Yes, select all album tracks at once and download them together as a ZIP archive.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 FLAC 转 WAV 转换器 — 无损 PCM | AllConvert',
+        metaDescription: '在浏览器本地将无损 FLAC 音频解压为标准未压缩 PCM WAV，零音质损失，适合 DJ 设备、CD 刻录与音频制作。',
+        h1: '免费在线 FLAC 转 WAV 转换器',
+        subtitle: '在浏览器本地将无损 FLAC 还原为未压缩 PCM WAV 格式，音质丝毫不损',
+        descriptionParagraphs: [
+          'FLAC 虽然也是无损压缩，但部分专业 DJ 打碟机、车载播放器及传统录音工作站仅认标准的未压缩 WAV。将 FLAC 转为 WAV 即可原汁原味兼容这些硬件。',
+          'AllConvert 在浏览器内存中直接把 FLAC 无损解码为标准 PCM WAV，绝不上传服务器，并支持整张专辑批量打包下载。'
+        ],
+        steps: [
+          { step: 1, title: '添加 FLAC 文件', text: '将一首或多首 .flac 无损曲目拖入上传区。' },
+          { step: 2, title: '确认目标为 WAV', text: '系统已默认预设 WAV (.wav) 为输出格式。' },
+          { step: 3, title: '保存 WAV 音频', text: '点击开始转换，完成后直接保存或一键打包 ZIP。' }
+        ],
+        features: [
+          { title: '💎 100% 无损还原', text: '无任何有损重编码，完整保留母带级音质。' },
+          { title: '🎛️ 兼容 DJ 与专业设备', text: '轻松导入 Pioneer CDJ、DAW 宿主及硬件采样器。' },
+          { title: '🔒 本地安全处理', text: '您的无损曲库全程保留在本地设备中。' }
+        ],
+        faqs: [
+          { q: 'FLAC 转 WAV 会损失音质吗？', a: '完全不会。FLAC 和 WAV 同属无损格式，转换过程只是将无损压缩解压为原始 PCM 波形。' },
+          { q: '为什么转换后的 WAV 比 FLAC 大？', a: '因为 FLAC 采用了无损压缩算法减小体积，而 WAV 存储的是未压缩的原始采样流。' },
+          { q: '能整张专辑批量转换吗？', a: '可以，一次性选中多首歌曲即可批量转换并打包成 ZIP 下载。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de FLAC a WAV en línea gratis — Sin pérdidas | AllConvert',
+        metaDescription: 'Descomprima pistas FLAC sin pérdida a WAV PCM directamente en su navegador. Ideal para DJs, CDJ y estudios sin subir archivos.',
+        h1: 'Convertidor gratuito de FLAC a WAV en línea',
+        subtitle: 'Convierta archivos FLAC sin pérdida a audio WAV PCM sin compresión localmente en su navegador',
+        descriptionParagraphs: [
+          'Aunque FLAC es un formato sin pérdidas, muchos reproductores para DJ (CDJ), samplers de hardware y software de estudio exigen audio WAV PCM sin compresión.',
+          'AllConvert decodifica FLAC a WAV directamente en la memoria del navegador sin subir sus pistas a la nube y con descarga en lote en ZIP.'
+        ],
+        steps: [
+          { step: 1, title: 'Seleccione archivos FLAC', text: 'Arrastre sus pistas .flac a la zona de carga.' },
+          { step: 2, title: 'Confirme salida WAV', text: 'El formato WAV (.wav) ya aparece seleccionado.' },
+          { step: 3, title: 'Descargue los WAV', text: 'Pulse «Convertir» y guarde los archivos .wav o un ZIP.' }
+        ],
+        features: [
+          { title: '💎 Fidelidad 100% sin pérdidas', text: 'Descompresión directa a PCM sin recodificación con pérdida.' },
+          { title: '🎛️ Listo para DJ y estudio', text: 'Compatible con equipos CDJ, samplers y estaciones DAW.' },
+          { title: '🔒 Privacidad local', text: 'Sus pistas maestras nunca salen de su dispositivo.' }
+        ],
+        faqs: [
+          { q: '¿Se pierde calidad al pasar de FLAC a WAV?', a: 'No, ambos formatos son sin pérdidas; solo se descomprime el flujo de audio original.' },
+          { q: '¿Por qué el WAV pesa más que el FLAC?', a: 'FLAC comprime sin pérdida para ahorrar espacio, mientras WAV guarda el audio PCM sin comprimir.' },
+          { q: '¿Puedo convertir un álbum entero a la vez?', a: 'Sí, añada todas las pistas juntas y descárguelas en un ZIP.' }
+        ]
+      },
+      de: {
+        title: 'FLAC in WAV umwandeln kostenlos online — 100% Lossless | AllConvert',
+        metaDescription: 'Entpacken Sie verlustfreie FLAC-Dateien direkt im Browser in unkomprimiertes PCM WAV. Ideal für DJs, CDJs und Studios ohne Server-Upload.',
+        h1: 'Kostenloser Online FLAC-zu-WAV Konverter',
+        subtitle: 'Verlustfreie FLAC-Audios lokal im Browser in unkomprimiertes Studio-WAV (PCM) umwandeln',
+        descriptionParagraphs: [
+          'Obwohl FLAC Audiodaten verlustfrei komprimiert, benötigen viele DJ-Player (CDJs), Hardware-Sampler und DAWs direkt lesbares, unkomprimiertes PCM WAV.',
+          'AllConvert entpackt FLAC im Arbeitsspeicher Ihres Browsers direkt zu sauberem WAV — ohne Qualitätsverlust und ohne Server-Upload.'
+        ],
+        steps: [
+          { step: 1, title: 'FLAC-Dateien auswählen', text: 'Ziehen Sie Ihre .flac-Tracks in das Upload-Feld.' },
+          { step: 2, title: 'WAV bestätigen', text: 'WAV (.wav) ist automatisch voreingestellt.' },
+          { step: 3, title: 'WAV herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie Ihre .wav-Dateien oder ein ZIP-Archiv.' }
+        ],
+        features: [
+          { title: '💎 Echtes Lossless-Entpacken', text: 'Kein verlustbehaftetes Neukodieren — volle Studioqualität bleibt erhalten.' },
+          { title: '🎛️ Perfekt für DJs & DAWs', text: 'Ideal für Pioneer CDJs, Sampler und Audioproduktion.' },
+          { title: '🔒 100% privat im Browser', text: 'Ihre Master-Dateien verlassen niemals Ihren Computer.' }
+        ],
+        faqs: [
+          { q: 'Geht beim Umwandeln von FLAC in WAV Qualität verloren?', a: 'Nein, beide Formate sind vollständig verlustfrei.' },
+          { q: 'Warum ist die WAV-Datei größer als die FLAC-Datei?', a: 'FLAC komprimiert verlustfrei wie ein ZIP-Archiv, während WAV rohe PCM-Samples speichert.' },
+          { q: 'Kann ich ein ganzes Album auf einmal umwandeln?', a: 'Ja, ziehen Sie alle Tracks gleichzeitig hinein und laden Sie alles als ZIP herunter.' }
+        ]
+      }
+    }
+  },
+  'wav-to-flac': {
+    slug: 'wav-to-flac',
+    fromFormat: 'WAV',
+    toFormat: 'FLAC',
+    category: 'audio',
+    title: 'Конвертер WAV в FLAC онлайн бесплатно — сжатие без потерь | AllConvert',
+    metaDescription: 'Сожмите тяжелые файлы WAV в компактный Lossless FLAC прямо в браузере. Экономия до 50% места при сохранении 100% исходного звука и тегов.',
+    h1: 'Онлайн конвертер WAV в FLAC',
+    subtitle: 'Сжимайте студийные аудиофайлы WAV в компактный формат FLAC без единой потери качества прямо в браузере',
+    descriptionParagraphs: [
+      'Несжатые файлы WAV занимают десятки мегабайт на каждую минуту записи, что быстро переполняет диск и облачное хранилище. Формат FLAC (Free Lossless Audio Codec) сжимает аудиопоток на 40–50% без малейшей потери звуковой информации.',
+      'AllConvert кодирует WAV в FLAC локально с помощью WebAssembly FFmpeg прямо в вашем браузере — идеально для архивации фонотек, сэмплов и мастер-копий без передачи в интернет.'
+    ],
+    steps: [
+      { step: 1, title: 'Загрузите файлы WAV', text: 'Перетащите один или несколько WAV-треков в область загрузки.' },
+      { step: 2, title: 'Проверьте формат FLAC', text: 'Lossless формат FLAC (.flac) выбран автоматически.' },
+      { step: 3, title: 'Скачайте готовый FLAC', text: 'Запустите сжатие без потерь и сохраните компактные файлы .flac.' }
+    ],
+    features: [
+      { title: '🗜️ Минус 40–50% веса без потерь', text: 'Та же студийная детализация звука при вдвое меньшем размере файла.' },
+      { title: '⚡ Пакетная архивация фонотеки', text: 'Обрабатывайте целые подборки WAV с выгрузкой в ZIP.' },
+      { title: '🔒 100% на вашем устройстве', text: 'Ни один аудиофайл не загружается на внешние серверы.' }
+    ],
+    faqs: [
+      { q: 'Ухудшается ли звук при сжатии WAV в FLAC?', a: 'Нисколько. FLAC — алгоритм математически обратимого сжатия без потерь (Lossless).' },
+      { q: 'Насколько уменьшится размер WAV после конвертации в FLAC?', a: 'В среднем итоговый файл FLAC весит на 35–55% меньше исходного WAV.' },
+      { q: 'Можно ли в любой момент вернуть FLAC обратно в WAV?', a: 'Да, FLAC можно в любой момент распаковать обратно в WAV 1:1 без потерь.' }
+    ],
+    translations: {
+      en: {
+        title: 'WAV to FLAC Converter Online Free — Lossless Compression | AllConvert',
+        metaDescription: 'Compress large WAV recordings to lossless FLAC directly in your browser. Cut file size up to 50% with zero quality degradation.',
+        h1: 'Free Online WAV to FLAC Converter',
+        subtitle: 'Compress bulky WAV audio files into compact lossless FLAC archives locally in your browser',
+        descriptionParagraphs: [
+          'Uncompressed WAV recordings consume huge amounts of storage space. Converting WAV to FLAC (Free Lossless Audio Codec) trims file sizes by 40–50% while remaining bit-for-bit identical to the original master.',
+          'AllConvert encodes WAV to FLAC strictly in browser RAM using WebAssembly — safe for private stems, field recordings, and lossless music libraries.'
+        ],
+        steps: [
+          { step: 1, title: 'Select WAV tracks', text: 'Drag & drop your .wav files into the dropzone.' },
+          { step: 2, title: 'Confirm FLAC target', text: 'FLAC Lossless (.flac) is preselected automatically.' },
+          { step: 3, title: 'Convert & save FLAC', text: 'Run lossless compression and download your .flac files or ZIP.' }
+        ],
+        features: [
+          { title: '🗜️ Save Up to 50% Storage', text: 'Shrinks raw PCM recordings without throwing away a single audio sample.' },
+          { title: '⚡ Batch Archive Processing', text: 'Compress multiple WAV stems or albums together in one queue.' },
+          { title: '🔒 Zero Server Uploads', text: 'Your unreleased masters stay private on your computer.' }
+        ],
+        faqs: [
+          { q: 'Does WAV to FLAC reduce sound quality?', a: 'No! FLAC uses mathematically lossless compression, preserving 100% of the original waveform.' },
+          { q: 'How much smaller is a FLAC file than WAV?', a: 'Typically 35% to 55% smaller depending on audio complexity.' },
+          { q: 'Can I convert FLAC back to WAV later?', a: 'Yes, FLAC is completely reversible back to identical PCM WAV anytime.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 WAV 转 FLAC 转换器 — 无损压缩省空间 | AllConvert',
+        metaDescription: '在浏览器本地将庞大 WAV 音频无损压缩为 FLAC，体积最多减少 50% 且 100% 保留原始音质，无需上传。',
+        h1: '免费在线 WAV 转 FLAC 转换器',
+        subtitle: '在浏览器本地将未压缩 WAV 转为紧凑的无损 FLAC 格式，节省一半空间不丢音质',
+        descriptionParagraphs: [
+          '未压缩的 WAV 文件占用空间极大，不利于长期备份与传输。FLAC 作为开源无损音频编码，可在完全保留原始采样细节的同时将文件体积缩减 40%–50%。',
+          'AllConvert 通过浏览器内置 WebAssembly 引擎在本地完成 WAV 到 FLAC 的无损编码，音乐母带与录音文件无需上传任何服务器。'
+        ],
+        steps: [
+          { step: 1, title: '添加 WAV 音频', text: '将需要压缩的 .wav 文件拖入上传区域。' },
+          { step: 2, title: '确认输出 FLAC', text: '已自动为您预设无损 FLAC (.flac) 格式。' },
+          { step: 3, title: '导出 FLAC 文件', text: '点击开始转换，完成后保存瘦身后的无损音频。' }
+        ],
+        features: [
+          { title: '🗜️ 无损减重高达 50%', text: '体积显著变小，音质与原版 WAV 逐位一致。' },
+          { title: '⚡ 支持批量归档', text: '一次处理多首曲目或分轨文件并打包下载 ZIP。' },
+          { title: '🔒 绝不上传云端', text: '未发行音频全程只在本地设备运行。' }
+        ],
+        faqs: [
+          { q: 'WAV 转成 FLAC 音质会变差吗？', a: '绝对不会。FLAC 属于数学意义上的无损压缩，能完整还原原始波形。' },
+          { q: '体积大约能小多少？', a: '通常可以节省 35% 到 55% 的硬盘空间。' },
+          { q: '以后还能变回一模一样的 WAV 吗？', a: '可以，无损编码可随时 1:1 还原回 WAV。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de WAV a FLAC en línea gratis — Compresión sin pérdidas | AllConvert',
+        metaDescription: 'Comprima archivos WAV pesados a FLAC sin pérdida directamente en su navegador. Ahorre hasta un 50% de espacio manteniendo el sonido original.',
+        h1: 'Convertidor gratuito de WAV a FLAC en línea',
+        subtitle: 'Comprima audio WAV en archivos FLAC sin pérdidas localmente en su navegador sin subir pistas',
+        descriptionParagraphs: [
+          'El formato WAV sin comprimir ocupa mucho espacio en disco. Convertir WAV a FLAC reduce el tamaño entre un 40% y un 50% sin perder ni un solo detalle del audio original.',
+          'AllConvert realiza la compresión FLAC dentro de su navegador con WebAssembly, manteniendo sus grabaciones y masters completamente privados.'
+        ],
+        steps: [
+          { step: 1, title: 'Suba archivos WAV', text: 'Arrastre sus grabaciones .wav a la zona de carga.' },
+          { step: 2, title: 'Confirme formato FLAC', text: 'FLAC (.flac) aparece preseleccionado automáticamente.' },
+          { step: 3, title: 'Descargue los FLAC', text: 'Pulse «Convertir» y guarde sus archivos comprimidos sin pérdida.' }
+        ],
+        features: [
+          { title: '🗜️ Hasta 50% menos espacio', text: 'Misma calidad de estudio con la mitad de peso en disco.' },
+          { title: '⚡ Conversión por lotes', text: 'Archive carpetas enteras de WAV con descarga en ZIP.' },
+          { title: '🔒 100% en su equipo', text: 'Sus grabaciones nunca se envían a servidores externos.' }
+        ],
+        faqs: [
+          { q: '¿Se pierde calidad al pasar de WAV a FLAC?', a: 'No, FLAC comprime sin pérdida preservando exactamente la onda original.' },
+          { q: '¿Cuánto se reduce el tamaño?', a: 'Normalmente entre un 35% y un 55% respecto al archivo WAV original.' },
+          { q: '¿Puedo volver de FLAC a WAV después?', a: 'Sí, la conversión es totalmente reversible bit a bit.' }
+        ]
+      },
+      de: {
+        title: 'WAV in FLAC umwandeln kostenlos online — Verlustfrei komprimieren | AllConvert',
+        metaDescription: 'Komprimieren Sie große WAV-Dateien lokal im Browser in verlustfreies FLAC. Bis zu 50% kleiner ohne Qualitätsverlust und ohne Server-Upload.',
+        h1: 'Kostenloser Online WAV-zu-FLAC Konverter',
+        subtitle: 'Große WAV-Aufnahmen lokal im Browser verlustfrei in kompaktes FLAC umwandeln',
+        descriptionParagraphs: [
+          'Unkomprimierte WAV-Dateien beanspruchen enormen Speicherplatz. Durch die Konvertierung in FLAC sparen Sie 40–50% Speicher, während jedes Detail der Studioaufnahme zu 100% erhalten bleibt.',
+          'AllConvert kodiert WAV direkt im Arbeitsspeicher Ihres Browsers via WebAssembly in FLAC — sicher für Masterings, Stems und Musikarchive.'
+        ],
+        steps: [
+          { step: 1, title: 'WAV-Dateien auswählen', text: 'Ziehen Sie Ihre .wav-Tracks in das Upload-Feld.' },
+          { step: 2, title: 'FLAC bestätigen', text: 'FLAC (.flac) ist automatisch als Zielformat eingestellt.' },
+          { step: 3, title: 'FLAC herunterladen', text: 'Starten Sie die Konvertierung und speichern Sie Ihre .flac-Dateien.' }
+        ],
+        features: [
+          { title: '🗜️ Bis zu 50% kleiner', text: 'Volle Studioqualität bei deutlich geringerem Speicherbedarf.' },
+          { title: '⚡ Stapel-Archivierung', text: 'Mehrere WAV-Dateien gleichzeitig komprimieren und als ZIP sichern.' },
+          { title: '🔒 Kein Cloud-Upload', text: 'Ihre Audiodaten verlassen niemals Ihr Gerät.' }
+        ],
+        faqs: [
+          { q: 'Geht beim Konvertieren von WAV nach FLAC Qualität verloren?', a: 'Nein, FLAC arbeitet mathematisch verlustfrei und erhält das originale Audiosignal bitgenau.' },
+          { q: 'Wie viel kleiner wird die Datei?', a: 'Meist zwischen 35% und 55% kleiner als die unkomprimierte WAV-Quelle.' },
+          { q: 'Lässt sich FLAC wieder zurück in WAV entpacken?', a: 'Ja, jederzeit 1:1 und ohne jeden Verlust.' }
+        ]
+      }
+    }
+  },
+  'mp3-to-ogg': {
+    slug: 'mp3-to-ogg',
+    fromFormat: 'MP3',
+    toFormat: 'OGG',
+    category: 'audio',
+    title: 'Конвертер MP3 в OGG онлайн бесплатно — для игр и веба | AllConvert',
+    metaDescription: 'Переведите аудио MP3 в открытый формат OGG Vorbis прямо в браузере. Идеально для игровых движков Unity, Godot, Unreal и веб-проектов.',
+    h1: 'Онлайн конвертер MP3 в OGG',
+    subtitle: 'Быстрая конвертация звуков и музыки MP3 в компактный открытый формат OGG Vorbis локально в браузере',
+    descriptionParagraphs: [
+      'Формат OGG Vorbis является открытым стандартом без патентных ограничений, который широко используется в игровых движках (Unity, Godot, Unreal Engine), модах для игр, Android-приложениях и аудиокнигах.',
+      'AllConvert перекодирует файлы MP3 в OGG прямо в браузере с помощью FFmpeg WebAssembly без отправки звуковых эффектов и музыки на сторонние серверы.'
+    ],
+    steps: [
+      { step: 1, title: 'Добавьте файлы MP3', text: 'Перетащите музыкальные треки или звуковые эффекты MP3.' },
+      { step: 2, title: 'Убедитесь, что выбран OGG', text: 'Выходной формат OGG (.ogg) выбран по умолчанию.' },
+      { step: 3, title: 'Скачайте готовый OGG', text: 'Запустите обработку и сохраните готовые .ogg файлы поштучно или в ZIP.' }
+    ],
+    features: [
+      { title: '🎮 Идеально для Unity, Godot и игр', text: 'Легкий, открытый аудиоформат с отличным качеством и бесшовным зацикливанием.' },
+      { title: '⚡ Пакетная обработка звуков', text: 'Переводите сразу десятки игровых эффектов в OGG за один клик.' },
+      { title: '🔒 100% в браузере', text: 'Ваши ассеты и озвучка не загружаются в интернет.' }
+    ],
+    faqs: [
+      { q: 'Зачем переводить MP3 в OGG для игр?', a: 'OGG Vorbis не требует лицензионных отчислений, лучше подходит для бесшовных циклов (loops) без щелчков и поддерживается большинством игровых движков.' },
+      { q: 'Можно ли конвертировать сразу много звуковых эффектов?', a: 'Да, перетащите всю папку звуков и скачайте готовые OGG в одном ZIP-архиве.' },
+      { q: 'Есть ли ограничения на использование?', a: 'Никаких — бесплатно, без регистрации и без загрузки на сервер.' }
+    ],
+    translations: {
+      en: {
+        title: 'MP3 to OGG Converter Online Free — Game Dev & Web Audio | AllConvert',
+        metaDescription: 'Convert MP3 files to open OGG Vorbis audio directly in your browser. Ideal for Unity, Godot, Minecraft resource packs, and web apps.',
+        h1: 'Free Online MP3 to OGG Converter',
+        subtitle: 'Convert MP3 music and sound effects to royalty-free OGG Vorbis locally inside your browser',
+        descriptionParagraphs: [
+          'OGG Vorbis is an open, patent-free audio format favored by game engines like Godot, Unity, and Unreal Engine, as well as game mods, Android apps, and HTML5 audio.',
+          'AllConvert encodes MP3 tracks to clean OGG Vorbis directly in your browser via WebAssembly, keeping unreleased game SFX and voiceovers strictly on your machine.'
+        ],
+        steps: [
+          { step: 1, title: 'Add MP3 audio files', text: 'Drag & drop your MP3 SFX or music tracks into the converter.' },
+          { step: 2, title: 'Confirm OGG output', text: 'OGG Vorbis (.ogg) is preselected automatically.' },
+          { step: 3, title: 'Download OGG files', text: 'Click Convert and save your .ogg files individually or as a ZIP.' }
+        ],
+        features: [
+          { title: '🎮 Game Engine Ready', text: 'Works cleanly in Godot, Unity, RPG Maker, and resource packs.' },
+          { title: '⚡ Batch SFX Conversion', text: 'Convert whole folders of sound effects and download one ZIP.' },
+          { title: '🔒 Private Asset Pipeline', text: 'Audio assets never upload to third-party servers.' }
+        ],
+        faqs: [
+          { q: 'Why convert MP3 to OGG for games?', a: 'OGG Vorbis supports seamless audio loops without MP3 encoder padding gaps and is completely royalty-free.' },
+          { q: 'Can I batch convert multiple MP3 sound effects?', a: 'Yes, drop multiple files at once and download all OGG outputs inside a ZIP.' },
+          { q: 'Does it work offline after loading?', a: 'Yes, conversion runs 100% locally in browser memory.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 MP3 转 OGG 转换器 — 游戏开发与开源音频 | AllConvert',
+        metaDescription: '在浏览器本地将 MP3 转换为开源 OGG Vorbis 格式，适合 Unity、Godot、Minecraft 音效包及网页项目，无需上传。',
+        h1: '免费在线 MP3 转 OGG 转换器',
+        subtitle: '在浏览器本地将 MP3 音效与配乐转换为免版税开源 OGG Vorbis 音频格式',
+        descriptionParagraphs: [
+          'OGG Vorbis 是一种免版税、循环无缝且压缩效率极高的开源音频格式，广泛用于 Unity、Godot、Minecraft 资源包及各类独立游戏开发。',
+          'AllConvert 在浏览器本地直接将 MP3 转码为标准 OGG Vorbis，支持批量转换并一键导出 ZIP，保护游戏未公开音效素材安全。'
+        ],
+        steps: [
+          { step: 1, title: '添加 MP3 音频', text: '将音乐或游戏音效 MP3 拖入上传区。' },
+          { step: 2, title: '确认输出 OGG', text: '目标格式已自动设置为 OGG (.ogg)。' },
+          { step: 3, title: '下载 OGG 文件', text: '点击转换，完成后单独保存或一键下载 ZIP 压缩包。' }
+        ],
+        features: [
+          { title: '🎮 游戏引擎首选', text: '兼容 Unity、Godot、虚幻引擎及我的世界音效模组。' },
+          { title: '⚡ 批量处理音效库', text: '一次性转换数十个音效文件并打包下载。' },
+          { title: '🔒 本地处理零泄露', text: '配音和原声素材绝不上传至任何服务器。' }
+        ],
+        faqs: [
+          { q: '为什么游戏引擎喜欢用 OGG 而不是 MP3？', a: 'OGG Vorbis 开源免授权费，且循环播放不会像 MP3 那样出现首尾静音停顿。' },
+          { q: '支持同时转换很多个小音效文件吗？', a: '支持，可一次性拖入批量处理并统一打包为 ZIP。' },
+          { q: '完全免费吗？', a: '是的，无限制、无需登录。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de MP3 a OGG en línea gratis — Para juegos y web | AllConvert',
+        metaDescription: 'Convierta archivos MP3 a audio abierto OGG Vorbis directamente en su navegador. Ideal para Unity, Godot y mods sin subir archivos.',
+        h1: 'Convertidor gratuito de MP3 a OGG en línea',
+        subtitle: 'Transforme pistas y efectos MP3 al formato abierto OGG Vorbis localmente en su navegador',
+        descriptionParagraphs: [
+          'OGG Vorbis es un formato de audio libre de patentes muy utilizado en motores de videojuegos como Unity, Godot y Unreal, además de aplicaciones web y paquetes de recursos.',
+          'AllConvert codifica sus MP3 a OGG directamente en el navegador mediante WebAssembly, permitiendo procesar lotes completos sin subir nada a servidores.'
+        ],
+        steps: [
+          { step: 1, title: 'Añada sus MP3', text: 'Arrastre sus pistas o efectos de sonido MP3 a la zona de carga.' },
+          { step: 2, title: 'Confirme salida OGG', text: 'El formato OGG (.ogg) está seleccionado automáticamente.' },
+          { step: 3, title: 'Descargue los OGG', text: 'Pulse «Convertir» y guarde sus archivos .ogg o todo en un ZIP.' }
+        ],
+        features: [
+          { title: '🎮 Listo para motores de juegos', text: 'Compatible con Unity, Godot, Minecraft y audio HTML5.' },
+          { title: '⚡ Lotes de efectos SFX', text: 'Convierta decenas de sonidos en un solo clic.' },
+          { title: '🔒 Privacidad local', text: 'Sus recursos de audio nunca salen de su equipo.' }
+        ],
+        faqs: [
+          { q: '¿Por qué usar OGG en lugar de MP3 en videojuegos?', a: 'OGG es libre de patentes y permite bucles continuos sin pausas al inicio o final.' },
+          { q: '¿Puedo convertir varios efectos a la vez?', a: 'Sí, suba todos los archivos juntos y descárguelos en ZIP.' },
+          { q: '¿Tiene límite diario?', a: 'No, es gratuito e ilimitado.' }
+        ]
+      },
+      de: {
+        title: 'MP3 in OGG umwandeln kostenlos online — Für Spiele & Web | AllConvert',
+        metaDescription: 'Konvertieren Sie MP3-Dateien lokal im Browser in offenes OGG Vorbis. Ideal für Unity, Godot und Mods ohne Server-Upload.',
+        h1: 'Kostenloser Online MP3-zu-OGG Konverter',
+        subtitle: 'MP3-Musik und Soundeffekte lokal im Browser in das offene OGG-Vorbis-Format umwandeln',
+        descriptionParagraphs: [
+          'OGG Vorbis ist ein lizenzfreies offenes Audioformat, das besonders häufig in Spielengines wie Unity, Godot und Unreal sowie in Game-Mods und Web-Apps genutzt wird.',
+          'AllConvert wandelt MP3 direkt im Browser per WebAssembly in OGG um — ohne Wartezeiten und ohne Ihre Audio-Assets hochzuladen.'
+        ],
+        steps: [
+          { step: 1, title: 'MP3-Dateien laden', text: 'Ziehen Sie Ihre MP3-Dateien in den Upload-Bereich.' },
+          { step: 2, title: 'OGG bestätigen', text: 'OGG Vorbis (.ogg) ist automatisch voreingestellt.' },
+          { step: 3, title: 'OGG herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie Ihre .ogg-Dateien oder ein ZIP.' }
+        ],
+        features: [
+          { title: '🎮 Ideal für Unity & Godot', text: 'Saubere Loops und breite Unterstützung in Game-Engines.' },
+          { title: '⚡ Stapel-Verarbeitung', text: 'Ganze Ordner voller Soundeffekte auf einmal konvertieren.' },
+          { title: '🔒 100% lokal im Browser', text: 'Keine Übertragung an externe Server.' }
+        ],
+        faqs: [
+          { q: 'Warum eignet sich OGG besser für Spiele als MP3?', a: 'OGG ist lizenzfrei und ermöglicht nahtlose Audio-Loops ohne typische MP3-Lücken.' },
+          { q: 'Kann ich mehrere Soundeffekte gleichzeitig umwandeln?', a: 'Ja, AllConvert unterstützt unbegrenzte Stapelverarbeitung mit ZIP-Export.' },
+          { q: 'Ist der Dienst kostenlos?', a: 'Ja, komplett kostenlos und ohne Registrierung.' }
+        ]
+      }
+    }
+  },
+  'png-to-pdf': {
+    slug: 'png-to-pdf',
+    fromFormat: 'PNG',
+    toFormat: 'PDF',
+    category: 'image',
+    title: 'Конвертер PNG в PDF онлайн бесплатно — без серверов | AllConvert',
+    metaDescription: 'Преобразуйте изображения PNG в документ PDF прямо в браузере. Подходит для сканов, скриншотов, макетов и отправки документов без загрузки на сервер.',
+    h1: 'Онлайн конвертер PNG в PDF',
+    subtitle: 'Мгновенное сохранение картинок и скриншотов PNG в чистый PDF-документ прямо в вашем браузере',
+    descriptionParagraphs: [
+      'Скриншоты, отсканированные квитанции, чеки и графические макеты часто сохраняются в PNG, но бухгалтерии, госучреждения, маркетплейсы и заказчики требуют формат PDF.',
+      'AllConvert аккуратно помещает ваши PNG-изображения на страницы PDF прямо в памяти браузера — конфиденциальные документы, паспорта и чеки никогда не попадают на сторонние серверы.'
+    ],
+    steps: [
+      { step: 1, title: 'Выберите файлы PNG', text: 'Перетащите один или несколько PNG-скринов в зону загрузки.' },
+      { step: 2, title: 'Подтвердите формат PDF', text: 'Целевой формат PDF (.pdf) активирован автоматически.' },
+      { step: 3, title: 'Скачайте готовый PDF', text: 'Нажмите «Конвертировать» и сохраните аккуратный PDF-файл.' }
+    ],
+    features: [
+      { title: '📄 Идеально для чеков и сканов', text: 'Четкое размещение графики и текста без мыла и водяных знаков.' },
+      { title: '🔒 Безопасно для личных документов', text: 'Паспорта, договоры и справки обрабатываются строго на вашем устройстве.' },
+      { title: '⚡ Мгновенно и без лимитов', text: 'Без очередей на сервере и без ограничений по числу страниц.' }
+    ],
+    faqs: [
+      { q: 'Безопасно ли переводить сканы паспорта или чеки из PNG в PDF здесь?', a: 'Да, на 100%. Ни один файл не отправляется на сервер — весь PDF собирается прямо в вашем браузере.' },
+      { q: 'Сохраняется ли четкость текста со скриншота PNG?', a: 'Да, изображения переносятся с сохранением четкости и пропорций.' },
+      { q: 'Можно ли конвертировать сразу много PNG-файлов?', a: 'Да, добавьте серию изображений, запустите пакетную обработку и скачайте результат.' }
+    ],
+    translations: {
+      en: {
+        title: 'PNG to PDF Converter Online Free — Fast & Private | AllConvert',
+        metaDescription: 'Convert PNG screenshots, scans, and graphics to PDF documents locally in your browser. Zero server uploads and zero watermarks.',
+        h1: 'Free Online PNG to PDF Converter',
+        subtitle: 'Turn PNG screenshots and scanned images into clean PDF documents directly in your browser without cloud uploads',
+        descriptionParagraphs: [
+          'Screenshots, receipts, ID scans, and design proofs are frequently saved as PNG images, while portals, clients, and tax forms insist on PDF attachments.',
+          'AllConvert wraps your PNG graphics into crisp PDF pages directly inside browser RAM — keeping private paperwork completely off third-party servers.'
+        ],
+        steps: [
+          { step: 1, title: 'Select PNG images', text: 'Drag & drop your PNG files into the upload box.' },
+          { step: 2, title: 'Confirm PDF target', text: 'PDF Document (.pdf) is selected automatically.' },
+          { step: 3, title: 'Download your PDF', text: 'Click Convert and save your clean PDF file.' }
+        ],
+        features: [
+          { title: '📄 Crisp Page Rendering', text: 'Maintains sharp screenshot text and graphic proportions.' },
+          { title: '🔒 Safe for IDs & Receipts', text: 'Sensitive scans never leave your device.' },
+          { title: '⚡ Zero Watermarks', text: 'Clean documents ready for official submission.' }
+        ],
+        faqs: [
+          { q: 'Is it safe to convert sensitive scans from PNG to PDF?', a: 'Yes. Everything is generated locally in your browser without uploading files to any server.' },
+          { q: 'Will text in my PNG screenshots remain readable?', a: 'Yes, images retain crisp detail inside the exported PDF.' },
+          { q: 'Are watermarks added to the PDF?', a: 'Never. AllConvert exports completely clean PDFs.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 PNG 转 PDF 转换器 — 安全不上传 | AllConvert',
+        metaDescription: '直接在浏览器中将 PNG 截图、票据或扫描图片转换为 PDF 文档。全程本地处理，隐私安全，无水印。',
+        h1: '免费在线 PNG 转 PDF 转换器',
+        subtitle: '在浏览器本地迅速将 PNG 图片与屏幕截图导出为规范清晰的 PDF 文档',
+        descriptionParagraphs: [
+          '截屏、发票、证件照和设计稿通常以 PNG 保存，但在提交报销、网申材料或打印存档时往往需要标准 PDF 文件。',
+          'AllConvert 完全在您本机浏览器内存中将 PNG 排版导出为 PDF，身份证件或财务单据绝不上传任何第三方服务器。'
+        ],
+        steps: [
+          { step: 1, title: '添加 PNG 图片', text: '拖入您的 PNG 截图或扫描图片文件。' },
+          { step: 2, title: '确认输出 PDF', text: '输出格式已自动预设为 PDF (.pdf)。' },
+          { step: 3, title: '保存 PDF 文档', text: '点击开始转换，立即下载无水印 PDF 文件。' }
+        ],
+        features: [
+          { title: '📄 画面清晰不模糊', text: '忠实保持截屏文字与设计稿比例。' },
+          { title: '🔒 敏感证件绝对私密', text: '文件仅在本地浏览器读取，不传云端。' },
+          { title: '⚡ 免费无页数限制', text: '不限次使用，无任何水印。' }
+        ],
+        faqs: [
+          { q: '把身份证或合同截图 PNG 转成 PDF 安全吗？', a: '非常安全。所有生成步骤完全在本地浏览器完成，绝不会将图片上传到网络。' },
+          { q: '转换后会带水印吗？', a: '绝无水印，导出的 PDF 完全纯净。' },
+          { q: '支持同时处理多张图片吗？', a: '支持批量添加并在浏览器中快速转换下载。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de PNG a PDF en línea gratis — Rápido y seguro | AllConvert',
+        metaDescription: 'Convierta imágenes y capturas PNG a documentos PDF directamente en su navegador sin subir archivos personales a la nube.',
+        h1: 'Convertidor gratuito de PNG a PDF en línea',
+        subtitle: 'Transforme imágenes y capturas PNG en documentos PDF limpios localmente en su navegador',
+        descriptionParagraphs: [
+          'Las capturas de pantalla, facturas y escaneos suelen guardarse en PNG, pero trámites administrativos y clientes suelen exigir formato PDF.',
+          'AllConvert genera el archivo PDF directamente en la memoria de su navegador para que sus documentos privados nunca salgan de su equipo.'
+        ],
+        steps: [
+          { step: 1, title: 'Añada sus PNG', text: 'Arrastre sus imágenes .png a la zona de carga.' },
+          { step: 2, title: 'Confirme salida PDF', text: 'PDF (.pdf) aparece seleccionado automáticamente.' },
+          { step: 3, title: 'Descargue el PDF', text: 'Pulse «Convertir» y guarde su documento PDF.' }
+        ],
+        features: [
+          { title: '📄 Nitidez profesional', text: 'Conserva la claridad de textos y gráficos de capturas.' },
+          { title: '🔒 Privado para documentos', text: 'Sin envíos a servidores externos.' },
+          { title: '⚡ Sin marcas de agua', text: 'Archivos listos para enviar o imprimir.' }
+        ],
+        faqs: [
+          { q: '¿Es seguro convertir escaneos privados de PNG a PDF?', a: 'Sí, el PDF se crea íntegramente en su navegador sin subir nada a la nube.' },
+          { q: '¿Agrega marcas de agua?', a: 'Nunca, el resultado es 100% limpio y gratuito.' },
+          { q: '¿Necesito instalar algún programa?', a: 'No, funciona directamente desde cualquier navegador moderno.' }
+        ]
+      },
+      de: {
+        title: 'PNG in PDF umwandeln kostenlos online — Sicher im Browser | AllConvert',
+        metaDescription: 'Konvertieren Sie PNG-Screenshots und Scans lokal im Browser in PDF-Dokumente. Ohne Server-Upload und ohne Wasserzeichen.',
+        h1: 'Kostenloser Online PNG-zu-PDF Konverter',
+        subtitle: 'PNG-Bilder und Screenshots lokal im Browser sicher und ohne Wasserzeichen in PDF umwandeln',
+        descriptionParagraphs: [
+          'Screenshots, Belege und Scans liegen häufig als PNG-Datei vor, während Behörden, Buchhaltung oder Kunden meist ein PDF erwarten.',
+          'AllConvert erstellt das PDF-Dokument direkt im Arbeitsspeicher Ihres Browsers, sodass vertrauliche Unterlagen Ihren Computer niemals verlassen.'
+        ],
+        steps: [
+          { step: 1, title: 'PNG-Dateien auswählen', text: 'Ziehen Sie Ihre PNG-Bilder in das Upload-Feld.' },
+          { step: 2, title: 'PDF bestätigen', text: 'PDF (.pdf) ist automatisch als Zielformat gewählt.' },
+          { step: 3, title: 'PDF herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie Ihr PDF.' }
+        ],
+        features: [
+          { title: '📄 Gestochen scharfe Darstellung', text: 'Behält Proportionen und Lesbarkeit von Screenshots exakt bei.' },
+          { title: '🔒 Ideal für sensible Scans', text: '100% lokale Verarbeitung ohne Upload auf fremde Server.' },
+          { title: '⚡ Frei von Wasserzeichen', text: 'Sofort einsatzbereite Dokumente ohne Logos.' }
+        ],
+        faqs: [
+          { q: 'Ist das Umwandeln von Ausweisen oder Belegen von PNG in PDF sicher?', a: 'Ja, zu 100%. Es erfolgt keinerlei Upload an externe Server.' },
+          { q: 'Bleibt die Bildschärfe im PDF erhalten?', a: 'Ja, Ihre PNG-Grafik wird sauber und ohne unnötige Verluste eingebettet.' },
+          { q: 'Fügt der Konverter Wasserzeichen hinzu?', a: 'Nein, das erzeugte PDF ist komplett sauber.' }
+        ]
+      }
+    }
+  },
+  'jpg-to-pdf': {
+    slug: 'jpg-to-pdf',
+    fromFormat: 'JPG',
+    toFormat: 'PDF',
+    category: 'image',
+    title: 'Конвертер JPG в PDF онлайн бесплатно — без серверов | AllConvert',
+    metaDescription: 'Преобразуйте фотографии и сканы документов JPG/JPEG в формат PDF прямо в браузере. Абсолютная приватность для паспортов, договоров и чеков.',
+    h1: 'Онлайн конвертер JPG в PDF',
+    subtitle: 'Быстрое преобразование фотографий и сканов JPG/JPEG в стандартный документ PDF без отправки файлов на сервер',
+    descriptionParagraphs: [
+      'Фотографии документов с камеры телефона почти всегда сохраняются в формате JPG, тогда как для отправки резюме, договоров, справок или заявлений онлайн требуется PDF.',
+      'AllConvert мгновенно создает PDF-файл из ваших снимков JPG прямо в оперативной памяти браузера. Никаких серверов, очередей, регистраций и водяных знаков.'
+    ],
+    steps: [
+      { step: 1, title: 'Добавьте фото JPG / JPEG', text: 'Перетащите фотографии документов в окно конвертера.' },
+      { step: 2, title: 'Проверьте формат PDF', text: 'Формат PDF (.pdf) уже выбран как целевой.' },
+      { step: 3, title: 'Скачайте готовый PDF', text: 'Нажмите «Конвертировать» и сохраните документ на устройство.' }
+    ],
+    features: [
+      { title: '📷 Отлично для фото документов', text: 'Превращайте снимки с телефона в аккуратные PDF за секунду.' },
+      { title: '🔒 Документы остаются у вас', text: 'Личные фотографии и сканы не покидают ваш браузер.' },
+      { title: '⚡ Пакетная конвертация', text: 'Обрабатывайте пачки JPG-снимков с загрузкой в ZIP.' }
+    ],
+    faqs: [
+      { q: 'Можно ли превратить фото документа с телефона в PDF?', a: 'Да, просто выберите JPG-снимок в браузере и нажмите «Конвертировать».' },
+      { q: 'Видит ли кто-то мои личные документы и фотографии?', a: 'Нет, обработка полностью автономна внутри вашего браузера — файлы никуда не загружаются.' },
+      { q: 'Нужна ли регистрация или подписка?', a: 'Нет, сервис полностью бесплатен и работает без ограничений.' }
+    ],
+    translations: {
+      en: {
+        title: 'JPG to PDF Converter Online Free — Fast & Private | AllConvert',
+        metaDescription: 'Convert JPG/JPEG photos and phone scans into PDF files directly inside your browser. Zero cloud uploads, zero watermarks, instant download.',
+        h1: 'Free Online JPG to PDF Converter',
+        subtitle: 'Convert JPG and JPEG photos into clean PDF documents directly in your browser with full privacy',
+        descriptionParagraphs: [
+          'Phone cameras save document photos as JPGs, yet banks, universities, visa portals, and workplaces require PDF submissions.',
+          'AllConvert wraps your JPG images into PDF files completely inside your browser memory — no cloud storage, no file limits, and zero watermarks.'
+        ],
+        steps: [
+          { step: 1, title: 'Select JPG / JPEG files', text: 'Drag & drop your photos or document scans into the dropzone.' },
+          { step: 2, title: 'Confirm PDF output', text: 'PDF Document (.pdf) is automatically set as the target format.' },
+          { step: 3, title: 'Download your PDF', text: 'Click Convert and save your ready-to-send PDF.' }
+        ],
+        features: [
+          { title: '📷 Great for Phone Scans', text: 'Turns camera snaps of contracts or receipts into standard PDFs.' },
+          { title: '🔒 100% Private Paperwork', text: 'IDs, tax forms, and photos never leave your device.' },
+          { title: '⚡ Fast Batch Export', text: 'Convert multiple JPG files smoothly without server queues.' }
+        ],
+        faqs: [
+          { q: 'Can I turn phone photos of paperwork into PDF?', a: 'Yes, simply load your JPG images and export clean PDF files instantly.' },
+          { q: 'Are my photos uploaded to any server?', a: 'Never. AllConvert generates PDFs strictly inside your browser.' },
+          { q: 'Are there any page limits or watermarks?', a: 'No limits and zero watermarks — completely free.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 JPG 转 PDF 转换器 — 手机照片转文档 | AllConvert',
+        metaDescription: '直接在浏览器中将 JPG/JPEG 照片与合同扫描件转换为 PDF，全程本地处理不上传云端，无水印免费使用。',
+        h1: '免费在线 JPG 转 PDF 转换器',
+        subtitle: '在浏览器本地快速将 JPG/JPEG 照片与扫描件制作成标准 PDF 文档，保障个人证件隐私',
+        descriptionParagraphs: [
+          '手机拍摄的合同、发票和证件照默认是 JPG 格式，而学校报名、报税、签证或企业审批几乎都要求提交 PDF 文件。',
+          'AllConvert 直接在本地浏览器内存中将 JPG 封装为 PDF，私人照片与证件全程不触网上传，安全无水印。'
+        ],
+        steps: [
+          { step: 1, title: '添加 JPG / JPEG 图片', text: '将照片或扫描件拖入上传区或点击选择文件。' },
+          { step: 2, title: '确认目标为 PDF', text: '系统已自动为您选择 PDF (.pdf) 输出格式。' },
+          { step: 3, title: '下载 PDF 文档', text: '点击开始转换，完成后保存干净的 PDF 文件。' }
+        ],
+        features: [
+          { title: '📷 手机拍件秒变 PDF', text: '轻松将纸质文件照片转为可提交的标准文档。' },
+          { title: '🔒 本地安全不泄露', text: '证件照片与合同仅保留在您的设备中。' },
+          { title: '⚡ 批量处理无限制', text: '支持多张照片同时转换，不加水印。' }
+        ],
+        faqs: [
+          { q: '手机拍的 JPG 照片能直接转 PDF 吗？', a: '可以，在手机或电脑浏览器打开即可立即生成标准 PDF。' },
+          { q: '证件和照片会上传到网站服务器吗？', a: '绝不会，所有生成过程都在您的浏览器内离线完成。' },
+          { q: '导出后会有广告或水印吗？', a: '不会，导出的 PDF 完全纯净。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de JPG a PDF en línea gratis — Rápido y privado | AllConvert',
+        metaDescription: 'Convierta fotos y escaneos JPG/JPEG a documentos PDF directamente en su navegador sin subir archivos a la nube.',
+        h1: 'Convertidor gratuito de JPG a PDF en línea',
+        subtitle: 'Transforme fotografías JPG/JPEG en documentos PDF listos para enviar con privacidad total en su navegador',
+        descriptionParagraphs: [
+          'Las fotos de documentos tomadas con el móvil se guardan como JPG, pero trámites bancarios, contratos y portales online suelen pedir PDF.',
+          'AllConvert convierte sus imágenes JPG a PDF dentro de la memoria del navegador sin enviar ningún archivo a servidores externos.'
+        ],
+        steps: [
+          { step: 1, title: 'Suba sus fotos JPG', text: 'Arrastre sus imágenes .jpg o .jpeg a la zona de carga.' },
+          { step: 2, title: 'Confirme salida PDF', text: 'PDF (.pdf) aparece seleccionado por defecto.' },
+          { step: 3, title: 'Descargue su PDF', text: 'Pulse «Convertir» y guarde su documento PDF.' }
+        ],
+        features: [
+          { title: '📷 Ideal para fotos del móvil', text: 'Convierte capturas de recibos o contratos en PDF al instante.' },
+          { title: '🔒 Privacidad absoluta', text: 'Sus documentos personales nunca salen de su dispositivo.' },
+          { title: '⚡ Sin marcas de agua', text: 'PDF limpio, gratuito e ilimitado.' }
+        ],
+        faqs: [
+          { q: '¿Es seguro convertir fotos de documentos JPG a PDF?', a: 'Sí, el proceso se ejecuta completamente en su dispositivo sin subidas a servidores.' },
+          { q: '¿Tiene coste o marca de agua?', a: 'No, es 100% gratuito y sin marcas.' },
+          { q: '¿Puedo convertir varias fotos JPG?', a: 'Sí, admite conversión por lotes rápida.' }
+        ]
+      },
+      de: {
+        title: 'JPG in PDF umwandeln kostenlos online — Privat im Browser | AllConvert',
+        metaDescription: 'Konvertieren Sie JPG/JPEG-Fotos und Handy-Scans lokal im Browser in PDF. Ohne Server-Upload und ohne Wasserzeichen.',
+        h1: 'Kostenloser Online JPG-zu-PDF Konverter',
+        subtitle: 'JPG- und JPEG-Fotos lokal im Browser sicher und blitzschnell in PDF-Dokumente umwandeln',
+        descriptionParagraphs: [
+          'Mit dem Smartphone fotografierte Verträge, Rechnungen oder Anträge liegen fast immer als JPG vor, werden bei Behörden und Arbeitgebern aber meist als PDF verlangt.',
+          'AllConvert verpackt Ihre JPG-Bilder direkt im Arbeitsspeicher des Browsers als PDF — garantiert ohne Upload auf fremde Server und ohne Wasserzeichen.'
+        ],
+        steps: [
+          { step: 1, title: 'JPG-Fotos auswählen', text: 'Ziehen Sie Ihre .jpg- oder .jpeg-Dateien in das Upload-Feld.' },
+          { step: 2, title: 'PDF bestätigen', text: 'PDF (.pdf) ist bereits als Zielformat aktiviert.' },
+          { step: 3, title: 'PDF herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie Ihr fertiges PDF.' }
+        ],
+        features: [
+          { title: '📷 Perfekt für Handy-Scans', text: 'Macht aus abfotografierten Unterlagen sofort versandfertige PDFs.' },
+          { title: '🔒 100% lokal & vertraulich', text: 'Ausweise, Verträge und Fotos verlassen niemals Ihr Gerät.' },
+          { title: '⚡ Keine Wasserzeichen', text: 'Kostenlose und saubere PDF-Ausgabe ohne Limits.' }
+        ],
+        faqs: [
+          { q: 'Werden meine JPG-Scans auf einen Server hochgeladen?', a: 'Nein, die PDF-Erstellung läuft vollständig lokal in Ihrem Webbrowser.' },
+          { q: 'Kann ich mehrere JPG-Dateien auf einmal konvertieren?', a: 'Ja, AllConvert unterstützt bequeme Stapelverarbeitung.' },
+          { q: 'Ist eine Registrierung nötig?', a: 'Nein, der Konverter funktioniert sofort und kostenlos.' }
+        ]
+      }
+    }
+  },
+  'docx-to-pdf': {
+    slug: 'docx-to-pdf',
+    fromFormat: 'DOCX',
+    toFormat: 'PDF',
+    category: 'document',
+    title: 'Конвертер Word (DOCX) в PDF онлайн бесплатно — без серверов | AllConvert',
+    metaDescription: 'Преобразуйте документы Microsoft Word (DOCX) в универсальный PDF прямо в браузере. Конфиденциальные резюме и договоры не загружаются на сервер.',
+    h1: 'Онлайн конвертер DOCX (Word) в PDF',
+    subtitle: 'Мгновенное преобразование документов Word (DOCX) в надежный формат PDF локально в вашем браузере',
+    descriptionParagraphs: [
+      'Документ Word (.docx) может открыться с другим шрифтом или смещенными полями на чужом компьютере или смартфоне. Конвертация DOCX в PDF фиксирует структуру документа для отправки резюме, договоров, отчетов и печати.',
+      'AllConvert разбирает DOCX и собирает PDF прямо в памяти вашего браузера — личные контракты, анкеты и коммерческие документы не отправляются в облако.'
+    ],
+    steps: [
+      { step: 1, title: 'Загрузите файл DOCX', text: 'Перетащите документ Word (.docx) в зону загрузки или выберите его с диска.' },
+      { step: 2, title: 'Убедитесь, что выбран PDF', text: 'Целевой формат PDF (.pdf) установлен автоматически.' },
+      { step: 3, title: 'Скачайте готовый PDF', text: 'Нажмите «Конвертировать» и сохраните итоговый PDF-документ.' }
+    ],
+    features: [
+      { title: '🔒 Безопасно для договоров и резюме', text: 'Конфиденциальные тексты обрабатываются локально в ОЗУ браузера.' },
+      { title: '📄 Универсальный PDF', text: 'Открывается одинаково на Windows, macOS, iPhone и Android без Word.' },
+      { title: '⚡ Без установки MS Office', text: 'Работает в любом современном браузере бесплатно и без регистрации.' }
+    ],
+    faqs: [
+      { q: 'Можно ли перевести DOCX в PDF без установленного Microsoft Word?', a: 'Да, AllConvert обрабатывает файлы .docx прямо в браузере без офисных программ.' },
+      { q: 'Остаются ли конфиденциальные договоры приватными?', a: 'Абсолютно: документы никогда не передаются на внешние серверы.' },
+      { q: 'Поддерживается ли пакетная конвертация нескольких DOCX?', a: 'Да, вы можете перетащить сразу несколько документов и скачать все PDF.' }
+    ],
+    translations: {
+      en: {
+        title: 'DOCX to PDF Converter Online Free — Word to PDF Private | AllConvert',
+        metaDescription: 'Convert Microsoft Word (DOCX) documents to PDF directly in your browser. Ideal for resumes and contracts with zero server uploads.',
+        h1: 'Free Online DOCX (Word) to PDF Converter',
+        subtitle: 'Convert Microsoft Word .docx files into clean PDF documents locally inside your browser without uploading private paperwork',
+        descriptionParagraphs: [
+          'Sharing raw .docx files risks broken fonts or shifting layouts across different systems. Converting Word DOCX to PDF locks your document format cleanly for resumes, contracts, and printing.',
+          'AllConvert parses DOCX files and builds PDFs strictly in browser RAM — keeping sensitive resumes, legal agreements, and invoices off external servers.'
+        ],
+        steps: [
+          { step: 1, title: 'Drop your DOCX document', text: 'Drag & drop your Microsoft Word (.docx) file into the upload zone.' },
+          { step: 2, title: 'Confirm PDF target', text: 'PDF (.pdf) is selected automatically as the output format.' },
+          { step: 3, title: 'Download your PDF', text: 'Click Convert and save your finished PDF document.' }
+        ],
+        features: [
+          { title: '🔒 Strict Document Privacy', text: 'Contracts and resumes never touch cloud servers.' },
+          { title: '📄 Open Anywhere Without Word', text: 'Readable identically on phones, tablets, Mac, and Windows.' },
+          { title: '⚡ Zero Office Suite Needed', text: 'Runs entirely inside your browser at no cost.' }
+        ],
+        faqs: [
+          { q: 'Can I convert DOCX to PDF without Microsoft Word installed?', a: 'Yes, AllConvert parses .docx documents directly inside your web browser.' },
+          { q: 'Are private contracts uploaded to a server?', a: 'Never. Conversion occurs strictly inside local browser memory.' },
+          { q: 'Does it add watermarks or page limits?', a: 'No, exports are clean and unlimited.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 Word (DOCX) 转 PDF 转换器 — 隐私安全 | AllConvert',
+        metaDescription: '直接在浏览器中将 Microsoft Word (DOCX) 文档转换为 PDF，无需安装 Office，合同与简历绝不上传服务器。',
+        h1: '免费在线 DOCX (Word) 转 PDF 转换器',
+        subtitle: '在浏览器本地迅速将 Word (.docx) 文档转为通用 PDF，无需上传云端服务器',
+        descriptionParagraphs: [
+          '直接发送 .docx 文档在不同电脑或手机上打开时容易出现字体缺失或排版错乱。将 Word 转换为 PDF 可确保简历、合同和报告在任何设备上格式一致。',
+          'AllConvert 直接在浏览器内存中解析 DOCX 并生成 PDF，保密协议和个人简历全程不上传任何服务器。'
+        ],
+        steps: [
+          { step: 1, title: '添加 DOCX 文件', text: '将 Word (.docx) 文档拖入页面上传区。' },
+          { step: 2, title: '确认输出 PDF', text: '目标格式已自动选定为 PDF (.pdf)。' },
+          { step: 3, title: '下载 PDF 文档', text: '点击开始转换，完成后保存干净无水印的 PDF。' }
+        ],
+        features: [
+          { title: '🔒 合同与简历隐私保护', text: '机密文档完全在本地设备运行处理。' },
+          { title: '📄 跨平台完美阅读', text: '无需安装 Word 即可在手机和电脑上一致显示。' },
+          { title: '⚡ 免费免注册', text: '无需登录，没有页数限制。' }
+        ],
+        faqs: [
+          { q: '电脑没装 Microsoft Word 能把 DOCX 转 PDF 吗？', a: '完全可以，AllConvert 在浏览器内即可直接解析 .docx 并生成 PDF。' },
+          { q: '转换商务合同或个人简历安全吗？', a: '非常安全，文件内容绝不发送到任何远程服务器。' },
+          { q: '支持同时转换多个 Word 文件吗？', a: '支持批量添加到队列后一起导出。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de DOCX (Word) a PDF en línea gratis — Privado | AllConvert',
+        metaDescription: 'Convierta documentos de Microsoft Word (DOCX) a PDF directamente en su navegador sin subir contratos ni currículums a servidores.',
+        h1: 'Convertidor gratuito de DOCX (Word) a PDF en línea',
+        subtitle: 'Transforme archivos Word (.docx) en documentos PDF universales localmente en su navegador',
+        descriptionParagraphs: [
+          'Enviar un archivo .docx sin convertir puede alterar márgenes o fuentes en otros equipos. Convertir Word a PDF garantiza una lectura uniforme para currículums, contratos e informes.',
+          'AllConvert procesa el documento DOCX y genera el PDF en la memoria de su navegador sin enviar sus textos confidenciales a servidores externos.'
+        ],
+        steps: [
+          { step: 1, title: 'Suba su archivo DOCX', text: 'Arrastre su documento Word (.docx) a la zona de carga.' },
+          { step: 2, title: 'Confirme salida PDF', text: 'PDF (.pdf) aparece seleccionado automáticamente.' },
+          { step: 3, title: 'Descargue el PDF', text: 'Pulse «Convertir» y guarde su nuevo documento PDF.' }
+        ],
+        features: [
+          { title: '🔒 Privacidad para contratos y CV', text: 'Sus textos nunca salen de su ordenador.' },
+          { title: '📄 Legible sin Word', text: 'Ábralo en cualquier móvil, Mac o PC con formato estable.' },
+          { title: '⚡ Sin registros ni marcas', text: 'Totalmente gratuito e ilimitado.' }
+        ],
+        faqs: [
+          { q: '¿Puedo convertir DOCX a PDF sin tener Microsoft Word?', a: 'Sí, todo el análisis del documento se realiza dentro de su navegador.' },
+          { q: '¿Se suben mis contratos a la nube?', a: 'No, la conversión es 100% local en su dispositivo.' },
+          { q: '¿Añade marcas de agua?', a: 'Nunca, los PDF generados son completamente limpios.' }
+        ]
+      },
+      de: {
+        title: 'Word (DOCX) in PDF umwandeln kostenlos online — Privat im Browser | AllConvert',
+        metaDescription: 'Konvertieren Sie Word-Dokumente (DOCX) direkt im Browser in PDF. Ideal für Verträge & Lebensläufe ohne Server-Upload.',
+        h1: 'Kostenloser Online DOCX (Word) zu PDF Konverter',
+        subtitle: 'Microsoft-Word-Dateien (.docx) lokal im Browser sicher in universelles PDF umwandeln',
+        descriptionParagraphs: [
+          'Unkonvertierte .docx-Dateien können auf fremden Geräten durch fehlende Schriftarten verschoben aussehen. Die Umwandlung in PDF fixiert Lebensläufe, Verträge und Berichte zuverlässig.',
+          'AllConvert verarbeitet Ihre DOCX-Dokumente direkt im Arbeitsspeicher Ihres Browsers — vertrauliche Unterlagen werden niemals an externe Server gesendet.'
+        ],
+        steps: [
+          { step: 1, title: 'DOCX-Datei auswählen', text: 'Ziehen Sie Ihr Word-Dokument (.docx) in das Upload-Feld.' },
+          { step: 2, title: 'PDF bestätigen', text: 'PDF (.pdf) ist automatisch als Zielformat eingestellt.' },
+          { step: 3, title: 'PDF herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie das fertige PDF.' }
+        ],
+        features: [
+          { title: '🔒 Sicher für Verträge & Bewerbungen', text: 'Vertrauliche Texte bleiben ausschließlich auf Ihrem Gerät.' },
+          { title: '📄 Überall ohne Word lesbar', text: 'Einheitliche Anzeige auf Smartphone, Tablet, Mac und Windows.' },
+          { title: '⚡ Keine Office-Installation nötig', text: 'Kostenlos und ohne Wasserzeichen im Browser.' }
+        ],
+        faqs: [
+          { q: 'Funktioniert DOCX zu PDF auch ohne installiertes Microsoft Word?', a: 'Ja, AllConvert liest .docx-Dateien direkt im Browser.' },
+          { q: 'Werden meine Dokumente auf einen Server hochgeladen?', a: 'Nein, die Umwandlung läuft zu 100% lokal auf Ihrem Rechner.' },
+          { q: 'Gibt es Seitenlimits oder Wasserzeichen?', a: 'Nein, alles ist kostenlos und sauber.' }
+        ]
+      }
+    }
+  },
+  'xlsx-to-pdf': {
+    slug: 'xlsx-to-pdf',
+    fromFormat: 'XLSX',
+    toFormat: 'PDF',
+    category: 'document',
+    title: 'Конвертер Excel (XLSX) в PDF онлайн бесплатно — без серверов | AllConvert',
+    metaDescription: 'Преобразуйте таблицы Excel XLSX в аккуратный PDF прямо в браузере. Финансовые отчеты, прайсы и сметы обрабатываются локально без отправки на сервер.',
+    h1: 'Онлайн конвертер Excel (XLSX) в PDF',
+    subtitle: 'Быстрое преобразование таблиц Excel (XLSX) в готовые к печати и отправке PDF-документы прямо в браузере',
+    descriptionParagraphs: [
+      'Отправка прайс-листа, сметы или финансового отчета в виде редактируемого XLSX не всегда удобна: формулы могут сбиться, а на телефоне таблица выглядит громоздко. PDF фиксирует таблицу для аккуратного просмотра и печати.',
+      'AllConvert читает листы XLSX и формирует PDF прямо в памяти вашего браузера — коммерческие прайсы, бухгалтерия и списки клиентов никогда не покидают ваше устройство.'
+    ],
+    steps: [
+      { step: 1, title: 'Загрузите таблицу XLSX', text: 'Перетащите файл Excel (.xlsx) в зону загрузки.' },
+      { step: 2, title: 'Подтвердите формат PDF', text: 'Целевой формат PDF (.pdf) выбран автоматически.' },
+      { step: 3, title: 'Скачайте готовый PDF', text: 'Запустите конвертацию и сохраните табличный PDF-отчет.' }
+    ],
+    features: [
+      { title: '📊 Безопасно для коммерческих таблиц', text: 'Финансовые данные и сметы не уходят на сторонние серверы.' },
+      { title: '📄 Удобно для печати и пересылки', text: 'Читается на любом телефоне без установленного Excel.' },
+      { title: '⚡ Мгновенная локальная работа', text: 'Без очередей, регистрации и водяных знаков.' }
+    ],
+    faqs: [
+      { q: 'Безопасно ли конвертировать бухгалтерские и рабочие таблицы XLSX в PDF?', a: 'Да, обработка полностью выполняется локально в памяти вашего браузера без передачи данных в сеть.' },
+      { q: 'Нужен ли Microsoft Excel для конвертации?', a: 'Нет, AllConvert самостоятельно читает файлы .xlsx прямо на веб-странице.' },
+      { q: 'Можно ли также экспортировать XLSX в CSV или изображения?', a: 'Да, в списке целевых форматов доступны PDF, CSV, HTML, PNG и другие форматы.' }
+    ],
+    translations: {
+      en: {
+        title: 'Excel (XLSX) to PDF Converter Online Free — Private | AllConvert',
+        metaDescription: 'Convert Excel XLSX spreadsheets to clean PDF documents locally in your browser. Financial sheets, invoices, and price lists stay 100% private.',
+        h1: 'Free Online Excel (XLSX) to PDF Converter',
+        subtitle: 'Convert Microsoft Excel .xlsx workbooks into shareable, print-ready PDF documents inside your browser without cloud uploads',
+        descriptionParagraphs: [
+          'Sending raw .xlsx spreadsheets lets formulas break or columns shift across viewers. Converting Excel XLSX to PDF locks your financial tables, invoices, and price lists cleanly for client delivery.',
+          'AllConvert reads XLSX workbooks and builds PDFs directly in browser RAM — confidential spreadsheets and accounting figures never upload to third-party servers.'
+        ],
+        steps: [
+          { step: 1, title: 'Add XLSX spreadsheet', text: 'Drag & drop your Excel (.xlsx) workbook into the upload zone.' },
+          { step: 2, title: 'Confirm PDF target', text: 'PDF (.pdf) is automatically preselected.' },
+          { step: 3, title: 'Download your PDF', text: 'Click Convert and save your clean PDF table report.' }
+        ],
+        features: [
+          { title: '📊 Financial Data Privacy', text: 'Accounting sheets and client lists stay strictly on your machine.' },
+          { title: '📄 Print & Mobile Friendly', text: 'Clients can open tables cleanly without Excel installed.' },
+          { title: '⚡ Instant & Watermark-Free', text: 'Zero upload wait and zero document watermarks.' }
+        ],
+        faqs: [
+          { q: 'Is it safe to convert private financial XLSX files here?', a: 'Yes, 100%. Spreadsheets are processed locally in your browser without any server upload.' },
+          { q: 'Do I need Excel installed to convert XLSX to PDF?', a: 'No, AllConvert parses .xlsx workbooks natively in the browser.' },
+          { q: 'Can I convert XLSX to CSV or images too?', a: 'Yes, you can also pick CSV, HTML, PNG, or JPG in the target selector.' }
+        ]
+      },
+      zh: {
+        title: '免费在线 Excel (XLSX) 转 PDF 转换器 — 财务数据不上传 | AllConvert',
+        metaDescription: '直接在浏览器中将 Excel XLSX 表格转换为可打印的 PDF 文件。财务报表、报价单完全本地处理，安全不上传云端。',
+        h1: '免费在线 Excel (XLSX) 转 PDF 转换器',
+        subtitle: '在浏览器本地迅速将 Excel (.xlsx) 表格转换为排版清晰的 PDF 报表，保障商业数据安全',
+        descriptionParagraphs: [
+          '直接发给客户的 .xlsx 表格在手机端查阅不便且公式可能意外改动。将 Excel 转为 PDF 后，报价单、账目表和统计报表可稳定呈现且方便打印。',
+          'AllConvert 直接在浏览器内存中解析 XLSX 并导出 PDF，公司财务报表与客户清单全程不离开您的电脑。'
+        ],
+        steps: [
+          { step: 1, title: '添加 XLSX 表格', text: '将 Excel (.xlsx) 文件拖入上传区域。' },
+          { step: 2, title: '确认输出 PDF', text: '系统已自动为您选择 PDF (.pdf) 输出格式。' },
+          { step: 3, title: '保存 PDF 报表', text: '点击开始转换，完成后直接下载 PDF 文件。' }
+        ],
+        features: [
+          { title: '📊 商业报表绝密保护', text: '报价、财务数据均在本地内存解析，不传网络。' },
+          { title: '📄 手机查阅与打印友好', text: '无需安装 Excel 即可清晰浏览与归档。' },
+          { title: '⚡ 无水印即开即用', text: '无需登录，免费无限次转换。' }
+        ],
+        faqs: [
+          { q: '财务报表 XLSX 在这里转 PDF 安全吗？', a: '完全安全，您的表格数据仅在本机浏览器中处理，绝不上传服务器。' },
+          { q: '没有安装 Excel 软件能用吗？', a: '可以，浏览器内置解析器直接读取 .xlsx 工作簿。' },
+          { q: '还能转成 CSV 或图片吗？', a: '可以，在输出格式下拉菜单中还可选择 CSV、HTML、PNG 等。' }
+        ]
+      },
+      es: {
+        title: 'Convertidor de Excel (XLSX) a PDF en línea gratis — Privado | AllConvert',
+        metaDescription: 'Convierta hojas de cálculo Excel XLSX a PDF directamente en su navegador. Presupuestos y datos financieros 100% privados sin subir archivos.',
+        h1: 'Convertidor gratuito de Excel (XLSX) a PDF en línea',
+        subtitle: 'Transforme libros Excel (.xlsx) en documentos PDF listos para imprimir localmente en su navegador',
+        descriptionParagraphs: [
+          'Enviar archivos .xlsx editables puede provocar desajustes de columnas o cambios accidentales. Convertir Excel a PDF protege el diseño de facturas, listas de precios e informes.',
+          'AllConvert lee el archivo XLSX y genera el PDF directamente en la memoria del navegador, manteniendo sus hojas contables fuera de servidores externos.'
+        ],
+        steps: [
+          { step: 1, title: 'Suba su Excel XLSX', text: 'Arrastre su hoja de cálculo .xlsx a la zona de carga.' },
+          { step: 2, title: 'Confirme salida PDF', text: 'PDF (.pdf) queda seleccionado automáticamente.' },
+          { step: 3, title: 'Descargue el PDF', text: 'Pulse «Convertir» y guarde su informe en PDF.' }
+        ],
+        features: [
+          { title: '📊 Privacidad financiera', text: 'Presupuestos y nóminas nunca salen de su equipo.' },
+          { title: '📄 Fácil de leer e imprimir', text: 'Cualquier persona puede abrir el PDF sin tener Excel.' },
+          { title: '⚡ Sin marcas de agua', text: 'Gratuito, rápido y sin registro.' }
+        ],
+        faqs: [
+          { q: '¿Es seguro convertir hojas financieras XLSX a PDF?', a: 'Sí, el procesamiento es 100% local en su navegador sin subidas a la nube.' },
+          { q: '¿Necesito tener Excel instalado?', a: 'No, el navegador procesa directamente el archivo .xlsx.' },
+          { q: '¿Puedo exportar también a CSV o PNG?', a: 'Sí, puede elegir PDF, CSV, HTML o imágenes desde el selector.' }
+        ]
+      },
+      de: {
+        title: 'Excel (XLSX) in PDF umwandeln kostenlos online — Privat | AllConvert',
+        metaDescription: 'Konvertieren Sie Excel-Tabellen (XLSX) lokal im Browser in PDF. Finanzdaten und Preislisten bleiben ohne Server-Upload geschützt.',
+        h1: 'Kostenloser Online Excel (XLSX) zu PDF Konverter',
+        subtitle: 'Excel-Arbeitsmappen (.xlsx) lokal im Browser sicher in druckfertige PDF-Dokumente umwandeln',
+        descriptionParagraphs: [
+          'Offene .xlsx-Dateien verschieben sich auf Smartphones leicht oder können versehentlich geändert werden. Die Konvertierung in PDF fixiert Preislisten, Angebote und Berichte sauber für Kunden.',
+          'AllConvert verarbeitet Ihre XLSX-Dateien ausschließlich im Arbeitsspeicher des Browsers — sensible Geschäftszahlen verlassen niemals Ihren Computer.'
+        ],
+        steps: [
+          { step: 1, title: 'XLSX-Tabelle auswählen', text: 'Ziehen Sie Ihre Excel-Datei (.xlsx) in das Upload-Feld.' },
+          { step: 2, title: 'PDF bestätigen', text: 'PDF (.pdf) ist bereits als Zielformat aktiviert.' },
+          { step: 3, title: 'PDF herunterladen', text: 'Klicken Sie auf „Konvertieren“ und speichern Sie Ihr PDF-Dokument.' }
+        ],
+        features: [
+          { title: '📊 Schutz für Finanzdaten', text: 'Kein Upload vertraulicher Tabellen auf fremde Server.' },
+          { title: '📄 Ideal für Versand & Druck', text: 'Auf jedem Gerät sofort lesbar ohne Microsoft Excel.' },
+          { title: '⚡ Kostenlos ohne Wasserzeichen', text: 'Sofortige lokale Verarbeitung im Browser.' }
+        ],
+        faqs: [
+          { q: 'Ist die Umwandlung vertraulicher Excel-Daten sicher?', a: 'Ja, zu 100%. Alle Berechnungen laufen lokal in Ihrem Browser ab.' },
+          { q: 'Muss Microsoft Excel installiert sein?', a: 'Nein, AllConvert liest .xlsx-Dateien direkt im Browser.' },
+          { q: 'Kann ich XLSX auch in CSV oder Bilder umwandeln?', a: 'Ja, neben PDF stehen auch CSV, HTML oder PNG zur Auswahl.' }
+        ]
+      }
+    }
   }
 };
 

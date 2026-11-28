@@ -255,6 +255,11 @@ export interface TranslationDictionary {
   formatsCatalogBreadcrumb: string;
   relatedDirectionsTitle: string;
   allFormatsCta: string;
+  supportedFormatsLabel: string;
+  formatsMatrixSourceLabel: string;
+  formatsMatrixTargetLabel: string;
+  formatsMatrixToolsTitle: string;
+  openConverterLabel: string;
 }
 
 const ruDict: TranslationDictionary = {
@@ -511,6 +516,11 @@ const ruDict: TranslationDictionary = {
     formatsCatalogBreadcrumb: 'Все форматы',
     relatedDirectionsTitle: 'Похожие направления конвертации',
     allFormatsCta: 'Смотреть все форматы',
+    supportedFormatsLabel: 'Поддерживаются:',
+    formatsMatrixSourceLabel: 'Входные форматы',
+    formatsMatrixTargetLabel: 'Целевые форматы',
+    formatsMatrixToolsTitle: 'Готовые направления с описанием и FAQ',
+    openConverterLabel: 'Открыть конвертер',
   };
 
 const enDict: TranslationDictionary = {
@@ -767,6 +777,11 @@ const enDict: TranslationDictionary = {
     formatsCatalogBreadcrumb: 'All Formats',
     relatedDirectionsTitle: 'Related Conversion Tools',
     allFormatsCta: 'Browse all formats',
+    supportedFormatsLabel: 'Supported:',
+    formatsMatrixSourceLabel: 'Input formats',
+    formatsMatrixTargetLabel: 'Output targets',
+    formatsMatrixToolsTitle: 'Dedicated Conversion Guides',
+    openConverterLabel: 'Open converter',
   };
 
 export const translations: Record<LanguageCode, TranslationDictionary> = {
@@ -1026,6 +1041,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     formatsCatalogBreadcrumb: 'Formatos',
     relatedDirectionsTitle: 'Conversiones relacionadas',
     allFormatsCta: 'Ver todos los formatos',
+    supportedFormatsLabel: 'Compatibles:',
+    formatsMatrixSourceLabel: 'Formatos de entrada',
+    formatsMatrixTargetLabel: 'Formatos de salida',
+    formatsMatrixToolsTitle: 'Guías de conversión destacadas',
+    openConverterLabel: 'Abrir convertidor',
   },
   de: {
     appName: 'AllConvert',
@@ -1281,6 +1301,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     formatsCatalogBreadcrumb: 'Alle Formate',
     relatedDirectionsTitle: 'Ähnliche Konvertierungsrichtungen',
     allFormatsCta: 'Alle Formate anzeigen',
+    supportedFormatsLabel: 'Unterstützt:',
+    formatsMatrixSourceLabel: 'Eingabeformate',
+    formatsMatrixTargetLabel: 'Zielformate',
+    formatsMatrixToolsTitle: 'Spezialisierte Konverter-Seiten',
+    openConverterLabel: 'Konverter öffnen',
   },
   zh: {
     appName: 'AllConvert',
@@ -1536,6 +1561,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     formatsCatalogBreadcrumb: '全部格式',
     relatedDirectionsTitle: '相关转换推荐',
     allFormatsCta: '查看全部格式',
+    supportedFormatsLabel: '支持格式：',
+    formatsMatrixSourceLabel: '支持输入格式',
+    formatsMatrixTargetLabel: '支持导出格式',
+    formatsMatrixToolsTitle: '专项转换工具页面',
+    openConverterLabel: '打开转换器',
   },
 };
 
@@ -1550,7 +1580,9 @@ export function formatDirectionLabel(
   language: string = 'ru'
 ): string {
   const t = getTranslation(language);
-  let result = t.toDirection(from, to);
+  const displayFrom = from === 'GIF_VID' ? 'GIF' : from;
+  const displayTo = to === 'GIF_VID' ? 'GIF' : to;
+  let result = t.toDirection(displayFrom, displayTo);
   if (suffixKey === 'audio') {
     result += t.audioSuffix;
   } else if (suffixKey === 'favicon') {

@@ -278,7 +278,13 @@ export default function App() {
       const localizedData = getLocalizedSeoRoute(rawData, language);
 
       setSeoData(localizedData);
-      setPresetTargetFormat(localizedData.toFormat);
+      const targetPreset =
+        localizedData.category === 'video' && localizedData.toFormat === 'GIF'
+          ? 'GIF_VID'
+          : localizedData.toFormat === 'Word (DOCX)'
+          ? 'DOCX'
+          : localizedData.toFormat;
+      setPresetTargetFormat(targetPreset);
       setActiveSector(localizedData.category);
 
       document.title = localizedData.title;

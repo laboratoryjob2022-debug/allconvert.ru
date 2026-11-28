@@ -2,13 +2,15 @@ import React from 'react';
 import { useConverterStore } from '../store/useConverterStore';
 import { ConversionCategory } from '../types/converter';
 import { getTranslation, formatDirectionLabel, getLocalizedPath } from '../lib/i18n';
+import { SUPPORTED_FORMATS, TARGET_FORMATS_BY_CATEGORY } from '../lib/formatSpecs';
 import {
   Globe,
   Music,
   Video,
   Image as ImageIcon,
   FileText,
-  Zap
+  Zap,
+  ArrowRight
 } from 'lucide-react';
 
 interface SectorTab {
@@ -48,15 +50,16 @@ export const SectorNav: React.FC = () => {
     all: [
       { slug: 'heic-to-jpg', from: 'HEIC', to: 'JPG' },
       { slug: 'png-to-jpg', from: 'PNG', to: 'JPG' },
-      { slug: 'webp-to-jpg', from: 'WEBP', to: 'JPG' },
-      { slug: 'pdf-to-word', from: 'PDF', to: 'Word (DOCX)' },
+      { slug: 'jpg-to-pdf', from: 'JPG', to: 'PDF' },
+      { slug: 'mp4-to-mov', from: 'MP4', to: 'MOV' },
+      { slug: 'mov-to-mp4', from: 'MOV', to: 'MP4' },
+      { slug: 'mp4-to-gif', from: 'MP4', to: 'GIF' },
       { slug: 'mp4-to-mp3', from: 'MP4', to: 'MP3' },
-      { slug: 'mov-to-mp3', from: 'MOV', to: 'MP3' },
       { slug: 'wav-to-mp3', from: 'WAV', to: 'MP3' },
+      { slug: 'mp3-to-wav', from: 'MP3', to: 'WAV' },
+      { slug: 'pdf-to-word', from: 'PDF', to: 'Word (DOCX)' },
+      { slug: 'docx-to-pdf', from: 'DOCX', to: 'PDF' },
       { slug: 'xlsx-to-csv', from: 'XLSX', to: 'CSV' },
-      { slug: 'pdf-to-txt', from: 'PDF', to: 'TXT' },
-      { slug: 'avif-to-jpg', from: 'AVIF', to: 'JPG' },
-      { slug: 'pdf-to-png', from: 'PDF', to: 'PNG' },
     ],
     image: [
       { slug: 'heic-to-jpg', from: 'HEIC', to: 'JPG' },
@@ -66,30 +69,36 @@ export const SectorNav: React.FC = () => {
       { slug: 'avif-to-jpg', from: 'AVIF', to: 'JPG' },
       { slug: 'webp-to-png', from: 'WEBP', to: 'PNG' },
       { slug: 'jpg-to-webp', from: 'JPG', to: 'WEBP' },
+      { slug: 'png-to-pdf', from: 'PNG', to: 'PDF' },
+      { slug: 'jpg-to-pdf', from: 'JPG', to: 'PDF' },
       { slug: 'png-to-ico', from: 'PNG', to: 'ICO', suffix: 'favicon' },
     ],
     audio: [
-      { slug: 'mp4-to-mp3', from: 'MP4', to: 'MP3' },
-      { slug: 'mov-to-mp3', from: 'MOV', to: 'MP3' },
       { slug: 'wav-to-mp3', from: 'WAV', to: 'MP3' },
-      { slug: 'm4a-to-mp3', from: 'M4A', to: 'MP3' },
+      { slug: 'mp3-to-wav', from: 'MP3', to: 'WAV' },
       { slug: 'flac-to-mp3', from: 'FLAC', to: 'MP3' },
+      { slug: 'flac-to-wav', from: 'FLAC', to: 'WAV' },
+      { slug: 'wav-to-flac', from: 'WAV', to: 'FLAC' },
+      { slug: 'm4a-to-mp3', from: 'M4A', to: 'MP3' },
       { slug: 'ogg-to-mp3', from: 'OGG', to: 'MP3' },
-      { slug: 'aac-to-mp3', from: 'AAC', to: 'MP3' },
-      { slug: 'avi-to-mp3', from: 'AVI', to: 'MP3' },
+      { slug: 'mp3-to-ogg', from: 'MP3', to: 'OGG' },
     ],
     video: [
       { slug: 'mov-to-mp4', from: 'MOV', to: 'MP4' },
-      { slug: 'mov-to-mp3', from: 'MOV', to: 'MP3', suffix: 'audio' },
-      { slug: 'avi-to-mp3', from: 'AVI', to: 'MP3', suffix: 'audio' },
-      { slug: 'mkv-to-mp3', from: 'MKV', to: 'MP3', suffix: 'audio' },
-      { slug: 'webm-to-mp3', from: 'WEBM', to: 'MP3', suffix: 'audio' },
+      { slug: 'mp4-to-mov', from: 'MP4', to: 'MOV' },
+      { slug: 'mp4-to-webm', from: 'MP4', to: 'WEBM' },
+      { slug: 'mp4-to-mkv', from: 'MP4', to: 'MKV' },
+      { slug: 'mkv-to-mp4', from: 'MKV', to: 'MP4' },
+      { slug: 'avi-to-mp4', from: 'AVI', to: 'MP4' },
+      { slug: 'mp4-to-gif', from: 'MP4', to: 'GIF' },
       { slug: 'mp4-to-mp3', from: 'MP4', to: 'MP3' },
     ],
     document: [
       { slug: 'pdf-to-word', from: 'PDF', to: 'Word (DOCX)' },
+      { slug: 'docx-to-pdf', from: 'DOCX', to: 'PDF' },
       { slug: 'pdf-to-jpg', from: 'PDF', to: 'JPG' },
       { slug: 'pdf-to-png', from: 'PDF', to: 'PNG' },
+      { slug: 'xlsx-to-pdf', from: 'XLSX', to: 'PDF' },
       { slug: 'xlsx-to-csv', from: 'XLSX', to: 'CSV' },
       { slug: 'json-to-csv', from: 'JSON', to: 'CSV' },
       { slug: 'pdf-to-txt', from: 'PDF', to: 'TXT' },
@@ -100,9 +109,23 @@ export const SectorNav: React.FC = () => {
 
   const currentDirections = popularRoutesByCategory[activeSector] || popularRoutesByCategory.all;
 
-  const handleDirectionClick = (e: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
+  const formatDisplayId = (id: string) => (id === 'GIF_VID' ? 'GIF' : id);
+
+  const activeSourceFormats =
+    activeSector === 'all'
+      ? ['PNG', 'JPG', 'WEBP', 'HEIC', 'AVIF', 'SVG', 'MP4', 'MOV', 'MKV', 'WEBM', 'MP3', 'WAV', 'FLAC', 'PDF', 'DOCX', 'XLSX']
+      : SUPPORTED_FORMATS.filter((f) => f.category === activeSector && f.id !== 'GIF_VID').map((f) => f.id);
+
+  const activeExtraTargets =
+    activeSector === 'all'
+      ? []
+      : (TARGET_FORMATS_BY_CATEGORY[activeSector] || [])
+          .map(formatDisplayId)
+          .filter((tgt) => !activeSourceFormats.includes(tgt));
+
+  const navigateInternal = (e: React.MouseEvent<HTMLAnchorElement>, basePath: string) => {
     e.preventDefault();
-    const localizedPath = getLocalizedPath(`/convert/${slug}`, language);
+    const localizedPath = getLocalizedPath(basePath, language);
     window.history.pushState({}, '', localizedPath);
     window.dispatchEvent(new Event('popstate'));
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -149,24 +172,54 @@ export const SectorNav: React.FC = () => {
 
       {/* Popular Conversion Directions Buttons */}
       <div className="flex flex-col gap-2.5 py-1">
-        <div className="flex items-center text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm shrink-0">
-          <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400 mr-1.5 shrink-0" />
-          <span>
-            {t.popularDirectionsTitle}
-          </span>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm shrink-0">
+            <Zap className="w-4 h-4 text-blue-600 dark:text-blue-400 mr-1.5 shrink-0" />
+            <span>
+              {t.popularDirectionsTitle}
+            </span>
+          </div>
+          <a
+            href={getLocalizedPath('/formats', language)}
+            onClick={(e) => navigateInternal(e, '/formats')}
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors cursor-pointer shrink-0 group"
+          >
+            <span>{t.formatsCatalogLink}</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </a>
         </div>
         <div className="flex flex-wrap items-center gap-2 min-h-[76px] sm:min-h-[80px]">
           {currentDirections.map((item) => (
             <a
               key={item.slug}
               href={getLocalizedPath(`/convert/${item.slug}`, language)}
-              onClick={(e) => handleDirectionClick(e, item.slug)}
+              onClick={(e) => navigateInternal(e, `/convert/${item.slug}`)}
               className="h-9 px-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-blue-300 hover:text-blue-600 dark:hover:border-blue-500/60 dark:hover:text-blue-400 text-slate-700 dark:text-slate-200 transition-all font-medium text-xs sm:text-sm shadow-xs cursor-pointer active:scale-95 flex items-center justify-center shrink-0"
             >
               {formatDirectionLabel(item.from, item.to, item.suffix, language)}
             </a>
           ))}
         </div>
+        {activeSourceFormats.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-0.5">
+            <span className="font-semibold text-slate-600 dark:text-slate-300">
+              {t.supportedFormatsLabel}
+            </span>
+            <span className="font-mono tracking-tight">
+              {activeSourceFormats.join(' · ')}
+              {activeExtraTargets.length > 0 ? ` → ${activeExtraTargets.join(' · ')}` : ''}
+            </span>
+            {activeSector === 'all' && (
+              <a
+                href={getLocalizedPath('/formats', language)}
+                onClick={(e) => navigateInternal(e, '/formats')}
+                className="font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              >
+                {t.allFormatsCta}
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
