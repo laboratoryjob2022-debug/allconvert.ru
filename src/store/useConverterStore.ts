@@ -23,7 +23,7 @@ function isWebCodecsDiskStreamEligible(item: FileItem): boolean {
   }
   if (item.category !== 'video') return false;
   const tgt = (item.targetFormat || '').toUpperCase();
-  if (tgt !== 'WEBM' && tgt !== 'MKV') return false;
+  if (tgt !== 'WEBM' && tgt !== 'MKV' && tgt !== 'MOV' && tgt !== 'MP4') return false;
   if (item.size < DISK_STREAMING_THRESHOLD_BYTES) return false;
 
   const nameLower = (item.name || '').toLowerCase();
@@ -34,7 +34,21 @@ function isWebCodecsDiskStreamEligible(item: FileItem): boolean {
     nameLower.endsWith('.m4v') ||
     fmtUpper === 'MP4' ||
     fmtUpper === 'MOV';
-  if (!isIsoBmff) return false;
+
+  if (tgt === 'WEBM' || tgt === 'MKV') {
+    if (!isIsoBmff) return false;
+  } else {
+    const isMovMp4StreamSource =
+      isIsoBmff ||
+      nameLower.endsWith('.webm') ||
+      nameLower.endsWith('.mkv') ||
+      nameLower.endsWith('.ts') ||
+      nameLower.endsWith('.m2ts') ||
+      fmtUpper === 'WEBM' ||
+      fmtUpper === 'MKV' ||
+      fmtUpper === 'MPEG_TS';
+    if (!isMovMp4StreamSource) return false;
+  }
 
   return (
     'VideoDecoder' in window &&
@@ -486,7 +500,7 @@ export const useConverterStore = create<ConverterState>()(
       return;
     }
 
-    // Request disk handle(s) synchronously inside the user gesture for >= 300 MB WebCodecs WebM/MKV conversions
+    // Request disk handle(s) synchronously inside the user gesture for >= 300 MB WebCodecs WebM/MKV/MOV/MP4 conversions
     const diskHandles = new Map<string, DiskWritableFileHandle>();
     const eligibleDiskItems = itemsToConvert.filter(isWebCodecsDiskStreamEligible);
 
@@ -494,14 +508,21 @@ export const useConverterStore = create<ConverterState>()(
       const target = eligibleDiskItems[0];
       const ext = target.targetFormat.toLowerCase();
       const baseName = target.name.substring(0, target.name.lastIndexOf('.')) || target.name;
+      const savePickerMeta: Record<string, { description: string; mime: string }> = {
+        mkv: { description: 'Matroska Video (.mkv)', mime: 'video/x-matroska' },
+        webm: { description: 'WebM Video (.webm)', mime: 'video/webm' },
+        mov: { description: 'Apple QuickTime Movie (.mov)', mime: 'video/quicktime' },
+        mp4: { description: 'MPEG-4 Video (.mp4)', mime: 'video/mp4' },
+      };
+      const meta = savePickerMeta[ext] || { description: `Video (.${ext})`, mime: 'video/mp4' };
       try {
         const handle: DiskWritableFileHandle = await (window as any).showSaveFilePicker({
           suggestedName: `${baseName}.${ext}`,
           types: [
             {
-              description: ext === 'mkv' ? 'Matroska Video (.mkv)' : 'WebM Video (.webm)',
+              description: meta.description,
               accept: {
-                [ext === 'mkv' ? 'video/x-matroska' : 'video/webm']: [`.${ext}`],
+                [meta.mime]: [`.${ext}`],
               },
             },
           ],

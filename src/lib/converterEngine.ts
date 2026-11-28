@@ -1642,6 +1642,30 @@ async function convertVideo(
     }
   }
 
+  // 1b. Аппаратный конвейер WebCodecs + потоковая запись на диск для MOV и MP4 (Tier 1 GPU)
+  if (targetFormat === 'MOV' || targetFormat === 'MP4') {
+    try {
+      const { runMovMp4StreamConversion } = await import('./movMp4StreamEngine');
+      return await runMovMp4StreamConversion({
+        file,
+        targetFormat,
+        settings,
+        baseName,
+        onProgress,
+        signal,
+        diskFileHandle,
+      });
+    } catch (movMp4Err: any) {
+      if (signal?.aborted || isAbortError(movMp4Err)) {
+        throw createAbortError();
+      }
+      if (movMp4Err.message !== 'WEBCODECS_FALLBACK_TO_FFMPEG') {
+        throw movMp4Err;
+      }
+      console.log(`[ConverterEngine] Резервный переход на FFmpeg WASM для ${targetFormat}...`);
+    }
+  }
+
   // 2. Защита от переполнения 32-битной виртуальной памяти WebAssembly (MEMFS)
   // Архитектура wasm32 ограничена 2 ГБ памяти. Файлы > 1.75 ГБ физически не помещаются в кучу Emscripten.
   const WASM_SAFE_MEMORY_LIMIT = 1.75 * 1024 * 1024 * 1024; // 1.75 ГБ
