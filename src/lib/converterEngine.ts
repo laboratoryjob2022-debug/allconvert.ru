@@ -674,7 +674,6 @@ async function convertAudio(
     throw new Error(`Модуль FFmpeg WASM недоступен для конвертации в ${targetFormat}.`);
   }
 
-  const { fetchFile } = await import('@ffmpeg/util');
   const inExt = file.name.split('.').pop() || 'input';
   const outExt = targetFormat.toLowerCase();
   
@@ -749,9 +748,15 @@ async function convertAudio(
   };
   signal?.addEventListener('abort', onAbort, { once: true });
 
+  let cleanupInput: (() => Promise<void>) | null = null;
   try {
     throwIfAborted(signal);
-    await ffmpeg.writeFile(inFileName, await fetchFile(file));
+    const preparedInput = await prepareFFmpegInput(ffmpeg, file, inFileName, signal);
+    cleanupInput = preparedInput.cleanupInput;
+    const inputIdx = ffmpegArgs.indexOf('-i');
+    if (inputIdx !== -1 && inputIdx + 1 < ffmpegArgs.length) {
+      ffmpegArgs[inputIdx + 1] = preparedInput.inputPath;
+    }
     throwIfAborted(signal);
     await ffmpeg.exec(ffmpegArgs);
     throwIfAborted(signal);
@@ -790,7 +795,11 @@ async function convertAudio(
     if (!abortedBySignal) {
       try { ffmpeg.off('progress', audioProgressHandler); } catch (e) {}
       try { ffmpeg.off('log', logHandler); } catch (e) {}
-      try { await ffmpeg.deleteFile(inFileName); } catch (e) {}
+      if (cleanupInput) {
+        try { await cleanupInput(); } catch (e) {}
+      } else {
+        try { await ffmpeg.deleteFile(inFileName); } catch (e) {}
+      }
       try { await ffmpeg.deleteFile(outFileName); } catch (e) {}
     }
   }
@@ -989,7 +998,15 @@ async function cleanupFFmpegMemFS(ffmpeg: any) {
     const files = await ffmpeg.listDir('/');
     console.log('[FFmpeg Diagnostic] Файлы в MEMFS перед запуском:', files.map((f: any) => f.name).join(', '));
     for (const f of files) {
-      if (!f.isDir && (f.name.startsWith('input_') || f.name.startsWith('output_') || f.name.endsWith('.tmp'))) {
+      if (f.isDir && f.name.startsWith('workerfs_')) {
+        try {
+          await ffmpeg.unmount('/' + f.name);
+        } catch (e) {}
+        try {
+          await ffmpeg.deleteDir('/' + f.name);
+          console.log(`[FFmpeg Engine] Очищена точка монтирования WORKERFS: /${f.name}`);
+        } catch (e) {}
+      } else if (!f.isDir && (f.name.startsWith('input_') || f.name.startsWith('output_') || f.name.endsWith('.tmp'))) {
         try {
           await ffmpeg.deleteFile(f.name);
           console.log(`[FFmpeg Engine] Очищен файл из MEMFS: ${f.name}`);
@@ -998,6 +1015,96 @@ async function cleanupFFmpegMemFS(ffmpeg: any) {
     }
   } catch (e) {
     // ignore
+  }
+}
+
+async function readFileBytesChunked(file: File, signal?: AbortSignal): Promise<Uint8Array> {
+  const CHUNK_SIZE = 16 * 1024 * 1024;
+  const totalSize = file.size;
+  const output = new Uint8Array(totalSize);
+  let offset = 0;
+
+  while (offset < totalSize) {
+    throwIfAborted(signal);
+    const end = Math.min(offset + CHUNK_SIZE, totalSize);
+    const chunkBuf = await file.slice(offset, end).arrayBuffer();
+    output.set(new Uint8Array(chunkBuf), offset);
+    offset = end;
+  }
+
+  return output;
+}
+
+async function prepareFFmpegInput(
+  ffmpeg: any,
+  file: File,
+  inFileName: string,
+  signal?: AbortSignal
+): Promise<{ inputPath: string; cleanupInput: () => Promise<void> }> {
+  // Fast readability probe so stale/moved/locked disk handles fail with a clear error immediately
+  if (file.size > 0) {
+    try {
+      await file.slice(0, Math.min(file.size, 64)).arrayBuffer();
+    } catch (probeErr: any) {
+      throw new Error(
+        `Браузер не смог прочитать исходный файл с диска (${probeErr?.message || probeErr?.name || 'ошибка чтения'}). Возможно, файл был перемещён, изменён или заблокирован. Добавьте файл в очередь заново.`
+      );
+    }
+  }
+
+  throwIfAborted(signal);
+
+  const mountDir = `/workerfs_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  let dirCreated = false;
+  let mounted = false;
+
+  try {
+    await ffmpeg.createDir(mountDir);
+    dirCreated = true;
+    const ok = await ffmpeg.mount('WORKERFS', { blobs: [{ name: inFileName, data: file }] }, mountDir);
+    if (ok) {
+      mounted = true;
+      return {
+        inputPath: `${mountDir}/${inFileName}`,
+        cleanupInput: async () => {
+          try { await ffmpeg.unmount(mountDir); } catch {}
+          try { await ffmpeg.deleteDir(mountDir); } catch {}
+        },
+      };
+    }
+  } catch (mountErr) {
+    console.warn('[FFmpeg Engine] WORKERFS mount unavailable, falling back to chunked MEMFS write:', mountErr);
+  }
+
+  if (dirCreated && !mounted) {
+    try { await ffmpeg.deleteDir(mountDir); } catch {}
+  }
+
+  try {
+    const bytes = await readFileBytesChunked(file, signal);
+    throwIfAborted(signal);
+    await ffmpeg.writeFile(inFileName, bytes);
+    return {
+      inputPath: inFileName,
+      cleanupInput: async () => {
+        try { await ffmpeg.deleteFile(inFileName); } catch {}
+      },
+    };
+  } catch (readErr: any) {
+    if (isAbortError(readErr) || signal?.aborted) {
+      throw readErr;
+    }
+    const msg = String(readErr?.message || readErr || '');
+    if (
+      msg.includes('File could not be read') ||
+      msg.includes('NotReadableError') ||
+      readErr?.name === 'NotReadableError'
+    ) {
+      throw new Error(
+        'Браузер не смог прочитать исходный файл (недостаточно памяти или файл был перемещён/изменён на диске). Добавьте файл в очередь заново.'
+      );
+    }
+    throw readErr;
   }
 }
 
@@ -1564,7 +1671,6 @@ async function convertVideo(
   await cleanupFFmpegMemFS(ffmpeg);
   throwIfAborted(signal);
 
-  const { fetchFile } = await import('@ffmpeg/util');
   const inExt = file.name.split('.').pop() || 'mp4';
   let outExt = targetFormat.toLowerCase();
   if (targetFormat === 'GIF_VID') outExt = 'gif';
@@ -1677,9 +1783,15 @@ async function convertVideo(
   };
   signal?.addEventListener('abort', onAbort, { once: true });
 
+  let cleanupInput: (() => Promise<void>) | null = null;
   try {
     throwIfAborted(signal);
-    await ffmpeg.writeFile(inName, await fetchFile(file));
+    const preparedInput = await prepareFFmpegInput(ffmpeg, file, inName, signal);
+    cleanupInput = preparedInput.cleanupInput;
+    const inputIdx = args.indexOf('-i');
+    if (inputIdx !== -1 && inputIdx + 1 < args.length) {
+      args[inputIdx + 1] = preparedInput.inputPath;
+    }
     throwIfAborted(signal);
     await ffmpeg.exec(args);
     throwIfAborted(signal);
@@ -1724,7 +1836,11 @@ async function convertVideo(
     if (!abortedBySignal) {
       try { ffmpeg.off('progress', progressHandler); } catch (e) {}
       try { ffmpeg.off('log', logHandler); } catch (e) {}
-      try { await ffmpeg.deleteFile(inName); } catch (e) {}
+      if (cleanupInput) {
+        try { await cleanupInput(); } catch (e) {}
+      } else {
+        try { await ffmpeg.deleteFile(inName); } catch (e) {}
+      }
       try { await ffmpeg.deleteFile(outName); } catch (e) {}
     }
   }
