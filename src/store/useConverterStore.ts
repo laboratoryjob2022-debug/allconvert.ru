@@ -502,10 +502,44 @@ export const useConverterStore = create<ConverterState>()(
     } else if (eligibleDiskItems.length > 1 && typeof (window as any).showDirectoryPicker === 'function') {
       try {
         const dirHandle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
+        const usedFileNames = new Set<string>();
+
         for (const target of eligibleDiskItems) {
           const ext = target.targetFormat.toLowerCase();
           const baseName = target.name.substring(0, target.name.lastIndexOf('.')) || target.name;
-          const fileHandle: DiskWritableFileHandle = await dirHandle.getFileHandle(`${baseName}.${ext}`, {
+          let candidateName = `${baseName}.${ext}`;
+          let suffix = 1;
+
+          while (suffix <= 9999) {
+            const candidateKey = candidateName.toLowerCase();
+            if (usedFileNames.has(candidateKey)) {
+              candidateName = `${baseName} (${suffix}).${ext}`;
+              suffix++;
+              continue;
+            }
+
+            let alreadyExists = false;
+            try {
+              await dirHandle.getFileHandle(candidateName, { create: false });
+              alreadyExists = true;
+            } catch (checkErr: any) {
+              if (checkErr?.name !== 'NotFoundError') {
+                throw checkErr;
+              }
+            }
+
+            if (alreadyExists) {
+              usedFileNames.add(candidateKey);
+              candidateName = `${baseName} (${suffix}).${ext}`;
+              suffix++;
+              continue;
+            }
+
+            break;
+          }
+
+          usedFileNames.add(candidateName.toLowerCase());
+          const fileHandle: DiskWritableFileHandle = await dirHandle.getFileHandle(candidateName, {
             create: true,
           });
           diskHandles.set(target.id, fileHandle);
