@@ -19,6 +19,7 @@ import {
   getFirstEncodableAudioCodec,
   type AudioCodec,
   type InputAudioTrack,
+  type InputVideoTrack,
   type StreamTargetChunk,
   type VideoCodec,
   type VideoEncodingConfig,
@@ -147,7 +148,6 @@ function getAvcCodecStringCandidates(
   // Ordered candidate levels: exact matching minimum level first, then higher safety levels if a GPU driver prefers them
   const levelHexes: string[] = [minLevelHex];
   for (const extraIdx of [8, 9, 10, 11]) {
-    // indices for 5.2 (0x34), 6.0 (0x3c), 6.1 (0x3d), 6.2 (0x3e)
     if (extraIdx > startIndex) {
       levelHexes.push(AVC_LEVEL_SPECS[extraIdx].levelHex);
     }
@@ -196,112 +196,283 @@ interface SelectedVideoConfig {
   codec: VideoCodec;
   fullCodecString?: string;
   quality: Quality;
+  configuredBitrate: number;
+  bitrateMode: 'variable' | 'constant';
   hardwareAcceleration: 'prefer-hardware' | 'no-preference';
-  passFramerateToEncoder: boolean;
+  encoderFramerate?: number;
+}
+
+async function trySelectConfigForParams(
+  width: number,
+  height: number,
+  configuredBitrate: number,
+  bitrateMode: 'variable' | 'constant',
+  encoderFramerate: number | undefined,
+  effectiveFpsForLevel: number,
+  preferredHardwareOnly = false
+): Promise<SelectedVideoConfig | null> {
+  const safeBitrate = Math.max(1_000_000, Math.round(configuredBitrate));
+  const quality = new Quality({ bitrate: safeBitrate, bitrateMode });
+
+  const avcCodecs = getAvcCodecStringCandidates(width, height, safeBitrate, effectiveFpsForLevel);
+  const hevcCodecs = getHevcCodecStringCandidates(width, height, safeBitrate, effectiveFpsForLevel);
+
+  const candidates: Array<{
+    codec: VideoCodec;
+    fullCodecString?: string;
+    hardwareAcceleration: 'prefer-hardware' | 'no-preference';
+  }> = [];
+
+  for (const fullCodecString of avcCodecs) {
+    candidates.push({ codec: 'avc', fullCodecString, hardwareAcceleration: 'prefer-hardware' });
+  }
+  if (!preferredHardwareOnly) {
+    for (const fullCodecString of avcCodecs) {
+      candidates.push({ codec: 'avc', fullCodecString, hardwareAcceleration: 'no-preference' });
+    }
+  }
+  for (const fullCodecString of hevcCodecs) {
+    candidates.push({ codec: 'hevc', fullCodecString, hardwareAcceleration: 'prefer-hardware' });
+  }
+  if (!preferredHardwareOnly) {
+    for (const fullCodecString of hevcCodecs) {
+      candidates.push({ codec: 'hevc', fullCodecString, hardwareAcceleration: 'no-preference' });
+    }
+  }
+
+  for (const candidate of candidates) {
+    try {
+      const supported = await canEncodeVideo(candidate.codec, {
+        width,
+        height,
+        ...(encoderFramerate !== undefined ? { frameRate: encoderFramerate } : {}),
+        quality,
+        hardwareAcceleration: candidate.hardwareAcceleration,
+        ...(candidate.fullCodecString ? { fullCodecString: candidate.fullCodecString } : {}),
+      });
+      if (supported) {
+        return {
+          codec: candidate.codec,
+          fullCodecString: candidate.fullCodecString,
+          quality,
+          configuredBitrate: safeBitrate,
+          bitrateMode,
+          hardwareAcceleration: candidate.hardwareAcceleration,
+          encoderFramerate,
+        };
+      }
+    } catch {
+      // Try next candidate
+    }
+  }
+
+  return null;
 }
 
 async function selectVideoTranscodeConfig(
   width: number,
   height: number,
   targetBitrateBps: number,
-  frameRate: number
+  detectedFps: number
 ): Promise<SelectedVideoConfig | null> {
   const safeTargetBitrate = Math.max(30_000_000, Math.round(targetBitrateBps));
 
-  // Deduplicated bitrate tiers preserving original quality while offering safe caps if encoder rejects extreme bitrates
-  const rawBitrateTiers = [
-    safeTargetBitrate,
-    Math.min(safeTargetBitrate, 80_000_000),
-    Math.min(safeTargetBitrate, 50_000_000),
-    Math.min(safeTargetBitrate, 30_000_000),
-    Math.min(safeTargetBitrate, 15_000_000),
-  ];
-  const bitrateTiers = Array.from(new Set(rawBitrateTiers));
+  // Deduplicated target bitrate tiers preserving high quality while handling strict encoder caps
+  const bitrateTiers = Array.from(
+    new Set([
+      safeTargetBitrate,
+      Math.min(safeTargetBitrate, 80_000_000),
+      Math.min(safeTargetBitrate, 50_000_000),
+      Math.min(safeTargetBitrate, 30_000_000),
+      Math.min(safeTargetBitrate, 15_000_000),
+    ])
+  );
 
-  const buildCandidatesForBitrate = (bitrate: number): Array<{
-    codec: VideoCodec;
-    fullCodecString?: string;
-    quality: Quality;
-    hardwareAcceleration: 'prefer-hardware' | 'no-preference';
-  }> => {
-    const quality = new Quality({ bitrate, bitrateMode: 'variable' });
-    const list: Array<{
-      codec: VideoCodec;
-      fullCodecString?: string;
-      quality: Quality;
-      hardwareAcceleration: 'prefer-hardware' | 'no-preference';
-    }> = [];
+  // Ordered framerate steps: exact source FPS -> intermediate GPU-supported FPS (60/30) -> omitted (assumed 30 FPS)
+  // Whenever encoderFramerate < detectedFps, bitrate is scaled proportionally so bits-per-frame stays exact!
+  const framerateSteps: Array<{
+    encoderFramerate: number | undefined;
+    assumedFps: number;
+  }> = [{ encoderFramerate: detectedFps, assumedFps: detectedFps }];
 
-    const avcCodecs = getAvcCodecStringCandidates(width, height, bitrate, frameRate);
-    // Primary pass: hardware acceleration first for High Profile AVC, then software/auto fallback
-    for (const fullCodecString of avcCodecs) {
-      list.push({ codec: 'avc', fullCodecString, quality, hardwareAcceleration: 'prefer-hardware' });
-    }
-    for (const fullCodecString of avcCodecs) {
-      list.push({ codec: 'avc', fullCodecString, quality, hardwareAcceleration: 'no-preference' });
-    }
-
-    const hevcCodecs = getHevcCodecStringCandidates(width, height, bitrate, frameRate);
-    for (const fullCodecString of hevcCodecs) {
-      list.push({ codec: 'hevc', fullCodecString, quality, hardwareAcceleration: 'prefer-hardware' });
-    }
-    for (const fullCodecString of hevcCodecs) {
-      list.push({ codec: 'hevc', fullCodecString, quality, hardwareAcceleration: 'no-preference' });
-    }
-
-    return list;
-  };
-
-  // Pass 1: Verify support WITH explicit frameRate (this guarantees GPU bitrate allocation matches true FPS)
-  for (const bitrate of bitrateTiers) {
-    const candidates = buildCandidatesForBitrate(bitrate);
-    for (const candidate of candidates) {
-      try {
-        const supported = await canEncodeVideo(candidate.codec, {
-          width,
-          height,
-          frameRate,
-          quality: candidate.quality,
-          hardwareAcceleration: candidate.hardwareAcceleration,
-          ...(candidate.fullCodecString ? { fullCodecString: candidate.fullCodecString } : {}),
-        });
-        if (supported) {
-          return {
-            ...candidate,
-            passFramerateToEncoder: true,
-          };
-        }
-      } catch {
-        // Try next candidate
-      }
-    }
+  if (detectedFps > 61) {
+    framerateSteps.push({ encoderFramerate: 60, assumedFps: 60 });
   }
+  if (detectedFps > 31) {
+    framerateSteps.push({ encoderFramerate: 30, assumedFps: 30 });
+  }
+  framerateSteps.push({
+    encoderFramerate: undefined,
+    assumedFps: detectedFps > 30 ? 30 : detectedFps,
+  });
 
-  // Pass 2: Safety fallback if driver rejects explicit high frameRate in isConfigSupported
-  for (const bitrate of bitrateTiers) {
-    const candidates = buildCandidatesForBitrate(bitrate);
-    for (const candidate of candidates) {
-      try {
-        const supported = await canEncodeVideo(candidate.codec, {
-          width,
-          height,
-          quality: candidate.quality,
-          hardwareAcceleration: candidate.hardwareAcceleration,
-          ...(candidate.fullCodecString ? { fullCodecString: candidate.fullCodecString } : {}),
-        });
-        if (supported) {
-          return {
-            ...candidate,
-            passFramerateToEncoder: false,
-          };
-        }
-      } catch {
-        // Try next candidate
+  for (const step of framerateSteps) {
+    const fpsRatio = step.assumedFps / Math.max(detectedFps, 1);
+    for (const tierBitrate of bitrateTiers) {
+      const scaledBitrate = Math.max(1_000_000, Math.round(tierBitrate * fpsRatio));
+      const selected = await trySelectConfigForParams(
+        width,
+        height,
+        scaledBitrate,
+        'variable',
+        step.encoderFramerate,
+        step.assumedFps
+      );
+      if (selected) {
+        return selected;
       }
     }
   }
 
   return null;
+}
+
+interface ProbeOutcome {
+  ok: boolean;
+  encodedBytes: number;
+  encodedPackets: number;
+  coveredSec: number;
+  estimatedBitrateBps: number | null;
+}
+
+async function runEncoderSampleProbe(
+  videoTrack: InputVideoTrack,
+  targetFormat: 'MOV' | 'MP4',
+  config: SelectedVideoConfig,
+  needsRerender: boolean,
+  bakeWidth: number,
+  bakeHeight: number,
+  detectedFps: number,
+  durationSec: number,
+  signal?: AbortSignal
+): Promise<ProbeOutcome> {
+  const probeSink = new VideoSampleSink(videoTrack, {
+    hardwareAcceleration: config.hardwareAcceleration,
+  });
+
+  let encodedBytes = 0;
+  let encodedPackets = 0;
+  let firstPacketTs: number | null = null;
+  let lastPacketEndTs = 0;
+
+  const probeOutput = new Output({
+    format: targetFormat === 'MOV' ? new MovOutputFormat() : new Mp4OutputFormat(),
+    target: new NullTarget(),
+  });
+
+  const probeSource = new VideoSampleSource({
+    codec: config.codec,
+    ...(config.fullCodecString ? { fullCodecString: config.fullCodecString } : {}),
+    quality: config.quality,
+    hardwareAcceleration: config.hardwareAcceleration,
+    keyFrameInterval: 2,
+    sizeChangeBehavior: 'fill',
+    onEncoderConfig: (encoderConfig) => {
+      if (config.encoderFramerate !== undefined) {
+        encoderConfig.framerate = config.encoderFramerate;
+      }
+    },
+    onEncodedPacket: (packet) => {
+      encodedBytes += packet.data.byteLength;
+      encodedPackets++;
+      if (firstPacketTs === null || packet.timestamp < firstPacketTs) {
+        firstPacketTs = packet.timestamp;
+      }
+      const endTs = packet.timestamp + packet.duration;
+      if (endTs > lastPacketEndTs) {
+        lastPacketEndTs = endTs;
+      }
+    },
+    ...(needsRerender
+      ? {
+          transform: {
+            width: bakeWidth,
+            height: bakeHeight,
+            fit: 'fill',
+            alpha: 'discard',
+            force: true,
+          },
+        }
+      : {}),
+  });
+
+  probeOutput.addVideoTrack(probeSource);
+
+  try {
+    await probeOutput.start();
+    const firstTs = await videoTrack.getFirstTimestamp();
+    // Stream up to ~0.55s (max 48 frames) one frame at a time so decoder buffers stay minimal
+    const maxProbeFrames = durationSec >= 2 ? 48 : 1;
+    const probeEndTs = firstTs + 0.65;
+    let frameCount = 0;
+
+    for await (const sample of probeSink.samples(firstTs, probeEndTs)) {
+      try {
+        if (signal?.aborted) {
+          throw createAbortError();
+        }
+        await probeSource.add(sample);
+        frameCount++;
+        const covered = sample.timestamp + sample.duration - firstTs;
+        if (frameCount >= maxProbeFrames || (frameCount >= 12 && covered >= 0.4)) {
+          break;
+        }
+      } finally {
+        sample.close();
+      }
+    }
+
+    if (frameCount === 0) {
+      const single = await probeSink.getSample(firstTs);
+      if (single) {
+        try {
+          await probeSource.add(single);
+        } finally {
+          single.close();
+        }
+      }
+    }
+
+    probeSource.close();
+    await probeOutput.finalize();
+
+    const coveredFromPackets =
+      firstPacketTs !== null && lastPacketEndTs > firstPacketTs
+        ? lastPacketEndTs - firstPacketTs
+        : 0;
+    const coveredSec = Math.max(coveredFromPackets, encodedPackets / Math.max(detectedFps, 1));
+    const estimatedBitrateBps =
+      encodedPackets >= 8 && coveredSec >= 0.2 ? Math.round((encodedBytes * 8) / coveredSec) : null;
+
+    return {
+      ok: true,
+      encodedBytes,
+      encodedPackets,
+      coveredSec,
+      estimatedBitrateBps,
+    };
+  } catch (err: any) {
+    if (signal?.aborted || err?.name === 'AbortError') {
+      throw createAbortError();
+    }
+    try {
+      probeSource.close();
+    } catch {
+      // ignore close errors
+    }
+    try {
+      await probeOutput.cancel();
+    } catch {
+      // ignore cancel errors
+    }
+    return {
+      ok: false,
+      encodedBytes,
+      encodedPackets,
+      coveredSec: 0,
+      estimatedBitrateBps: null,
+    };
+  }
 }
 
 interface SelectedAudioConfig {
@@ -570,8 +741,8 @@ export async function runMovMp4StreamConversion(
     const bakeWidth = displayWidth + (displayWidth % 2);
     const bakeHeight = displayHeight + (displayHeight % 2);
 
-    let initialEncodeWidth = needsRerender ? bakeWidth : codedWidth;
-    let initialEncodeHeight = needsRerender ? bakeHeight : codedHeight;
+    const initialEncodeWidth = needsRerender ? bakeWidth : codedWidth;
+    const initialEncodeHeight = needsRerender ? bakeHeight : codedHeight;
 
     let selectedVideo = await selectVideoTranscodeConfig(
       initialEncodeWidth,
@@ -583,62 +754,129 @@ export async function runMovMp4StreamConversion(
       throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
     }
 
-    // Probe first decoded sample against encoder when passing raw samples directly (catches HDR/unsupported pixel formats)
-    if (!needsRerender) {
-      let firstSample: Awaited<ReturnType<VideoSampleSink['getSample']>> = null;
-      const tempSink = new VideoSampleSink(videoTrack, {
-        hardwareAcceleration: selectedVideo.hardwareAcceleration,
-      });
-      try {
-        const firstTs = await videoTrack.getFirstTimestamp();
-        firstSample = await tempSink.getSample(firstTs);
-        if (firstSample) {
-          const probeOutput = new Output({
-            format: targetFormat === 'MOV' ? new MovOutputFormat() : new Mp4OutputFormat(),
-            target: new NullTarget(),
-          });
-          const probeSource = new VideoSampleSource({
-            codec: selectedVideo.codec,
-            ...(selectedVideo.fullCodecString ? { fullCodecString: selectedVideo.fullCodecString } : {}),
-            quality: selectedVideo.quality,
-            hardwareAcceleration: selectedVideo.hardwareAcceleration,
-            keyFrameInterval: 2,
-            onEncoderConfig: (config) => {
-              if (selectedVideo!.passFramerateToEncoder) {
-                config.framerate = detectedFps;
-              }
-            },
-          });
-          probeOutput.addVideoTrack(probeSource);
-          await probeOutput.start();
-          try {
-            await probeSource.add(firstSample);
-            await probeOutput.finalize();
-          } catch {
-            void probeOutput.cancel().catch(() => {});
-            needsRerender = true;
-          }
-        }
-      } catch {
-        needsRerender = true;
-      } finally {
-        firstSample?.close();
-      }
-    }
+    // Pre-flight HDR / pixel-format compatibility + real encoder bitrate calibration (~0.5s sample)
+    let activeEncodeWidth = initialEncodeWidth;
+    let activeEncodeHeight = initialEncodeHeight;
 
-    // If HDR/pixel-format probe forced rerender and display dimensions differ from coded dimensions (e.g., rotated 90/270),
-    // re-validate encoder config for the baked output dimensions
-    if (needsRerender && (bakeWidth !== initialEncodeWidth || bakeHeight !== initialEncodeHeight)) {
-      const reselected = await selectVideoTranscodeConfig(
+    let probe = await runEncoderSampleProbe(
+      videoTrack,
+      targetFormat,
+      selectedVideo,
+      needsRerender,
+      bakeWidth,
+      bakeHeight,
+      detectedFps,
+      durationSec,
+      signal
+    );
+
+    if (!probe.ok && !needsRerender) {
+      needsRerender = true;
+      activeEncodeWidth = bakeWidth;
+      activeEncodeHeight = bakeHeight;
+      if (bakeWidth !== initialEncodeWidth || bakeHeight !== initialEncodeHeight) {
+        const reselected = await selectVideoTranscodeConfig(
+          bakeWidth,
+          bakeHeight,
+          targetVideoBitrate,
+          detectedFps
+        );
+        if (!reselected) {
+          throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
+        }
+        selectedVideo = reselected;
+      }
+      probe = await runEncoderSampleProbe(
+        videoTrack,
+        targetFormat,
+        selectedVideo,
+        true,
         bakeWidth,
         bakeHeight,
-        targetVideoBitrate,
-        detectedFps
+        detectedFps,
+        durationSec,
+        signal
       );
-      if (!reselected) {
-        throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
+    }
+
+    if (!probe.ok) {
+      throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
+    }
+
+    // If GPU encoder overshoots target bitrate by > 1.65x (for example ignoring high framerate in rate control),
+    // proportionally calibrate configured bitrate and verify once on the short sample before writing to disk
+    if (
+      probe.estimatedBitrateBps !== null &&
+      probe.estimatedBitrateBps > targetVideoBitrate * 1.65
+    ) {
+      const overshootRatio = probe.estimatedBitrateBps / targetVideoBitrate;
+      const calibratedBitrate = Math.max(
+        1_000_000,
+        Math.round(selectedVideo.configuredBitrate / overshootRatio)
+      );
+
+      const calibratedCandidates: Array<{
+        bitrate: number;
+        bitrateMode: 'variable' | 'constant';
+        encoderFramerate: number | undefined;
+      }> = [
+        {
+          bitrate: calibratedBitrate,
+          bitrateMode: 'variable',
+          encoderFramerate: selectedVideo.encoderFramerate,
+        },
+        {
+          bitrate: calibratedBitrate,
+          bitrateMode: 'constant',
+          encoderFramerate: selectedVideo.encoderFramerate,
+        },
+      ];
+
+      if (selectedVideo.encoderFramerate !== undefined && selectedVideo.encoderFramerate > 30) {
+        calibratedCandidates.push({
+          bitrate: Math.max(1_000_000, Math.round(targetVideoBitrate * (30 / detectedFps))),
+          bitrateMode: 'variable',
+          encoderFramerate: 30,
+        });
       }
-      selectedVideo = reselected;
+
+      let bestConfig = selectedVideo;
+      let bestBitrate = probe.estimatedBitrateBps;
+
+      for (const cand of calibratedCandidates) {
+        const candConfig = await trySelectConfigForParams(
+          activeEncodeWidth,
+          activeEncodeHeight,
+          cand.bitrate,
+          cand.bitrateMode,
+          cand.encoderFramerate,
+          cand.encoderFramerate ?? Math.min(detectedFps, 30)
+        );
+        if (!candConfig) continue;
+
+        const candProbe = await runEncoderSampleProbe(
+          videoTrack,
+          targetFormat,
+          candConfig,
+          needsRerender,
+          bakeWidth,
+          bakeHeight,
+          detectedFps,
+          durationSec,
+          signal
+        );
+        if (!candProbe.ok || candProbe.estimatedBitrateBps === null) continue;
+
+        if (candProbe.estimatedBitrateBps < bestBitrate) {
+          bestBitrate = candProbe.estimatedBitrateBps;
+          bestConfig = candConfig;
+        }
+        if (candProbe.estimatedBitrateBps <= targetVideoBitrate * 1.55) {
+          break;
+        }
+      }
+
+      selectedVideo = bestConfig;
     }
 
     const outputFormat = targetFormat === 'MOV' ? new MovOutputFormat() : new Mp4OutputFormat();
@@ -739,8 +977,8 @@ export async function runMovMp4StreamConversion(
       keyFrameInterval: 2,
       sizeChangeBehavior: 'fill',
       onEncoderConfig: (config) => {
-        if (selectedVideo!.passFramerateToEncoder) {
-          config.framerate = detectedFps;
+        if (selectedVideo!.encoderFramerate !== undefined) {
+          config.framerate = selectedVideo!.encoderFramerate;
         }
       },
       ...(needsRerender
