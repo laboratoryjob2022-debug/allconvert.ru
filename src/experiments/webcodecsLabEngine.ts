@@ -149,6 +149,91 @@ class ChunkedStreamStorage {
   }
 }
 
+/**
+ * Ожидание освобождения очереди WebCodecs по нативному событию `dequeue`
+ * вместо `setTimeout(8)`, который браузеры замедляют до 1000 мс в свёрнутом окне.
+ */
+function waitForCodecDrain(
+  decoder: any,
+  encoder: any,
+  isQueueFull: () => boolean,
+  signal?: AbortSignal
+): Promise<void> {
+  if (!isQueueFull()) return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const cleanup = () => {
+      if (decoder && typeof decoder.removeEventListener === 'function') {
+        decoder.removeEventListener('dequeue', onDequeue);
+      }
+      if (encoder && typeof encoder.removeEventListener === 'function') {
+        encoder.removeEventListener('dequeue', onDequeue);
+      }
+      if (signal) {
+        signal.removeEventListener('abort', onAbort);
+      }
+      if (fallbackTimer !== null) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+    };
+
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve();
+    };
+
+    const onDequeue = () => {
+      if (
+        !isQueueFull() ||
+        decoder?.state === 'closed' ||
+        encoder?.state === 'closed'
+      ) {
+        finish();
+      }
+    };
+
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('Операция отменена пользователем'));
+    };
+
+    if (signal?.aborted) {
+      onAbort();
+      return;
+    }
+
+    if (decoder && typeof decoder.addEventListener === 'function') {
+      decoder.addEventListener('dequeue', onDequeue);
+    }
+    if (encoder && typeof encoder.addEventListener === 'function') {
+      encoder.addEventListener('dequeue', onDequeue);
+    }
+    if (signal) {
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+
+    if (
+      !isQueueFull() ||
+      decoder?.state === 'closed' ||
+      encoder?.state === 'closed'
+    ) {
+      finish();
+      return;
+    }
+
+    // Аварийная страховка на случай, если браузер не сгенерирует событие dequeue
+    fallbackTimer = setTimeout(finish, 16);
+  });
+}
+
 export async function runWebCodecsConversion(
   file: File,
   onUpdate: TelemetryCallback,
@@ -212,12 +297,17 @@ export async function runWebCodecsConversion(
   let audioTrackInfo: any = null;
   let trackDescription: Uint8Array | undefined;
 
+  let isMp4Ready = false;
+  let mp4ReadyError: Error | null = null;
+
   const infoPromise = new Promise<{ info: any; file: any }>((resolve, reject) => {
     mp4boxFile.onReady = (info: any) => {
+      isMp4Ready = true;
       resolve({ info, file: mp4boxFile });
     };
     mp4boxFile.onError = (err: any) => {
-      reject(new Error(`Ошибка парсинга MP4: ${err}`));
+      mp4ReadyError = new Error(`Ошибка парсинга MP4: ${err}`);
+      reject(mp4ReadyError);
     };
   });
 
@@ -226,8 +316,8 @@ export async function runWebCodecsConversion(
   let offset = 0;
   updateTelemetry({ stage: 'demuxing', statusMessage: 'Чтение заголовков MP4 (потоковое сканирование)...' });
 
-  // Feed chunks until metadata is ready
-  while (offset < file.size && !videoTrackInfo) {
+  // Feed chunks until metadata is ready (microtask tick avoids background timer throttling)
+  while (offset < file.size && !isMp4Ready && !mp4ReadyError) {
     if (signal?.aborted) throw new Error('Операция отменена пользователем');
     const end = Math.min(offset + CHUNK_SIZE, file.size);
     const chunkBlob = file.slice(offset, end);
@@ -237,18 +327,7 @@ export async function runWebCodecsConversion(
     mp4boxFile.appendBuffer(mp4Buffer);
     offset = end;
 
-    // Give microtask tick for onReady
-    await new Promise((r) => setTimeout(r, 0));
-
-    // Check if onReady resolved
-    const checkState = await Promise.race([
-      infoPromise.then((data) => data).catch(() => null),
-      new Promise((r) => setTimeout(() => r(null), 10)),
-    ]);
-
-    if (checkState) {
-      break;
-    }
+    await Promise.resolve();
   }
 
   const { info } = await infoPromise;
@@ -565,9 +644,14 @@ export async function runWebCodecsConversion(
     while (videoSamplesQueue.length > 0) {
       if (signal?.aborted) throw new Error('Операция отменена пользователем');
 
-      // Backpressure: prevent memory explosion by throttling when queue is full
+      // Backpressure: wait for native dequeue event instead of throttled setTimeout
       if (videoDecoder.decodeQueueSize > 10 || videoEncoder.encodeQueueSize > 10) {
-        await new Promise((r) => setTimeout(r, 8));
+        await waitForCodecDrain(
+          videoDecoder,
+          videoEncoder,
+          () => videoDecoder.decodeQueueSize > 10 || videoEncoder.encodeQueueSize > 10,
+          signal
+        );
         continue;
       }
 
@@ -591,7 +675,12 @@ export async function runWebCodecsConversion(
       while (audioSamplesQueue.length > 0) {
         if (signal?.aborted) throw new Error('Операция отменена пользователем');
         if (audioDecoder.decodeQueueSize > 20 || audioEncoder.encodeQueueSize > 20) {
-          await new Promise((r) => setTimeout(r, 6));
+          await waitForCodecDrain(
+            audioDecoder,
+            audioEncoder,
+            () => audioDecoder.decodeQueueSize > 20 || audioEncoder.encodeQueueSize > 20,
+            signal
+          );
           continue;
         }
         const aSample = audioSamplesQueue.shift();
@@ -615,7 +704,12 @@ export async function runWebCodecsConversion(
   while (videoSamplesQueue.length > 0) {
     if (signal?.aborted) throw new Error('Операция отменена пользователем');
     if (videoDecoder.decodeQueueSize > 10 || videoEncoder.encodeQueueSize > 10) {
-      await new Promise((r) => setTimeout(r, 8));
+      await waitForCodecDrain(
+        videoDecoder,
+        videoEncoder,
+        () => videoDecoder.decodeQueueSize > 10 || videoEncoder.encodeQueueSize > 10,
+        signal
+      );
       continue;
     }
     const sample = videoSamplesQueue.shift();
@@ -637,7 +731,12 @@ export async function runWebCodecsConversion(
     while (audioSamplesQueue.length > 0) {
       if (signal?.aborted) throw new Error('Операция отменена пользователем');
       if (audioDecoder.decodeQueueSize > 20 || audioEncoder.encodeQueueSize > 20) {
-        await new Promise((r) => setTimeout(r, 6));
+        await waitForCodecDrain(
+          audioDecoder,
+          audioEncoder,
+          () => audioDecoder.decodeQueueSize > 20 || audioEncoder.encodeQueueSize > 20,
+          signal
+        );
         continue;
       }
       const aSample = audioSamplesQueue.shift();
