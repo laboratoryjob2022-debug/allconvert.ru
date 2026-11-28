@@ -1,21 +1,27 @@
 import {
   ALL_FORMATS,
+  AudioSampleSink,
+  AudioSampleSource,
   BlobSource,
   BufferTarget,
-  Conversion,
   ConversionCanceledError,
   Input,
   MovOutputFormat,
   Mp4OutputFormat,
+  NullTarget,
   Output,
   Quality,
   StreamTarget,
+  VideoSampleSink,
+  VideoSampleSource,
   canEncodeAudio,
   canEncodeVideo,
   getFirstEncodableAudioCodec,
   type AudioCodec,
+  type InputAudioTrack,
   type StreamTargetChunk,
   type VideoCodec,
+  type VideoEncodingConfig,
 } from 'mediabunny';
 import type { ConversionSettings } from '../types/converter';
 import type { DiskWritableFileHandle } from '../experiments/webcodecsLabEngine';
@@ -41,10 +47,66 @@ export interface MovMp4StreamResult {
   outputSizeBytes?: number;
 }
 
+interface AvcLevelSpec {
+  levelHex: string;
+  maxMacroblocks: number;
+  maxMacroblocksPerSec: number;
+  maxBitrate: number;
+}
+
+// ITU-T H.264 Table A-1 levels ordered ascending
+const AVC_LEVEL_SPECS: AvcLevelSpec[] = [
+  { levelHex: '1e', maxMacroblocks: 1620, maxMacroblocksPerSec: 40500, maxBitrate: 10_000_000 }, // 3.0
+  { levelHex: '1f', maxMacroblocks: 3600, maxMacroblocksPerSec: 108000, maxBitrate: 14_000_000 }, // 3.1
+  { levelHex: '20', maxMacroblocks: 5120, maxMacroblocksPerSec: 216000, maxBitrate: 20_000_000 }, // 3.2
+  { levelHex: '28', maxMacroblocks: 8192, maxMacroblocksPerSec: 245760, maxBitrate: 20_000_000 }, // 4.0
+  { levelHex: '29', maxMacroblocks: 8192, maxMacroblocksPerSec: 245760, maxBitrate: 50_000_000 }, // 4.1
+  { levelHex: '2a', maxMacroblocks: 8704, maxMacroblocksPerSec: 522240, maxBitrate: 50_000_000 }, // 4.2
+  { levelHex: '32', maxMacroblocks: 22080, maxMacroblocksPerSec: 589824, maxBitrate: 135_000_000 }, // 5.0
+  { levelHex: '33', maxMacroblocks: 36864, maxMacroblocksPerSec: 983040, maxBitrate: 240_000_000 }, // 5.1
+  { levelHex: '34', maxMacroblocks: 36864, maxMacroblocksPerSec: 2073600, maxBitrate: 240_000_000 }, // 5.2
+  { levelHex: '3c', maxMacroblocks: 139264, maxMacroblocksPerSec: 4177920, maxBitrate: 240_000_000 }, // 6.0
+  { levelHex: '3d', maxMacroblocks: 139264, maxMacroblocksPerSec: 8355840, maxBitrate: 480_000_000 }, // 6.1
+  { levelHex: '3e', maxMacroblocks: 139264, maxMacroblocksPerSec: 16711680, maxBitrate: 800_000_000 }, // 6.2
+];
+
+interface HevcLevelSpec {
+  tier: 'L' | 'H';
+  levelNum: number;
+  maxPictureSize: number;
+  maxSamplesPerSec: number;
+  maxBitrate: number;
+}
+
+// ITU-T H.265 Annex A levels covering Low and High tiers
+const HEVC_LEVEL_SPECS: HevcLevelSpec[] = [
+  { tier: 'L', levelNum: 93, maxPictureSize: 983040, maxSamplesPerSec: 33423360, maxBitrate: 10_000_000 }, // 3.1
+  { tier: 'H', levelNum: 120, maxPictureSize: 2228224, maxSamplesPerSec: 66846720, maxBitrate: 30_000_000 }, // 4.0 H
+  { tier: 'H', levelNum: 123, maxPictureSize: 2228224, maxSamplesPerSec: 133693440, maxBitrate: 50_000_000 }, // 4.1 H
+  { tier: 'H', levelNum: 150, maxPictureSize: 8912896, maxSamplesPerSec: 267386880, maxBitrate: 100_000_000 }, // 5.0 H
+  { tier: 'H', levelNum: 153, maxPictureSize: 8912896, maxSamplesPerSec: 534773760, maxBitrate: 160_000_000 }, // 5.1 H
+  { tier: 'H', levelNum: 156, maxPictureSize: 8912896, maxSamplesPerSec: 1069547520, maxBitrate: 240_000_000 }, // 5.2 H
+  { tier: 'H', levelNum: 180, maxPictureSize: 35651584, maxSamplesPerSec: 1069547520, maxBitrate: 240_000_000 }, // 6.0 H
+  { tier: 'H', levelNum: 183, maxPictureSize: 35651584, maxSamplesPerSec: 2139095040, maxBitrate: 480_000_000 }, // 6.1 H
+  { tier: 'H', levelNum: 186, maxPictureSize: 35651584, maxSamplesPerSec: 4278190080, maxBitrate: 800_000_000 }, // 6.2 H
+];
+
 function createAbortError(message = 'Операция отменена пользователем'): Error {
   const err = new Error(message);
   err.name = 'AbortError';
   return err;
+}
+
+function isWebKitBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /AppleWebKit/i.test(navigator.userAgent) && !/Chrome|Chromium|Edg/i.test(navigator.userAgent);
+}
+
+function sanitizeIso639Dash2LanguageCode(code: string | null | undefined): string | undefined {
+  if (typeof code === 'string' && /^[a-z]{3}$/.test(code)) {
+    return code;
+  }
+  return undefined;
 }
 
 function parseRequestedAudioBitrate(rawBitrate?: string): number {
@@ -63,82 +125,190 @@ function snapAacBitrate(requestedBps: number): number {
   );
 }
 
+function getAvcCodecStringCandidates(
+  width: number,
+  height: number,
+  bitrateBps: number,
+  frameRate: number
+): string[] {
+  const totalMacroblocks = Math.ceil(width / 16) * Math.ceil(height / 16);
+  const macroblocksPerSec = Math.ceil(totalMacroblocks * Math.max(frameRate, 1));
+
+  const minLevelIndex = AVC_LEVEL_SPECS.findIndex(
+    (spec) =>
+      spec.maxMacroblocks >= totalMacroblocks &&
+      spec.maxMacroblocksPerSec >= macroblocksPerSec &&
+      spec.maxBitrate >= bitrateBps
+  );
+
+  const startIndex = minLevelIndex >= 0 ? minLevelIndex : AVC_LEVEL_SPECS.length - 1;
+  const minLevelHex = AVC_LEVEL_SPECS[startIndex].levelHex;
+
+  // Ordered candidate levels: exact matching minimum level first, then higher safety levels if a GPU driver prefers them
+  const levelHexes: string[] = [minLevelHex];
+  for (const extraIdx of [8, 9, 10, 11]) {
+    // indices for 5.2 (0x34), 6.0 (0x3c), 6.1 (0x3d), 6.2 (0x3e)
+    if (extraIdx > startIndex) {
+      levelHexes.push(AVC_LEVEL_SPECS[extraIdx].levelHex);
+    }
+  }
+
+  const profilePrefixes = isWebKitBrowser()
+    ? ['4240', '6400', '4d00'] // Safari prefers Constrained Baseline first, then High/Main
+    : ['6400', '4d00', '4240']; // Chromium/Firefox prefer High Profile first, then Main/Baseline
+
+  const result: string[] = [];
+  for (const profile of profilePrefixes) {
+    for (const levelHex of levelHexes) {
+      result.push(`avc1.${profile}${levelHex}`);
+    }
+  }
+  return result;
+}
+
+function getHevcCodecStringCandidates(
+  width: number,
+  height: number,
+  bitrateBps: number,
+  frameRate: number
+): Array<string | undefined> {
+  const pictureSize = width * height;
+  const samplesPerSec = Math.ceil(pictureSize * Math.max(frameRate, 1));
+  const minIdx = HEVC_LEVEL_SPECS.findIndex(
+    (spec) =>
+      spec.maxPictureSize >= pictureSize &&
+      spec.maxSamplesPerSec >= samplesPerSec &&
+      spec.maxBitrate >= bitrateBps
+  );
+  const startIndex = minIdx >= 0 ? minIdx : HEVC_LEVEL_SPECS.length - 1;
+  const candidates: Array<string | undefined> = [];
+  const primary = HEVC_LEVEL_SPECS[startIndex];
+  candidates.push(`hvc1.1.6.${primary.tier}${primary.levelNum}.B0`);
+  if (startIndex < HEVC_LEVEL_SPECS.length - 1) {
+    const top = HEVC_LEVEL_SPECS[HEVC_LEVEL_SPECS.length - 1];
+    candidates.push(`hvc1.1.6.${top.tier}${top.levelNum}.B0`);
+  }
+  candidates.push(undefined);
+  return candidates;
+}
+
+interface SelectedVideoConfig {
+  codec: VideoCodec;
+  fullCodecString?: string;
+  quality: Quality;
+  hardwareAcceleration: 'prefer-hardware' | 'no-preference';
+  passFramerateToEncoder: boolean;
+}
+
 async function selectVideoTranscodeConfig(
   width: number,
   height: number,
   targetBitrateBps: number,
   frameRate: number
-): Promise<{
-  codec: VideoCodec;
-  quality: Quality;
-  hardwareAcceleration: 'prefer-hardware' | 'no-preference';
-} | null> {
+): Promise<SelectedVideoConfig | null> {
   const safeTargetBitrate = Math.max(30_000_000, Math.round(targetBitrateBps));
-  const candidates: Array<{
+
+  // Deduplicated bitrate tiers preserving original quality while offering safe caps if encoder rejects extreme bitrates
+  const rawBitrateTiers = [
+    safeTargetBitrate,
+    Math.min(safeTargetBitrate, 80_000_000),
+    Math.min(safeTargetBitrate, 50_000_000),
+    Math.min(safeTargetBitrate, 30_000_000),
+    Math.min(safeTargetBitrate, 15_000_000),
+  ];
+  const bitrateTiers = Array.from(new Set(rawBitrateTiers));
+
+  const buildCandidatesForBitrate = (bitrate: number): Array<{
     codec: VideoCodec;
+    fullCodecString?: string;
     quality: Quality;
     hardwareAcceleration: 'prefer-hardware' | 'no-preference';
-  }> = [
-    {
-      codec: 'avc',
-      quality: new Quality({ bitrate: safeTargetBitrate, bitrateMode: 'variable' }),
-      hardwareAcceleration: 'prefer-hardware',
-    },
-    {
-      codec: 'avc',
-      quality: new Quality({ bitrate: safeTargetBitrate, bitrateMode: 'variable' }),
-      hardwareAcceleration: 'no-preference',
-    },
-    {
-      codec: 'hevc',
-      quality: new Quality({ bitrate: safeTargetBitrate, bitrateMode: 'variable' }),
-      hardwareAcceleration: 'prefer-hardware',
-    },
-    {
-      codec: 'hevc',
-      quality: new Quality({ bitrate: safeTargetBitrate, bitrateMode: 'variable' }),
-      hardwareAcceleration: 'no-preference',
-    },
-    {
-      codec: 'avc',
-      quality: new Quality({ bitrate: Math.min(safeTargetBitrate, 50_000_000), bitrateMode: 'variable' }),
-      hardwareAcceleration: 'prefer-hardware',
-    },
-    {
-      codec: 'avc',
-      quality: new Quality({ bitrate: Math.min(safeTargetBitrate, 50_000_000), bitrateMode: 'variable' }),
-      hardwareAcceleration: 'no-preference',
-    },
-    {
-      codec: 'avc',
-      quality: new Quality({ bitrate: Math.min(safeTargetBitrate, 30_000_000), bitrateMode: 'variable' }),
-      hardwareAcceleration: 'no-preference',
-    },
-    {
-      codec: 'hevc',
-      quality: new Quality({ bitrate: Math.min(safeTargetBitrate, 30_000_000), bitrateMode: 'variable' }),
-      hardwareAcceleration: 'no-preference',
-    },
-  ];
+  }> => {
+    const quality = new Quality({ bitrate, bitrateMode: 'variable' });
+    const list: Array<{
+      codec: VideoCodec;
+      fullCodecString?: string;
+      quality: Quality;
+      hardwareAcceleration: 'prefer-hardware' | 'no-preference';
+    }> = [];
 
-  for (const candidate of candidates) {
-    try {
-      const supported = await canEncodeVideo(candidate.codec, {
-        width,
-        height,
-        frameRate,
-        quality: candidate.quality,
-        hardwareAcceleration: candidate.hardwareAcceleration,
-      });
-      if (supported) {
-        return candidate;
+    const avcCodecs = getAvcCodecStringCandidates(width, height, bitrate, frameRate);
+    // Primary pass: hardware acceleration first for High Profile AVC, then software/auto fallback
+    for (const fullCodecString of avcCodecs) {
+      list.push({ codec: 'avc', fullCodecString, quality, hardwareAcceleration: 'prefer-hardware' });
+    }
+    for (const fullCodecString of avcCodecs) {
+      list.push({ codec: 'avc', fullCodecString, quality, hardwareAcceleration: 'no-preference' });
+    }
+
+    const hevcCodecs = getHevcCodecStringCandidates(width, height, bitrate, frameRate);
+    for (const fullCodecString of hevcCodecs) {
+      list.push({ codec: 'hevc', fullCodecString, quality, hardwareAcceleration: 'prefer-hardware' });
+    }
+    for (const fullCodecString of hevcCodecs) {
+      list.push({ codec: 'hevc', fullCodecString, quality, hardwareAcceleration: 'no-preference' });
+    }
+
+    return list;
+  };
+
+  // Pass 1: Verify support WITH explicit frameRate (this guarantees GPU bitrate allocation matches true FPS)
+  for (const bitrate of bitrateTiers) {
+    const candidates = buildCandidatesForBitrate(bitrate);
+    for (const candidate of candidates) {
+      try {
+        const supported = await canEncodeVideo(candidate.codec, {
+          width,
+          height,
+          frameRate,
+          quality: candidate.quality,
+          hardwareAcceleration: candidate.hardwareAcceleration,
+          ...(candidate.fullCodecString ? { fullCodecString: candidate.fullCodecString } : {}),
+        });
+        if (supported) {
+          return {
+            ...candidate,
+            passFramerateToEncoder: true,
+          };
+        }
+      } catch {
+        // Try next candidate
       }
-    } catch {
-      // Try next encoder configuration
+    }
+  }
+
+  // Pass 2: Safety fallback if driver rejects explicit high frameRate in isConfigSupported
+  for (const bitrate of bitrateTiers) {
+    const candidates = buildCandidatesForBitrate(bitrate);
+    for (const candidate of candidates) {
+      try {
+        const supported = await canEncodeVideo(candidate.codec, {
+          width,
+          height,
+          quality: candidate.quality,
+          hardwareAcceleration: candidate.hardwareAcceleration,
+          ...(candidate.fullCodecString ? { fullCodecString: candidate.fullCodecString } : {}),
+        });
+        if (supported) {
+          return {
+            ...candidate,
+            passFramerateToEncoder: false,
+          };
+        }
+      } catch {
+        // Try next candidate
+      }
     }
   }
 
   return null;
+}
+
+interface SelectedAudioConfig {
+  codec: AudioCodec;
+  quality?: Quality;
+  numberOfChannels?: number;
+  sampleRate?: number;
 }
 
 async function selectAudioTranscodeConfig(
@@ -146,12 +316,7 @@ async function selectAudioTranscodeConfig(
   origSampleRate: number,
   requestedBitrateBps: number,
   supportedContainerAudioCodecs: AudioCodec[]
-): Promise<{
-  codec: AudioCodec;
-  quality?: Quality;
-  numberOfChannels?: number;
-  sampleRate?: number;
-} | null> {
+): Promise<SelectedAudioConfig | null> {
   if (supportedContainerAudioCodecs.includes('aac')) {
     const aacBitrate = snapAacBitrate(requestedBitrateBps);
     const aacQuality = new Quality({ bitrate: aacBitrate, bitrateMode: 'variable' });
@@ -219,6 +384,65 @@ async function selectAudioTranscodeConfig(
   return null;
 }
 
+const MAX_TIMESTAMP_GAP_SEC = 1.0;
+
+/**
+ * Keeps concurrent video and audio sample pumps aligned in timestamp order so the muxer
+ * never buffers excessive packets in RAM when processing multi-gigabyte videos.
+ */
+class TrackPacer {
+  private maxTimestamps = new Map<string, number>();
+  private waiters: Array<{ timestamp: number; resolve: () => void }> = [];
+
+  declareTrack(trackId: string): void {
+    this.maxTimestamps.set(trackId, -Infinity);
+  }
+
+  private computeMinAndResolve(): number {
+    let minTs = Infinity;
+    for (const ts of this.maxTimestamps.values()) {
+      if (ts < minTs) {
+        minTs = ts;
+      }
+    }
+    for (let i = 0; i < this.waiters.length; i++) {
+      const waiter = this.waiters[i];
+      if (waiter.timestamp - minTs < MAX_TIMESTAMP_GAP_SEC) {
+        waiter.resolve();
+        this.waiters.splice(i, 1);
+        i--;
+      }
+    }
+    return minTs;
+  }
+
+  async sync(trackId: string, timestamp: number, shouldAbort: () => boolean): Promise<void> {
+    if (shouldAbort()) return;
+    const prev = this.maxTimestamps.get(trackId) ?? -Infinity;
+    if (timestamp > prev) {
+      this.maxTimestamps.set(trackId, timestamp);
+    }
+    const minTs = this.computeMinAndResolve();
+    if (timestamp - minTs > MAX_TIMESTAMP_GAP_SEC && !shouldAbort()) {
+      await new Promise<void>((resolve) => {
+        this.waiters.push({ timestamp, resolve });
+      });
+    }
+  }
+
+  closeTrack(trackId: string): void {
+    this.maxTimestamps.delete(trackId);
+    this.computeMinAndResolve();
+  }
+
+  resolveAll(): void {
+    for (const waiter of this.waiters) {
+      waiter.resolve();
+    }
+    this.waiters.length = 0;
+  }
+}
+
 export async function runMovMp4StreamConversion(
   params: MovMp4StreamParams
 ): Promise<MovMp4StreamResult> {
@@ -247,15 +471,25 @@ export async function runMovMp4StreamConversion(
     source: new BlobSource(file),
   });
 
-  let conversion: Conversion | null = null;
+  let output: Output | null = null;
+  const activeSources: Array<{ close: () => void }> = [];
+  const pacer = new TrackPacer();
   let abortedOrFailed = false;
   let diskStreamClosedOrAborted = false;
   let diskWritable: Awaited<ReturnType<DiskWritableFileHandle['createWritable']>> | null = null;
 
   const abortListener = () => {
     abortedOrFailed = true;
-    if (conversion) {
-      void conversion.cancel().catch(() => {});
+    pacer.resolveAll();
+    for (const src of activeSources) {
+      try {
+        src.close();
+      } catch {
+        // ignore source close errors on abort
+      }
+    }
+    if (output) {
+      void output.cancel().catch(() => {});
     }
   };
   signal?.addEventListener('abort', abortListener, { once: true });
@@ -280,23 +514,30 @@ export async function runMovMp4StreamConversion(
       throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
     }
 
-    const audioTrack = await input.getPrimaryAudioTrack();
-    if (audioTrack) {
-      const canDecodeAudio = await audioTrack.canDecode();
-      if (!canDecodeAudio) {
+    const allAudioTracks = await input.getAudioTracks();
+    const audioTracks: InputAudioTrack[] = [];
+    for (const track of allAudioTracks) {
+      if (await track.canDecode()) {
+        audioTracks.push(track);
+      } else if (audioTracks.length === 0 && track === (await input.getPrimaryAudioTrack())) {
         throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
       }
     }
 
+    const codedWidth = await videoTrack.getCodedWidth();
+    const codedHeight = await videoTrack.getCodedHeight();
+    const squarePixelWidth = await videoTrack.getSquarePixelWidth();
+    const squarePixelHeight = await videoTrack.getSquarePixelHeight();
     const displayWidth = await videoTrack.getDisplayWidth();
     const displayHeight = await videoTrack.getDisplayHeight();
-    if (!displayWidth || !displayHeight) {
+
+    if (!codedWidth || !codedHeight || !displayWidth || !displayHeight) {
       throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
     }
 
-    const needsEvenResize = displayWidth % 2 === 1 || displayHeight % 2 === 1;
-    const encodeWidth = displayWidth + (displayWidth % 2);
-    const encodeHeight = displayHeight + (displayHeight % 2);
+    const innateRotation = await videoTrack.getRotation();
+    const innateFlip = await videoTrack.getFlip();
+    const transformationMatrix = await videoTrack.getTransformationMatrix();
 
     const durationSec =
       (await videoTrack.getDurationFromMetadata()) ??
@@ -312,16 +553,29 @@ export async function runMovMp4StreamConversion(
         detectedFps = Number(rawFps.toFixed(6));
       }
     } catch {
-      // Keep default 30 FPS fallback if timestamps cannot be probed
+      // Keep default 30 FPS fallback if frame timestamps cannot be probed
     }
 
     const trackAvgBitrate = await videoTrack.getAverageBitrate();
     const fileBitrate = durationSec > 0 ? Math.round((file.size * 8) / durationSec) : 30_000_000;
     const targetVideoBitrate = Math.round(Math.max(trackAvgBitrate ?? 0, fileBitrate, 30_000_000));
 
-    const selectedVideo = await selectVideoTranscodeConfig(
-      encodeWidth,
-      encodeHeight,
+    // Decide whether frames need canvas rerendering (odd coded dims or non-square pixels)
+    let needsRerender =
+      codedWidth % 2 === 1 ||
+      codedHeight % 2 === 1 ||
+      squarePixelWidth !== codedWidth ||
+      squarePixelHeight !== codedHeight;
+
+    const bakeWidth = displayWidth + (displayWidth % 2);
+    const bakeHeight = displayHeight + (displayHeight % 2);
+
+    let initialEncodeWidth = needsRerender ? bakeWidth : codedWidth;
+    let initialEncodeHeight = needsRerender ? bakeHeight : codedHeight;
+
+    let selectedVideo = await selectVideoTranscodeConfig(
+      initialEncodeWidth,
+      initialEncodeHeight,
       targetVideoBitrate,
       detectedFps
     );
@@ -329,22 +583,93 @@ export async function runMovMp4StreamConversion(
       throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
     }
 
-    const outputFormat = targetFormat === 'MOV' ? new MovOutputFormat() : new Mp4OutputFormat();
+    // Probe first decoded sample against encoder when passing raw samples directly (catches HDR/unsupported pixel formats)
+    if (!needsRerender) {
+      let firstSample: Awaited<ReturnType<VideoSampleSink['getSample']>> = null;
+      const tempSink = new VideoSampleSink(videoTrack, {
+        hardwareAcceleration: selectedVideo.hardwareAcceleration,
+      });
+      try {
+        const firstTs = await videoTrack.getFirstTimestamp();
+        firstSample = await tempSink.getSample(firstTs);
+        if (firstSample) {
+          const probeOutput = new Output({
+            format: targetFormat === 'MOV' ? new MovOutputFormat() : new Mp4OutputFormat(),
+            target: new NullTarget(),
+          });
+          const probeSource = new VideoSampleSource({
+            codec: selectedVideo.codec,
+            ...(selectedVideo.fullCodecString ? { fullCodecString: selectedVideo.fullCodecString } : {}),
+            quality: selectedVideo.quality,
+            hardwareAcceleration: selectedVideo.hardwareAcceleration,
+            keyFrameInterval: 2,
+            onEncoderConfig: (config) => {
+              if (selectedVideo!.passFramerateToEncoder) {
+                config.framerate = detectedFps;
+              }
+            },
+          });
+          probeOutput.addVideoTrack(probeSource);
+          await probeOutput.start();
+          try {
+            await probeSource.add(firstSample);
+            await probeOutput.finalize();
+          } catch {
+            void probeOutput.cancel().catch(() => {});
+            needsRerender = true;
+          }
+        }
+      } catch {
+        needsRerender = true;
+      } finally {
+        firstSample?.close();
+      }
+    }
 
-    let selectedAudio: Awaited<ReturnType<typeof selectAudioTranscodeConfig>> = null;
-    if (audioTrack) {
+    // If HDR/pixel-format probe forced rerender and display dimensions differ from coded dimensions (e.g., rotated 90/270),
+    // re-validate encoder config for the baked output dimensions
+    if (needsRerender && (bakeWidth !== initialEncodeWidth || bakeHeight !== initialEncodeHeight)) {
+      const reselected = await selectVideoTranscodeConfig(
+        bakeWidth,
+        bakeHeight,
+        targetVideoBitrate,
+        detectedFps
+      );
+      if (!reselected) {
+        throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
+      }
+      selectedVideo = reselected;
+    }
+
+    const outputFormat = targetFormat === 'MOV' ? new MovOutputFormat() : new Mp4OutputFormat();
+    const supportedAudioCodecs = outputFormat.getSupportedAudioCodecs();
+
+    const selectedAudioPlans: Array<{
+      track: InputAudioTrack;
+      config: SelectedAudioConfig;
+      origChannels: number;
+      origSampleRate: number;
+    }> = [];
+
+    for (const audioTrack of audioTracks) {
       const origChannels = await audioTrack.getNumberOfChannels();
       const origSampleRate = await audioTrack.getSampleRate();
       const requestedAudioBps = parseRequestedAudioBitrate(settings.audioBitrate);
-      selectedAudio = await selectAudioTranscodeConfig(
+      const selectedAudio = await selectAudioTranscodeConfig(
         origChannels,
         origSampleRate,
         requestedAudioBps,
-        outputFormat.getSupportedAudioCodecs()
+        supportedAudioCodecs
       );
       if (!selectedAudio) {
         throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
       }
+      selectedAudioPlans.push({
+        track: audioTrack,
+        config: selectedAudio,
+        origChannels,
+        origSampleRate,
+      });
     }
 
     if (signal?.aborted) {
@@ -401,48 +726,110 @@ export async function runMovMp4StreamConversion(
       bufferTarget = new BufferTarget();
     }
 
-    const output = new Output({
+    output = new Output({
       format: outputFormat,
       target: streamTarget ?? bufferTarget!,
     });
 
-    // Strict full-transcode configuration (no packet copy) preserving original dimensions, FPS, and quality
-    conversion = await Conversion.init({
-      input,
-      output,
-      tracks: 'all',
-      copy: false,
-      showWarnings: false,
-      video: {
-        codec: selectedVideo.codec,
-        quality: selectedVideo.quality,
-        hardwareAcceleration: selectedVideo.hardwareAcceleration,
-        frameRate: detectedFps,
-        forceTranscode: true,
-        keyFrameInterval: 2,
-        ...(needsEvenResize ? { width: encodeWidth, height: encodeHeight, fit: 'fill' as const } : {}),
+    const videoEncodingConfig: VideoEncodingConfig = {
+      codec: selectedVideo.codec,
+      ...(selectedVideo.fullCodecString ? { fullCodecString: selectedVideo.fullCodecString } : {}),
+      quality: selectedVideo.quality,
+      hardwareAcceleration: selectedVideo.hardwareAcceleration,
+      keyFrameInterval: 2,
+      sizeChangeBehavior: 'fill',
+      onEncoderConfig: (config) => {
+        if (selectedVideo!.passFramerateToEncoder) {
+          config.framerate = detectedFps;
+        }
       },
-      audio:
-        audioTrack && selectedAudio
-          ? {
-              codec: selectedAudio.codec,
-              ...(selectedAudio.quality ? { quality: selectedAudio.quality } : {}),
-              ...(selectedAudio.numberOfChannels ? { numberOfChannels: selectedAudio.numberOfChannels } : {}),
-              ...(selectedAudio.sampleRate ? { sampleRate: selectedAudio.sampleRate } : {}),
-              forceTranscode: true,
-            }
-          : { discard: true },
+      ...(needsRerender
+        ? {
+            transform: {
+              width: bakeWidth,
+              height: bakeHeight,
+              fit: 'fill',
+              alpha: 'discard',
+              force: true,
+            },
+          }
+        : {}),
+    };
+
+    const videoSource = new VideoSampleSource(videoEncodingConfig);
+    activeSources.push(videoSource);
+
+    const videoLang = sanitizeIso639Dash2LanguageCode(await videoTrack.getLanguageCode());
+    const videoName = (await videoTrack.getName()) ?? undefined;
+    const videoDisposition = await videoTrack.getDisposition();
+
+    output.addVideoTrack(videoSource, {
+      languageCode: videoLang,
+      name: videoName,
+      disposition: videoDisposition,
+      rotation: needsRerender ? 0 : innateRotation,
+      flip: needsRerender ? false : innateFlip,
+      ...(needsRerender || !transformationMatrix ? {} : { transformationMatrix }),
     });
 
-    if (!conversion.isValid) {
-      throw new Error('WEBCODECS_FALLBACK_TO_FFMPEG');
+    const audioPipelines: Array<{
+      id: string;
+      track: InputAudioTrack;
+      source: AudioSampleSource;
+    }> = [];
+
+    for (let i = 0; i < selectedAudioPlans.length; i++) {
+      const plan = selectedAudioPlans[i];
+      const audioSource = new AudioSampleSource({
+        codec: plan.config.codec,
+        ...(plan.config.quality ? { quality: plan.config.quality } : {}),
+        transform: {
+          ...(plan.config.numberOfChannels && plan.config.numberOfChannels !== plan.origChannels
+            ? { numberOfChannels: plan.config.numberOfChannels }
+            : {}),
+          ...(plan.config.sampleRate && plan.config.sampleRate !== plan.origSampleRate
+            ? { sampleRate: plan.config.sampleRate }
+            : {}),
+        },
+      });
+      activeSources.push(audioSource);
+
+      const audioLang = sanitizeIso639Dash2LanguageCode(await plan.track.getLanguageCode());
+      const audioName = (await plan.track.getName()) ?? undefined;
+      const audioDisposition = await plan.track.getDisposition();
+
+      output.addAudioTrack(audioSource, {
+        languageCode: audioLang,
+        name: audioName,
+        disposition: audioDisposition,
+      });
+
+      const id = `audio-${i}`;
+      pacer.declareTrack(id);
+      audioPipelines.push({ id, track: plan.track, source: audioSource });
     }
+
+    const videoTrackId = 'video-0';
+    pacer.declareTrack(videoTrackId);
 
     const startedAt = performance.now();
     let lastEmitAt = 0;
+    const trackMaxProgressTs = new Map<string, number>();
+    trackMaxProgressTs.set(videoTrackId, 0);
+    for (const ap of audioPipelines) {
+      trackMaxProgressTs.set(ap.id, 0);
+    }
 
-    conversion.onProgress = (progress, processedTime) => {
+    const reportProgress = (trackId: string, endTimestamp: number) => {
       if (abortedOrFailed || signal?.aborted) return;
+      const prev = trackMaxProgressTs.get(trackId) ?? 0;
+      if (endTimestamp > prev) {
+        trackMaxProgressTs.set(trackId, endTimestamp);
+      }
+
+      const minProcessedTime = Math.min(...trackMaxProgressTs.values());
+      const progress = durationSec > 0 ? Math.min(1, Math.max(0, minProcessedTime / durationSec)) : 0;
+
       const now = performance.now();
       if (progress > 0 && progress < 1 && now - lastEmitAt < 180) return;
       lastEmitAt = now;
@@ -455,9 +842,11 @@ export async function runMovMp4StreamConversion(
       }
 
       const speedSuffix =
-        elapsedSec > 0.5 && processedTime > 0 ? ` (${(processedTime / elapsedSec).toFixed(1)}x)` : '';
+        elapsedSec > 0.5 && minProcessedTime > 0
+          ? ` (${(minProcessedTime / elapsedSec).toFixed(1)}x)`
+          : '';
       const modeLabel =
-        selectedVideo.hardwareAcceleration === 'prefer-hardware'
+        selectedVideo!.hardwareAcceleration === 'prefer-hardware'
           ? 'Аппаратное кодирование GPU'
           : 'Кодирование WebCodecs';
 
@@ -472,9 +861,73 @@ export async function runMovMp4StreamConversion(
       null
     );
 
-    await conversion.execute();
+    await output.start();
 
-    if (abortedOrFailed || signal?.aborted) {
+    const shouldStop = () => abortedOrFailed || Boolean(signal?.aborted);
+
+    const videoPump = async () => {
+      const sink = new VideoSampleSink(videoTrack, {
+        hardwareAcceleration: selectedVideo!.hardwareAcceleration,
+      });
+      try {
+        for await (const sample of sink.samples()) {
+          try {
+            if (shouldStop()) {
+              break;
+            }
+            const endTs = sample.timestamp + sample.duration;
+            reportProgress(videoTrackId, endTs);
+            await videoSource.add(sample);
+            await pacer.sync(videoTrackId, sample.timestamp, shouldStop);
+          } finally {
+            sample.close();
+          }
+        }
+      } finally {
+        try {
+          videoSource.close();
+        } catch {
+          // ignore close errors
+        }
+        pacer.closeTrack(videoTrackId);
+      }
+    };
+
+    const audioPumps = audioPipelines.map(async (pipeline) => {
+      const sink = new AudioSampleSink(pipeline.track);
+      try {
+        for await (const sample of sink.samples()) {
+          try {
+            if (shouldStop()) {
+              break;
+            }
+            const endTs = sample.timestamp + sample.duration;
+            reportProgress(pipeline.id, endTs);
+            await pipeline.source.add(sample);
+            await pacer.sync(pipeline.id, sample.timestamp, shouldStop);
+          } finally {
+            sample.close();
+          }
+        }
+      } finally {
+        try {
+          pipeline.source.close();
+        } catch {
+          // ignore close errors
+        }
+        pacer.closeTrack(pipeline.id);
+      }
+    });
+
+    await Promise.all([videoPump(), ...audioPumps]);
+
+    if (shouldStop()) {
+      throw createAbortError();
+    }
+
+    await output.finalize();
+
+    if (shouldStop()) {
       throw createAbortError();
     }
 
@@ -503,10 +956,19 @@ export async function runMovMp4StreamConversion(
     };
   } catch (err: any) {
     abortedOrFailed = true;
+    pacer.resolveAll();
 
-    if (conversion && conversion.state !== 'done' && conversion.state !== 'canceled') {
+    for (const src of activeSources) {
       try {
-        await conversion.cancel();
+        src.close();
+      } catch {
+        // ignore close errors
+      }
+    }
+
+    if (output && output.state !== 'finalized' && output.state !== 'canceled') {
+      try {
+        await output.cancel();
       } catch {
         // ignore cancel cleanup errors
       }
