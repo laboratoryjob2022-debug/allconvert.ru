@@ -1154,7 +1154,8 @@ async function convertVideoToWebmOrMkvWithFallback(
           onProgress(telemetry.progress, msg, eta);
         },
         signal,
-        diskFileHandle
+        diskFileHandle,
+        { container: targetFormat === 'MKV' ? 'matroska' : 'webm' }
       );
 
       throwIfAborted(signal);
@@ -1609,9 +1610,14 @@ async function convertVideo(
       '-bf', '0',
       '-refs', '1',
       '-pix_fmt', 'yuv420p',
+      '-fps_mode', 'vfr',
       '-c:a', 'aac',
-      '-b:a', '320k'
+      '-b:a', '320k',
+      '-af', 'aresample=async=1'
     );
+    if (targetFormat === 'MP4' || targetFormat === 'MOV') {
+      args.push('-movflags', '+faststart');
+    }
   } else if (targetFormat === 'AVI') {
     args.push('-c:v', 'mpeg4', '-qscale:v', '3', '-c:a', 'aac');
   } else {

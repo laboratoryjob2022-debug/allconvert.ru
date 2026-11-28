@@ -104,6 +104,79 @@ function createAacAudioSpecificConfig(sampleRate: number, channelCount: number):
   return new Uint8Array([byte1, byte2]);
 }
 
+function getTrackEditShiftUs(trackInfo: any, trak: any): number {
+  const edits = trackInfo?.edits || trak?.edts?.elst?.entries;
+  if (!Array.isArray(edits) || edits.length === 0) return 0;
+
+  const movieTimescale = trackInfo?.movie_timescale || 1000;
+  const trackTimescale = trackInfo?.timescale || 1000;
+  let emptyOffsetUs = 0;
+
+  for (const entry of edits) {
+    const mediaTime = Number(entry?.media_time);
+    const segDur = Number(entry?.segment_duration || 0);
+    if (mediaTime === -1) {
+      if (segDur > 0 && movieTimescale > 0) {
+        emptyOffsetUs += Math.round((segDur * 1_000_000) / movieTimescale);
+      }
+    } else if (Number.isFinite(mediaTime) && mediaTime >= 0) {
+      const mediaShiftUs = trackTimescale > 0 ? Math.round((mediaTime * 1_000_000) / trackTimescale) : 0;
+      return emptyOffsetUs - mediaShiftUs;
+    }
+  }
+
+  return emptyOffsetUs;
+}
+
+function getMinTrackRawPtsUs(trak: any, editShiftUs: number): number | null {
+  const samples = trak?.samples;
+  if (!Array.isArray(samples) || samples.length === 0) return null;
+  const checkCount = Math.min(samples.length, 48);
+  let minPtsUs = Infinity;
+  for (let i = 0; i < checkCount; i++) {
+    const s = samples[i];
+    if (!s || !s.timescale) continue;
+    const ptsUs = Math.round((s.cts * 1_000_000) / s.timescale) + editShiftUs;
+    if (ptsUs < minPtsUs) minPtsUs = ptsUs;
+  }
+  return Number.isFinite(minPtsUs) ? minPtsUs : null;
+}
+
+function trimAudioDataStart(audioData: any, skipFrames: number, newTimestampUs: number): any {
+  const totalFrames = audioData.numberOfFrames;
+  const keepFrames = totalFrames - skipFrames;
+  const numChannels = audioData.numberOfChannels;
+  const sampleRate = audioData.sampleRate;
+  const planarBuffer = new Float32Array(keepFrames * numChannels);
+
+  for (let ch = 0; ch < numChannels; ch++) {
+    const fullChannel = new Float32Array(totalFrames);
+    audioData.copyTo(fullChannel, { planeIndex: ch, format: 'f32-planar' });
+    planarBuffer.set(fullChannel.subarray(skipFrames), ch * keepFrames);
+  }
+
+  return new (window as any).AudioData({
+    format: 'f32-planar',
+    sampleRate,
+    numberOfFrames: keepFrames,
+    numberOfChannels: numChannels,
+    timestamp: newTimestampUs,
+    data: planarBuffer,
+  });
+}
+
+function createSilentAudioData(sampleRate: number, numberOfChannels: number, numberOfFrames: number, timestampUs: number): any {
+  const silentBuffer = new Float32Array(numberOfFrames * numberOfChannels);
+  return new (window as any).AudioData({
+    format: 'f32-planar',
+    sampleRate,
+    numberOfFrames,
+    numberOfChannels,
+    timestamp: timestampUs,
+    data: silentBuffer,
+  });
+}
+
 /**
  * Блочно-фрагментированное хранилище данных WebM.
  * Полностью обходит системный лимит V8 (2 ГБ на один непрерывный ArrayBuffer),
@@ -340,11 +413,16 @@ function createAbortError(message = 'Операция отменена поль�
   return err;
 }
 
+export interface WebCodecsConversionOptions {
+  container?: 'webm' | 'matroska';
+}
+
 export async function runWebCodecsConversion(
   file: File,
   onUpdate: TelemetryCallback,
   signal?: AbortSignal,
-  diskFileHandle?: DiskWritableFileHandle
+  diskFileHandle?: DiskWritableFileHandle,
+  options?: WebCodecsConversionOptions
 ): Promise<Blob> {
   const startTime = performance.now();
   let lastFpsCalcTime = startTime;
@@ -450,6 +528,41 @@ export async function runWebCodecsConversion(
   const trak = mp4boxFile.getTrackById(videoTrackInfo.id);
   trackDescription = getTrackExtradata(trak);
 
+  const audioTrakPre = audioTrackInfo ? mp4boxFile.getTrackById(audioTrackInfo.id) : null;
+  const videoEditShiftUs = getTrackEditShiftUs(videoTrackInfo, trak);
+  const audioEditShiftUs = audioTrackInfo ? getTrackEditShiftUs(audioTrackInfo, audioTrakPre) : 0;
+
+  const minVideoRawPtsUs = getMinTrackRawPtsUs(trak, videoEditShiftUs);
+  const minAudioRawPtsUs = audioTrakPre ? getMinTrackRawPtsUs(audioTrakPre, audioEditShiftUs) : null;
+
+  // Если оба потока начинаются существенно позже 0 (например, обрезанный фрагмент),
+  // сдвигаем оба потока на единый общий commonOriginUs, сохраняя точный относительный сдвиг A/V.
+  const positiveStarts = [minVideoRawPtsUs, minAudioRawPtsUs].filter(
+    (v): v is number => v !== null && v > 0
+  );
+  const hasAnyNegativeOrZeroStart =
+    (minVideoRawPtsUs !== null && minVideoRawPtsUs <= 0) ||
+    (minAudioRawPtsUs !== null && minAudioRawPtsUs <= 0);
+  const commonOriginUs =
+    !hasAnyNegativeOrZeroStart && positiveStarts.length > 0 ? Math.min(...positiveStarts) : 0;
+
+  const videoTimelineShiftUs = videoEditShiftUs - commonOriginUs;
+  const audioTimelineShiftUs = audioEditShiftUs - commonOriginUs;
+
+  // Гарантируем неотрицательные timestamps при подаче в WebCodecs декодеры (включая fMP4, где samples ещё не в stbl)
+  const minEffectivePtsUs = Math.min(
+    minVideoRawPtsUs !== null ? minVideoRawPtsUs - commonOriginUs : 0,
+    minAudioRawPtsUs !== null ? minAudioRawPtsUs - commonOriginUs : 0,
+    videoTimelineShiftUs,
+    audioTimelineShiftUs,
+    0
+  );
+  const fmp4MarginUs =
+    minVideoRawPtsUs === null || (audioTrakPre !== null && minAudioRawPtsUs === null)
+      ? 10_000_000
+      : 0;
+  const decodePositiveShiftUs = (minEffectivePtsUs < 0 ? -minEffectivePtsUs : 0) + fmp4MarginUs;
+
   const origWidth = videoTrackInfo.video.width;
   const origHeight = videoTrackInfo.video.height;
   const rotation = getRotationFromMatrix(videoTrackInfo.matrix);
@@ -535,12 +648,18 @@ export async function runWebCodecsConversion(
     },
   });
 
+  let lastVideoMuxedTs = -1;
+  let lastAudioMuxedTs = -1;
+  let lastEncodedVideoPtsUs = -1;
+  let expectedNextAudioPtsUs: number | null = null;
+  const defaultFrameDurationUs = Math.round(1_000_000 / Math.max(1, estimatedFps));
+
   if (
     audioTrackInfo &&
     typeof (window as any).AudioDecoder !== 'undefined' &&
     typeof (window as any).AudioEncoder !== 'undefined'
   ) {
-    const audioTrak = mp4boxFile.getTrackById(audioTrackInfo.id);
+    const audioTrak = audioTrakPre || mp4boxFile.getTrackById(audioTrackInfo.id);
     let audioDescription = extractAudioSpecificConfig(audioTrak);
     if (!audioDescription) {
       audioDescription = createAacAudioSpecificConfig(audioSampleRate, audioChannels);
@@ -550,7 +669,9 @@ export async function runWebCodecsConversion(
       audioEncoder = new (window as any).AudioEncoder({
         output: (chunk: any, meta: any) => {
           try {
-            muxer.addAudioChunk(chunk, meta);
+            const clampedTs = Math.max(lastAudioMuxedTs >= 0 ? lastAudioMuxedTs : 0, chunk.timestamp);
+            lastAudioMuxedTs = clampedTs;
+            muxer.addAudioChunk(chunk, meta, clampedTs);
           } catch (e: any) {
             console.error('Ошибка добавления аудиочанка в WebM:', e);
           }
@@ -570,12 +691,72 @@ export async function runWebCodecsConversion(
 
       audioDecoder = new (window as any).AudioDecoder({
         output: (audioData: any) => {
+          let activeData: any = audioData;
           try {
-            if (!signal?.aborted && audioEncoder && audioEncoder.state === 'configured') {
-              audioEncoder.encode(audioData);
+            if (signal?.aborted || !audioEncoder || audioEncoder.state !== 'configured') {
+              return;
             }
+
+            const realPtsUs = audioData.timestamp - decodePositiveShiftUs;
+            const sr = audioData.sampleRate || audioSampleRate;
+            const durUs =
+              audioData.duration && audioData.duration > 0
+                ? audioData.duration
+                : Math.round((audioData.numberOfFrames * 1_000_000) / sr);
+
+            if (realPtsUs + durUs <= 0) {
+              // Encoder priming frames before t = 0
+              return;
+            }
+
+            let targetPtsUs = realPtsUs;
+            if (realPtsUs < 0) {
+              const skipFrames = Math.round((-realPtsUs * sr) / 1_000_000);
+              if (skipFrames >= audioData.numberOfFrames) {
+                return;
+              }
+              if (skipFrames > 0) {
+                activeData = trimAudioDataStart(audioData, skipFrames, 0);
+                targetPtsUs = 0;
+              } else {
+                activeData = trimAudioDataStart(audioData, 0, 0);
+                targetPtsUs = 0;
+              }
+            } else if (decodePositiveShiftUs !== 0) {
+              activeData = trimAudioDataStart(audioData, 0, targetPtsUs);
+            }
+
+            // Компенсация существенных разрывов аудио (> 25 мс) тишиной, чтобы Opus FIFO не сдвигал звук вперёд
+            if (expectedNextAudioPtsUs !== null) {
+              const gapUs = targetPtsUs - expectedNextAudioPtsUs;
+              if (gapUs > 25_000 && gapUs < 30_000_000) {
+                const gapFrames = Math.round((gapUs * sr) / 1_000_000);
+                if (gapFrames > 0) {
+                  const maxChunkFrames = sr; // Не более 1 сек на один буфер тишины
+                  let inserted = 0;
+                  while (inserted < gapFrames && !signal?.aborted && audioEncoder.state === 'configured') {
+                    const batchFrames = Math.min(maxChunkFrames, gapFrames - inserted);
+                    const tsUs = expectedNextAudioPtsUs + Math.round((inserted * 1_000_000) / sr);
+                    const silence = createSilentAudioData(sr, activeData.numberOfChannels, batchFrames, tsUs);
+                    try {
+                      audioEncoder.encode(silence);
+                    } finally {
+                      silence.close();
+                    }
+                    inserted += batchFrames;
+                  }
+                }
+              }
+            }
+
+            const activeDurUs = Math.round((activeData.numberOfFrames * 1_000_000) / sr);
+            expectedNextAudioPtsUs = targetPtsUs + activeDurUs;
+            audioEncoder.encode(activeData);
           } finally {
-            audioData.close();
+            if (activeData && activeData !== audioData) {
+              try { activeData.close(); } catch {}
+            }
+            try { audioData.close(); } catch {}
           }
         },
         error: (e: any) => {
@@ -604,6 +785,7 @@ export async function runWebCodecsConversion(
 
   const muxer = new Muxer({
     target: muxerTarget,
+    type: options?.container || 'webm',
     video: {
       codec: 'V_VP9',
       width: targetWidth,
@@ -617,7 +799,7 @@ export async function runWebCodecsConversion(
           sampleRate: audioSampleRate,
         }
       : undefined,
-    firstTimestampBehavior: 'offset',
+    firstTimestampBehavior: 'permissive',
   });
 
   // Canvas for hardware rotation if needed
@@ -647,7 +829,9 @@ export async function runWebCodecsConversion(
     videoEncoder = new (window as any).VideoEncoder({
       output: (chunk: any, meta: any) => {
         if (signal?.aborted) return;
-        muxer.addVideoChunk(chunk, meta);
+        const clampedTs = Math.max(lastVideoMuxedTs >= 0 ? lastVideoMuxedTs + 1 : 0, chunk.timestamp);
+        lastVideoMuxedTs = clampedTs;
+        muxer.addVideoChunk(chunk, meta, clampedTs);
         encodedFramesCount++;
       },
       error: (e: any) => {
@@ -667,6 +851,7 @@ export async function runWebCodecsConversion(
 
     // 5. Create VideoDecoder
     let decodedFramesCount = 0;
+    let submittedVideoFrames = 0;
     videoDecoder = new (window as any).VideoDecoder({
       output: (frame: VideoFrame) => {
         if (signal?.aborted || !videoEncoder || videoEncoder.state !== 'configured') {
@@ -675,7 +860,22 @@ export async function runWebCodecsConversion(
         }
         decodedFramesCount++;
 
-        // Rotate frame if needed
+        const realPtsUs = frame.timestamp - decodePositiveShiftUs;
+        const frameDurUs = frame.duration && frame.duration > 0 ? frame.duration : defaultFrameDurationUs;
+
+        // Кадры, полностью завершившиеся до начала edit-list (t = 0), пропускаем
+        if (realPtsUs < 0 && realPtsUs + frameDurUs <= 0) {
+          frame.close();
+          return;
+        }
+
+        let targetPtsUs = realPtsUs < 0 ? 0 : realPtsUs;
+        if (lastEncodedVideoPtsUs >= 0 && targetPtsUs <= lastEncodedVideoPtsUs) {
+          targetPtsUs = lastEncodedVideoPtsUs + 1;
+        }
+        lastEncodedVideoPtsUs = targetPtsUs;
+
+        // Rotate frame or normalize timestamp if needed
         let frameToEncode = frame;
         if (rotationCtx && rotationCanvas) {
           rotationCtx.save();
@@ -693,13 +893,20 @@ export async function runWebCodecsConversion(
           rotationCtx.restore();
 
           frameToEncode = new (window as any).VideoFrame(rotationCanvas, {
-            timestamp: frame.timestamp,
+            timestamp: targetPtsUs,
             duration: frame.duration || undefined,
           });
           frame.close(); // release native frame immediately
+        } else if (targetPtsUs !== frame.timestamp) {
+          frameToEncode = new (window as any).VideoFrame(frame, {
+            timestamp: targetPtsUs,
+            duration: frame.duration || undefined,
+          });
+          frame.close();
         }
 
-        const keyFrame = decodedFramesCount % (estimatedFps * 2) === 1; // Keyframe every 2 seconds
+        const keyFrame = submittedVideoFrames === 0 || submittedVideoFrames % (estimatedFps * 2) === 0; // Keyframe on start and every 2 seconds
+        submittedVideoFrames++;
         videoEncoder.encode(frameToEncode, { keyFrame });
         frameToEncode.close(); // release processed frame immediately
 
@@ -802,7 +1009,10 @@ export async function runWebCodecsConversion(
 
       const sample = videoSamplesQueue.shift();
       const sampleType = sample.is_sync ? 'key' : 'delta';
-      const sampleTimestampMicros = Math.round((sample.cts * 1_000_000) / sample.timescale);
+      const sampleTimestampMicros = Math.max(
+        0,
+        Math.round((sample.cts * 1_000_000) / sample.timescale) + videoTimelineShiftUs + decodePositiveShiftUs
+      );
       const sampleDurationMicros = Math.round((sample.duration * 1_000_000) / sample.timescale);
 
       const chunk = new (window as any).EncodedVideoChunk({
@@ -829,7 +1039,10 @@ export async function runWebCodecsConversion(
           continue;
         }
         const aSample = audioSamplesQueue.shift();
-        const aTimestamp = Math.round((aSample.cts * 1_000_000) / aSample.timescale);
+        const aTimestamp = Math.max(
+          0,
+          Math.round((aSample.cts * 1_000_000) / aSample.timescale) + audioTimelineShiftUs + decodePositiveShiftUs
+        );
         const aDuration = Math.round((aSample.duration * 1_000_000) / aSample.timescale);
         const aChunk = new (window as any).EncodedAudioChunk({
           type: 'key',
@@ -859,7 +1072,10 @@ export async function runWebCodecsConversion(
     }
     const sample = videoSamplesQueue.shift();
     const sampleType = sample.is_sync ? 'key' : 'delta';
-    const sampleTimestampMicros = Math.round((sample.cts * 1_000_000) / sample.timescale);
+    const sampleTimestampMicros = Math.max(
+      0,
+      Math.round((sample.cts * 1_000_000) / sample.timescale) + videoTimelineShiftUs + decodePositiveShiftUs
+    );
     const sampleDurationMicros = Math.round((sample.duration * 1_000_000) / sample.timescale);
 
     const chunk = new (window as any).EncodedVideoChunk({
@@ -885,7 +1101,10 @@ export async function runWebCodecsConversion(
         continue;
       }
       const aSample = audioSamplesQueue.shift();
-      const aTimestamp = Math.round((aSample.cts * 1_000_000) / aSample.timescale);
+      const aTimestamp = Math.max(
+        0,
+        Math.round((aSample.cts * 1_000_000) / aSample.timescale) + audioTimelineShiftUs + decodePositiveShiftUs
+      );
       const aDuration = Math.round((aSample.duration * 1_000_000) / aSample.timescale);
       const aChunk = new (window as any).EncodedAudioChunk({
         type: 'key',
