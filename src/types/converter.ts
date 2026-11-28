@@ -49,6 +49,7 @@ export interface FileItem {
   settings: ConversionSettings;
   createdAt: number;
   convertedAt?: number;
+  conversionDurationMs?: number;
 }
 
 export interface HistoryItem {

@@ -46,6 +46,7 @@ function isWebCodecsDiskStreamEligible(item: FileItem): boolean {
 
 const activeAbortControllers = new Map<string, AbortController>();
 const activeBatchRuns = new Map<symbol, { ids: Set<string> }>();
+const savedDiskFileHandles = new Map<string, DiskWritableFileHandle>();
 
 interface ConverterState {
   // Queue & Selection
@@ -54,6 +55,7 @@ interface ConverterState {
   globalTargetFormat: string;
   presetTargetFormat: string | null;
   selectedIds: string[];
+  lastBatchDurationMs: number | null;
   
   // Sorting & Search
   searchQuery: string;
@@ -122,6 +124,7 @@ interface ConverterState {
   reconvertItem: (id: string, newTargetFormat: string) => Promise<void>;
   
   downloadItem: (id: string) => void;
+  openSavedDiskLocation: (id: string) => Promise<void>;
   downloadSelected: (sector?: ConversionCategory) => Promise<void>;
   downloadAllZip: () => Promise<void>;
   
@@ -152,6 +155,7 @@ export const useConverterStore = create<ConverterState>()(
   globalTargetFormat: 'PNG',
   presetTargetFormat: null,
   selectedIds: [],
+  lastBatchDurationMs: null,
   
   searchQuery: '',
   sortBy: 'createdAt',
@@ -262,6 +266,7 @@ export const useConverterStore = create<ConverterState>()(
       controller.abort();
       activeAbortControllers.delete(id);
     }
+    savedDiskFileHandles.delete(id);
     activeBatchRuns.forEach((run) => run.ids.delete(id));
     set((state) => ({
       queue: state.queue.filter((f) => f.id !== id),
@@ -283,6 +288,7 @@ export const useConverterStore = create<ConverterState>()(
         controller.abort();
         activeAbortControllers.delete(id);
       }
+      savedDiskFileHandles.delete(id);
       activeBatchRuns.forEach((run) => run.ids.delete(id));
     });
     set((state) => ({
@@ -295,14 +301,22 @@ export const useConverterStore = create<ConverterState>()(
   clearQueue: () => {
     activeAbortControllers.forEach((controller) => controller.abort());
     activeAbortControllers.clear();
+    savedDiskFileHandles.clear();
     activeBatchRuns.forEach((run) => run.ids.clear());
-    set({ queue: [], selectedIds: [] });
+    set({ queue: [], selectedIds: [], lastBatchDurationMs: null });
   },
 
   clearCompleted: () =>
-    set((state) => ({
-      queue: state.queue.filter((f) => f.status !== 'completed'),
-    })),
+    set((state) => {
+      state.queue.forEach((f) => {
+        if (f.status === 'completed') {
+          savedDiskFileHandles.delete(f.id);
+        }
+      });
+      return {
+        queue: state.queue.filter((f) => f.status !== 'completed'),
+      };
+    }),
 
   setTargetFormat: (id, format) => {
     set((state) => ({
@@ -556,6 +570,9 @@ export const useConverterStore = create<ConverterState>()(
     activeBatchRuns.set(runKey, {
       ids: new Set(itemsToConvert.map((i) => i.id)),
     });
+    const batchStartTime = Date.now();
+    let completedCountInRun = 0;
+    set({ lastBatchDurationMs: null });
 
     try {
       for (const item of itemsToConvert) {
@@ -573,6 +590,7 @@ export const useConverterStore = create<ConverterState>()(
         const controller = new AbortController();
         activeAbortControllers.set(item.id, controller);
         const diskHandle = diskHandles.get(item.id);
+        savedDiskFileHandles.delete(item.id);
 
         // Update item status to converting
         set((state) => ({
@@ -584,6 +602,7 @@ export const useConverterStore = create<ConverterState>()(
                   progress: 5,
                   statusText: 'Starting...',
                   etaSeconds: null,
+                  conversionDurationMs: undefined,
                   savedToDisk: Boolean(diskHandle),
                   error: undefined,
                 }
@@ -643,6 +662,11 @@ export const useConverterStore = create<ConverterState>()(
           const finalConvertedSize = outputSizeBytes ?? blob.size;
           const isSavedToDisk = Boolean(savedToDisk);
 
+          if (isSavedToDisk && diskHandle) {
+            savedDiskFileHandles.set(item.id, diskHandle);
+          }
+          completedCountInRun++;
+
           // Add history log in IndexedDB
           const historyRecord = {
             fileName: latestItem.name,
@@ -675,6 +699,7 @@ export const useConverterStore = create<ConverterState>()(
                     convertedName: fileName,
                     convertedSize: finalConvertedSize,
                     convertedAt: Date.now(),
+                    conversionDurationMs: durationMs,
                   }
                 : q
             ),
@@ -724,6 +749,9 @@ export const useConverterStore = create<ConverterState>()(
       }
     } finally {
       activeBatchRuns.delete(runKey);
+      if (completedCountInRun > 0) {
+        set({ lastBatchDurationMs: Date.now() - batchStartTime });
+      }
     }
   },
 
@@ -805,6 +833,7 @@ export const useConverterStore = create<ConverterState>()(
   },
 
   reconvertItem: async (id, newTargetFormat) => {
+    savedDiskFileHandles.delete(id);
     set((state) => ({
       queue: state.queue.map((item) =>
         item.id === id
@@ -819,6 +848,7 @@ export const useConverterStore = create<ConverterState>()(
               convertedBlob: undefined,
               convertedName: undefined,
               convertedSize: undefined,
+              conversionDurationMs: undefined,
               error: undefined,
             }
           : item
@@ -840,6 +870,56 @@ export const useConverterStore = create<ConverterState>()(
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  },
+
+  openSavedDiskLocation: async (id) => {
+    const item = get().queue.find((q) => q.id === id);
+    const handle = savedDiskFileHandles.get(id);
+    const t = getTranslation(get().language || 'ru');
+
+    if (!handle) {
+      get().showToast(
+        item?.convertedName
+          ? `${t.queueOpenFolderFallbackToast} (${item.convertedName})`
+          : t.queueOpenFolderFallbackToast,
+        'info'
+      );
+      return;
+    }
+
+    if (typeof (window as any).showOpenFilePicker === 'function') {
+      try {
+        await (window as any).showOpenFilePicker({
+          startIn: handle,
+          multiple: false,
+        });
+        return;
+      } catch (err: any) {
+        if (err?.name === 'AbortError') {
+          return;
+        }
+        console.warn('[DiskStream] showOpenFilePicker(startIn) failed:', err);
+      }
+    }
+
+    if (typeof (window as any).showDirectoryPicker === 'function') {
+      try {
+        await (window as any).showDirectoryPicker({ startIn: handle });
+        return;
+      } catch (err: any) {
+        if (err?.name === 'AbortError') {
+          return;
+        }
+        console.warn('[DiskStream] showDirectoryPicker(startIn) failed:', err);
+      }
+    }
+
+    get().showToast(
+      item?.convertedName
+        ? `${t.queueOpenFolderFallbackToast} (${item.convertedName})`
+        : t.queueOpenFolderFallbackToast,
+      'info'
+    );
   },
 
   downloadSelected: async (sector) => {

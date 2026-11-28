@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useConverterStore } from '../store/useConverterStore';
-import { getTranslation, formatEtaSeconds } from '../lib/i18n';
+import { getTranslation, formatEtaSeconds, formatDurationMs } from '../lib/i18n';
 import { getAvailableTargets, getGroupedAvailableTargets } from '../lib/formatSpecs';
 import {
   Play,
@@ -35,6 +35,7 @@ export const BatchControls: React.FC = () => {
     downloadAllZip,
     clearCompleted,
     clearQueue,
+    lastBatchDurationMs,
     language,
   } = useConverterStore();
 
@@ -86,6 +87,9 @@ export const BatchControls: React.FC = () => {
   const activeConvertingItem = queue.find((q) => q.status === 'converting');
   const activeEtaText = activeConvertingItem
     ? formatEtaSeconds(activeConvertingItem.etaSeconds, language || 'ru')
+    : '';
+  const totalDurationText = !isConvertingAny
+    ? formatDurationMs(lastBatchDurationMs, language || 'ru')
     : '';
   const totalQueueCount = queue.length;
   const completedInBatch = queue.filter((q) => q.status === 'completed').length;
@@ -145,9 +149,15 @@ export const BatchControls: React.FC = () => {
                     {activeEtaText ? ` • ${activeEtaText}` : ''}
                   </span>
                 ) : completedInBatch === totalQueueCount && totalQueueCount > 0 ? (
-                  <span className="text-emerald-700 font-medium">{t.queueAllProcessed}</span>
+                  <span className="text-emerald-700 font-medium">
+                    {t.queueAllProcessed}
+                    {totalDurationText ? ` • ${t.queueTotalTime(totalDurationText)}` : ''}
+                  </span>
                 ) : (
-                  <span className="text-slate-500">{t.queueReadyStatus}</span>
+                  <span className="text-slate-500">
+                    {t.queueReadyStatus}
+                    {totalDurationText ? ` • ${t.queueTotalTime(totalDurationText)}` : ''}
+                  </span>
                 )}
               </div>
             </div>

@@ -193,6 +193,11 @@ export interface TranslationDictionary {
   queueCancelTooltip: string;
   queueSavedToDisk: string;
   queueSavedToDiskTooltip: string;
+  queueOpenFolder: string;
+  queueOpenFolderTooltip: string;
+  queueOpenFolderFallbackToast: string;
+  queueItemDuration: (duration: string) => string;
+  queueTotalTime: (duration: string) => string;
   queueDiskStreamLabel: string;
   queuePageSettingsTooltip: string;
   queueClearCompleted: string;
@@ -444,6 +449,11 @@ const ruDict: TranslationDictionary = {
     queueCancelTooltip: 'Отменить конвертацию и сохранить файл в очереди',
     queueSavedToDisk: 'Сохранено на диск',
     queueSavedToDiskTooltip: 'Файл записан напрямую на ваш диск без загрузки в оперативную память',
+    queueOpenFolder: 'Открыть в папке',
+    queueOpenFolderTooltip: 'Открыть системное окно в папке сохранения файла',
+    queueOpenFolderFallbackToast: 'Браузер не разрешил открыть окно папки. Проверьте выбранную ранее папку на диске.',
+    queueItemDuration: (duration) => `За ${duration}`,
+    queueTotalTime: (duration) => `Общее время: ${duration}`,
     queueDiskStreamLabel: 'Поток на диск',
     queuePageSettingsTooltip: 'Настройки листов и страниц',
     queueClearCompleted: 'Очистить готовые',
@@ -695,6 +705,11 @@ const enDict: TranslationDictionary = {
     queueCancelTooltip: 'Cancel conversion and keep file in queue',
     queueSavedToDisk: 'Saved to disk',
     queueSavedToDiskTooltip: 'File was streamed directly to your disk without filling RAM',
+    queueOpenFolder: 'Open in folder',
+    queueOpenFolderTooltip: 'Open the folder dialog where the file was saved',
+    queueOpenFolderFallbackToast: 'The browser did not allow opening the folder dialog. Check the folder you chose earlier.',
+    queueItemDuration: (duration) => `In ${duration}`,
+    queueTotalTime: (duration) => `Total time: ${duration}`,
     queueDiskStreamLabel: 'Disk stream',
     queuePageSettingsTooltip: 'Sheet & page settings',
     queueClearCompleted: 'Clear completed',
@@ -949,6 +964,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueCancelTooltip: 'Cancelar conversión y mantener el archivo en la cola',
     queueSavedToDisk: 'Guardado en disco',
     queueSavedToDiskTooltip: 'El archivo se escribió directamente en tu disco sin saturar la memoria RAM',
+    queueOpenFolder: 'Abrir en carpeta',
+    queueOpenFolderTooltip: 'Abrir la ventana de la carpeta donde se guardó el archivo',
+    queueOpenFolderFallbackToast: 'El navegador no permitió abrir la ventana de la carpeta. Revisa la carpeta elegida anteriormente.',
+    queueItemDuration: (duration) => `En ${duration}`,
+    queueTotalTime: (duration) => `Tiempo total: ${duration}`,
     queueDiskStreamLabel: 'Flujo a disco',
     queuePageSettingsTooltip: 'Configuración de hojas y páginas',
     queueClearCompleted: 'Limpiar completados',
@@ -1199,6 +1219,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueCancelTooltip: 'Konvertierung abbrechen und Datei in Warteschlange behalten',
     queueSavedToDisk: 'Auf Datenträger gespeichert',
     queueSavedToDiskTooltip: 'Datei wurde direkt auf Ihren Datenträger gestreamt, ohne den Arbeitsspeicher zu belasten',
+    queueOpenFolder: 'Im Ordner öffnen',
+    queueOpenFolderTooltip: 'Ordnerdialog am Speicherort der Datei öffnen',
+    queueOpenFolderFallbackToast: 'Der Browser hat das Öffnen des Ordnerdialogs nicht erlaubt. Prüfen Sie den zuvor gewählten Ordner.',
+    queueItemDuration: (duration) => `In ${duration}`,
+    queueTotalTime: (duration) => `Gesamtzeit: ${duration}`,
     queueDiskStreamLabel: 'Direkt auf Disk',
     queuePageSettingsTooltip: 'Blatt- und Seiteneinstellungen',
     queueClearCompleted: 'Fertige löschen',
@@ -1449,6 +1474,11 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueCancelTooltip: '取消转换并在队列中保留文件',
     queueSavedToDisk: '已保存到磁盘',
     queueSavedToDiskTooltip: '文件已直接流式写入您的磁盘，未占用大量运行内存',
+    queueOpenFolder: '在文件夹中打开',
+    queueOpenFolderTooltip: '在保存文件的文件夹中打开系统窗口',
+    queueOpenFolderFallbackToast: '浏览器不允许打开文件夹窗口，请在您之前选择的文件夹中查看文件。',
+    queueItemDuration: (duration) => `用时 ${duration}`,
+    queueTotalTime: (duration) => `总用时: ${duration}`,
     queueDiskStreamLabel: '流式写入磁盘',
     queuePageSettingsTooltip: '工作表与页面设置',
     queueClearCompleted: '清除已完成',
@@ -1574,4 +1604,38 @@ export function formatEtaSeconds(seconds?: number | null, lang: string = 'ru'): 
   }
   return `~${s}${u.s}`;
 }
+
+export function formatDurationMs(ms?: number | null, lang: string = 'ru'): string {
+  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms <= 0) {
+    return '';
+  }
+
+  const units: Record<string, { h: string; m: string; s: string }> = {
+    ru: { h: 'ч', m: 'м', s: 'с' },
+    en: { h: 'h', m: 'm', s: 's' },
+    es: { h: 'h', m: 'm', s: 's' },
+    de: { h: 'Std', m: 'Min', s: 'Sek' },
+    zh: { h: '时', m: '分', s: '秒' },
+  };
+  const u = units[lang] || units.ru;
+
+  if (ms < 10_000) {
+    const sec = Math.max(0.1, ms / 1000);
+    return `${sec.toFixed(1)}${u.s}`;
+  }
+
+  const total = Math.max(1, Math.round(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+
+  if (h > 0) {
+    return `${h}${u.h} ${m}${u.m}`;
+  }
+  if (m > 0) {
+    return `${m}${u.m} ${s}${u.s}`;
+  }
+  return `${s}${u.s}`;
+}
+
 
