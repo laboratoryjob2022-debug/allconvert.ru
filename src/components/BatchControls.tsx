@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useConverterStore } from '../store/useConverterStore';
-import { getTranslation } from '../lib/i18n';
+import { getTranslation, formatEtaSeconds } from '../lib/i18n';
 import { getAvailableTargets, getGroupedAvailableTargets } from '../lib/formatSpecs';
 import {
   Play,
@@ -59,6 +59,9 @@ export const BatchControls: React.FC = () => {
   
   const isConvertingAny = queue.some((q) => q.status === 'converting');
   const completedCount = queue.filter((q) => q.status === 'completed').length;
+  const completedDownloadableCount = queue.filter(
+    (q) => q.status === 'completed' && Boolean(q.convertedBlob)
+  ).length;
   
   // Total selected across all sectors
   const totalSelectedCount = selectedIds.length;
@@ -69,6 +72,9 @@ export const BatchControls: React.FC = () => {
   const selectedConvertingInSector = selectedItemsInSector.filter(
     (q) => q.status === 'converting'
   ).length;
+  const selectedDownloadableInSector = selectedItemsInSector.filter(
+    (q) => q.status === 'completed' && Boolean(q.convertedBlob)
+  ).length;
   const totalIdleCount = filteredQueue.filter((q) => q.status === 'idle' || q.status === 'error').length;
   const convertingInSectorCount = filteredQueue.filter((q) => q.status === 'converting').length;
 
@@ -78,6 +84,9 @@ export const BatchControls: React.FC = () => {
 
   // Overall Batch Conversion Progress Calculations
   const activeConvertingItem = queue.find((q) => q.status === 'converting');
+  const activeEtaText = activeConvertingItem
+    ? formatEtaSeconds(activeConvertingItem.etaSeconds, language || 'ru')
+    : '';
   const totalQueueCount = queue.length;
   const completedInBatch = queue.filter((q) => q.status === 'completed').length;
   const errorInBatch = queue.filter((q) => q.status === 'error').length;
@@ -133,6 +142,7 @@ export const BatchControls: React.FC = () => {
                 {isConvertingAny && activeConvertingItem ? (
                   <span>
                     {t.queueConvertingFile(activeConvertingItem.name, activeConvertingItem.progress, activeConvertingItem.statusText || '')}
+                    {activeEtaText ? ` • ${activeEtaText}` : ''}
                   </span>
                 ) : completedInBatch === totalQueueCount && totalQueueCount > 0 ? (
                   <span className="text-emerald-700 font-medium">{t.queueAllProcessed}</span>
@@ -252,10 +262,11 @@ export const BatchControls: React.FC = () => {
             <div className="grid grid-cols-2 gap-2 w-full">
               <button
                 onClick={() => downloadSelected(activeSector)}
-                className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all border border-emerald-500/40 shadow-xs flex items-center justify-center space-x-1.5 active:scale-95"
+                disabled={selectedDownloadableInSector === 0}
+                className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all border border-emerald-500/40 shadow-xs flex items-center justify-center space-x-1.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download className="w-3.5 h-3.5 text-white shrink-0" />
-                <span className="truncate">{t.downloadSelected(selectedCountInSector)}</span>
+                <span className="truncate">{t.downloadSelected(selectedDownloadableInSector)}</span>
               </button>
 
               <button
@@ -341,10 +352,11 @@ export const BatchControls: React.FC = () => {
 
               <button
                 onClick={() => downloadSelected(activeSector)}
-                className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-xs flex items-center space-x-1.5 cursor-pointer active:scale-95"
+                disabled={selectedDownloadableInSector === 0}
+                className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-xs flex items-center space-x-1.5 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download className="w-3.5 h-3.5 text-white" />
-                <span>{t.downloadSelected(selectedCountInSector)}</span>
+                <span>{t.downloadSelected(selectedDownloadableInSector)}</span>
               </button>
 
               <button
@@ -418,13 +430,13 @@ export const BatchControls: React.FC = () => {
 
             {/* Secondary Actions Row: 50/50 Grid */}
             <div className="grid grid-cols-2 gap-2 w-full">
-              {completedCount > 1 ? (
+              {completedDownloadableCount > 1 ? (
                 <button
                   onClick={downloadAllZip}
                   className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-xs flex items-center justify-center space-x-1.5 active:scale-95"
                 >
                   <FileArchive className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span className="truncate">{t.downloadAllZip(completedCount)}</span>
+                  <span className="truncate">{t.downloadAllZip(completedDownloadableCount)}</span>
                 </button>
               ) : completedCount > 0 ? (
                 <button
@@ -504,13 +516,13 @@ export const BatchControls: React.FC = () => {
                 </button>
               )}
 
-              {completedCount > 1 && (
+              {completedDownloadableCount > 1 && (
                 <button
                   onClick={downloadAllZip}
                   className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer active:scale-98"
                 >
                   <FileArchive className="w-3.5 h-3.5" />
-                  <span>{t.downloadAllZip(completedCount)}</span>
+                  <span>{t.downloadAllZip(completedDownloadableCount)}</span>
                 </button>
               )}
 

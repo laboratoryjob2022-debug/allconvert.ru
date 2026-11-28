@@ -2,6 +2,7 @@ import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import XLSX from 'xlsx-js-style';
 import { ConversionSettings, FileItem } from '../types/converter';
+import type { DiskWritableFileHandle } from '../experiments/webcodecsLabEngine';
 import {
   parsePdfPageToBlocks,
   parseSpatialItemsToBlocks,
@@ -300,16 +301,30 @@ function throwIfAborted(signal?: AbortSignal) {
   }
 }
 
+export type ConvertProgressCallback = (
+  percent: number,
+  statusText: string,
+  etaSeconds?: number | null
+) => void;
+
+export interface ConvertOutputResult {
+  blob: Blob;
+  fileName: string;
+  savedToDisk?: boolean;
+  outputSizeBytes?: number;
+}
+
 export async function convertFileClientSide(
   item: FileItem,
-  onProgress: (percent: number, statusText: string) => void,
-  signal?: AbortSignal
-): Promise<{ blob: Blob; fileName: string }> {
+  onProgress: ConvertProgressCallback,
+  signal?: AbortSignal,
+  diskFileHandle?: DiskWritableFileHandle
+): Promise<ConvertOutputResult> {
   throwIfAborted(signal);
 
-  const safeProgress = (percent: number, statusText: string) => {
+  const safeProgress: ConvertProgressCallback = (percent, statusText, etaSeconds) => {
     if (!signal?.aborted) {
-      onProgress(percent, statusText);
+      onProgress(percent, statusText, etaSeconds);
     }
   };
 
@@ -318,11 +333,20 @@ export async function convertFileClientSide(
 
   safeProgress(10, 'Initializing conversion engine...');
 
-  let result: { blob: Blob; fileName: string };
+  let result: ConvertOutputResult;
 
   // ROUTING ACCORDING TO CATEGORY & FORMATS
   if (category === 'video') {
-    result = await convertVideo(file, detectedFormat, targetFormat, settings, baseName, safeProgress, signal);
+    result = await convertVideo(
+      file,
+      detectedFormat,
+      targetFormat,
+      settings,
+      baseName,
+      safeProgress,
+      signal,
+      diskFileHandle
+    );
   } else if (category === 'document' || isDocumentFormat(detectedFormat) || isDocumentTargetFormat(targetFormat)) {
     // 1. Documents, spreadsheets and structured text targets (including OCR from images)
     result = await convertDocument(file, detectedFormat, targetFormat, settings, baseName, safeProgress);
@@ -1075,9 +1099,10 @@ async function convertVideoToWebmOrMkvWithFallback(
   file: File,
   targetFormat: 'WEBM' | 'MKV',
   baseName: string,
-  onProgress: (percent: number, text: string) => void,
-  signal?: AbortSignal
-): Promise<{ blob: Blob; fileName: string }> {
+  onProgress: ConvertProgressCallback,
+  signal?: AbortSignal,
+  diskFileHandle?: DiskWritableFileHandle
+): Promise<ConvertOutputResult> {
   throwIfAborted(signal);
   const outExt = targetFormat.toLowerCase();
   const formatLabel = targetFormat === 'MKV' ? 'Matroska (MKV)' : 'WebM';
@@ -1101,21 +1126,49 @@ async function convertVideoToWebmOrMkvWithFallback(
   if (isWebCodecsSupported && isLikelyIsoBmff) {
     try {
       console.log(`[ConverterEngine] Запуск аппаратного ускорения WebCodecs для ${formatLabel} (GPU Tier 1)...`);
-      onProgress(5, `Инициализация аппаратного GPU-конвейера WebCodecs (${formatLabel})...`);
+      onProgress(5, `Инициализация аппаратного GPU-конвейера WebCodecs (${formatLabel})...`, null);
+
+      let diskOutputBytes: number | undefined;
+      let wasSavedToDisk = false;
 
       const { runWebCodecsConversion } = await import('../experiments/webcodecsLabEngine');
-      const webmBlob = await runWebCodecsConversion(file, (telemetry) => {
-        let msg = telemetry.statusMessage || `Кодирование кадров (${telemetry.progress}%)...`;
-        if (telemetry.stage === 'converting') {
-          msg = `Аппаратное кодирование GPU: ${telemetry.processedFrames}/${telemetry.totalFrames || '?'} кадров (${telemetry.currentProcessingFps.toFixed(0)} FPS)`;
-        } else if (telemetry.stage === 'finalizing') {
-          msg = `Финализация ${formatLabel} контейнера и сохранение...`;
-        }
-        onProgress(telemetry.progress, msg);
-      }, signal);
+      const webmBlob = await runWebCodecsConversion(
+        file,
+        (telemetry) => {
+          let msg = telemetry.statusMessage || `Кодирование кадров (${telemetry.progress}%)...`;
+          if (telemetry.stage === 'converting') {
+            msg = `Аппаратное кодирование GPU: ${telemetry.processedFrames}/${telemetry.totalFrames || '?'} кадров (${telemetry.currentProcessingFps.toFixed(0)} FPS)`;
+          } else if (telemetry.stage === 'finalizing') {
+            msg = `Финализация ${formatLabel} контейнера и сохранение...`;
+          }
+          if (typeof telemetry.outputSizeBytes === 'number') {
+            diskOutputBytes = telemetry.outputSizeBytes;
+          }
+          if (telemetry.savedToDisk) {
+            wasSavedToDisk = true;
+          }
+          const eta =
+            telemetry.stage === 'converting' && telemetry.estimatedTimeRemainingSeconds > 0
+              ? telemetry.estimatedTimeRemainingSeconds
+              : null;
+          onProgress(telemetry.progress, msg, eta);
+        },
+        signal,
+        diskFileHandle
+      );
 
       throwIfAborted(signal);
       console.log(`[ConverterEngine] Успешно завершено через WebCodecs для ${formatLabel}!`);
+
+      if (wasSavedToDisk) {
+        return {
+          blob: webmBlob,
+          fileName: diskFileHandle?.name || `${baseName}.${outExt}`,
+          savedToDisk: true,
+          outputSizeBytes: diskOutputBytes ?? 0,
+        };
+      }
+
       // Matroska (MKV) и WebM бинарно EBML совместимы
       const targetBlob = targetFormat === 'MKV'
         ? new Blob([webmBlob], { type: 'video/x-matroska' })
@@ -1453,15 +1506,23 @@ async function convertVideo(
   targetFormat: string,
   settings: ConversionSettings,
   baseName: string,
-  onProgress: (percent: number, text: string) => void,
-  signal?: AbortSignal
-): Promise<{ blob: Blob; fileName: string }> {
+  onProgress: ConvertProgressCallback,
+  signal?: AbortSignal,
+  diskFileHandle?: DiskWritableFileHandle
+): Promise<ConvertOutputResult> {
   throwIfAborted(signal);
 
   // 1. Аппаратный конвейер WebCodecs для WEBM и MKV (Tier 1 GPU)
   if (targetFormat === 'WEBM' || targetFormat === 'MKV') {
     try {
-      return await convertVideoToWebmOrMkvWithFallback(file, targetFormat, baseName, onProgress, signal);
+      return await convertVideoToWebmOrMkvWithFallback(
+        file,
+        targetFormat,
+        baseName,
+        onProgress,
+        signal,
+        diskFileHandle
+      );
     } catch (tierErr: any) {
       if (signal?.aborted || isAbortError(tierErr)) {
         throw createAbortError();

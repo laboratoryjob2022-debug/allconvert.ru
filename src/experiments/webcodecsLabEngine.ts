@@ -1,6 +1,17 @@
 import { createFile, DataStream } from 'mp4box';
 import { Muxer, StreamTarget } from 'webm-muxer';
 
+export interface DiskWritableStream {
+  write: (data: { type: 'write'; position: number; data: Uint8Array } | Uint8Array) => Promise<void>;
+  close: () => Promise<void>;
+  abort: (reason?: any) => Promise<void>;
+}
+
+export interface DiskWritableFileHandle {
+  name?: string;
+  createWritable: () => Promise<DiskWritableStream>;
+}
+
 export interface LabTelemetry {
   stage: 'idle' | 'demuxing' | 'probing' | 'converting' | 'finalizing' | 'completed' | 'error';
   progress: number; // 0 - 100
@@ -21,6 +32,8 @@ export interface LabTelemetry {
   ramUsageMb: number | null;
   outputBlob: Blob | null;
   outputSizeMb: number | null;
+  outputSizeBytes?: number;
+  savedToDisk?: boolean;
   hasAudio: boolean;
   error: string | null;
   logs: string[];
@@ -150,6 +163,93 @@ class ChunkedStreamStorage {
 }
 
 /**
+ * Потоковая запись чанков напрямую на диск через File System Access API
+ * с последовательной очередью, защитой от перезаписи буфера и backpressure.
+ */
+class DiskStreamWriter {
+  private writable: DiskWritableStream;
+  private writeChain: Promise<void> = Promise.resolve();
+  private pendingWrites = 0;
+  private waitResolvers: Array<() => void> = [];
+  private failedError: Error | null = null;
+  private closed = false;
+  public totalSize = 0;
+
+  constructor(writable: DiskWritableStream) {
+    this.writable = writable;
+  }
+
+  write(data: Uint8Array, position: number) {
+    if (this.failedError || this.closed) return;
+
+    const endPosition = position + data.byteLength;
+    if (endPosition > this.totalSize) {
+      this.totalSize = endPosition;
+    }
+
+    const chunkCopy = new Uint8Array(data);
+    this.pendingWrites++;
+
+    this.writeChain = this.writeChain
+      .then(async () => {
+        if (this.failedError || this.closed) return;
+        await this.writable.write({
+          type: 'write',
+          position,
+          data: chunkCopy,
+        });
+      })
+      .catch((err) => {
+        if (!this.failedError) {
+          this.failedError = err instanceof Error ? err : new Error(String(err));
+        }
+      })
+      .finally(() => {
+        this.pendingWrites = Math.max(0, this.pendingWrites - 1);
+        if (this.pendingWrites <= 4 && this.waitResolvers.length > 0) {
+          const resolvers = this.waitResolvers.splice(0);
+          resolvers.forEach((r) => r());
+        }
+      });
+  }
+
+  async waitForBackpressure(maxPending = 16): Promise<void> {
+    if (this.failedError) throw this.failedError;
+    if (this.pendingWrites <= maxPending) return;
+    await new Promise<void>((resolve) => {
+      this.waitResolvers.push(resolve);
+    });
+    if (this.failedError) throw this.failedError;
+  }
+
+  async flushAndClose(): Promise<void> {
+    await this.writeChain;
+    if (this.failedError) {
+      throw this.failedError;
+    }
+    if (!this.closed) {
+      this.closed = true;
+      await this.writable.close();
+    }
+  }
+
+  async abort(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
+    try {
+      await this.writeChain;
+    } catch {
+      // ignore pending write errors during abort
+    }
+    try {
+      await this.writable.abort();
+    } catch {
+      // ignore abort errors if stream was already aborted
+    }
+  }
+}
+
+/**
  * Ожидание освобождения очереди WebCodecs по нативному событию `dequeue`
  * вместо `setTimeout(8)`, который браузеры замедляют до 1000 мс в свёрнутом окне.
  */
@@ -243,7 +343,8 @@ function createAbortError(message = 'Операция отменена поль�
 export async function runWebCodecsConversion(
   file: File,
   onUpdate: TelemetryCallback,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  diskFileHandle?: DiskWritableFileHandle
 ): Promise<Blob> {
   const startTime = performance.now();
   let lastFpsCalcTime = startTime;
@@ -411,11 +512,26 @@ export async function runWebCodecsConversion(
   const audioSampleRate = audioTrackInfo?.audio?.sample_rate || 48000;
   const audioChannels = audioTrackInfo?.audio?.channel_count || 2;
 
-  // 4. Initialize WebM Muxer with StreamTarget (bypassing the 2GB single ArrayBuffer allocation limit)
-  const chunkedStorage = new ChunkedStreamStorage(16 * 1024 * 1024);
+  // 4. Initialize WebM Muxer with Disk Stream (if File System Access handle provided) or Chunked RAM Storage
+  let diskWriter: DiskStreamWriter | null = null;
+  let chunkedStorage: ChunkedStreamStorage | null = null;
+  let finalizedToDisk = false;
+
+  if (diskFileHandle) {
+    const writable = await diskFileHandle.createWritable();
+    diskWriter = new DiskStreamWriter(writable);
+    addLog(`Активирована потоковая запись на диск (${diskFileHandle.name || 'output'}) без буферизации в RAM.`);
+  } else {
+    chunkedStorage = new ChunkedStreamStorage(16 * 1024 * 1024);
+  }
+
   const muxerTarget = new StreamTarget({
     onData: (data: Uint8Array, position: number) => {
-      chunkedStorage.write(data, position);
+      if (diskWriter) {
+        diskWriter.write(data, position);
+      } else if (chunkedStorage) {
+        chunkedStorage.write(data, position);
+      }
     },
   });
 
@@ -658,6 +774,9 @@ export async function runWebCodecsConversion(
   let extractOffset = seekRes ? seekRes.offset : 0;
   while (extractOffset < file.size) {
     if (signal?.aborted) throw createAbortError();
+    if (diskWriter) {
+      await diskWriter.waitForBackpressure(16);
+    }
     const end = Math.min(extractOffset + CHUNK_SIZE, file.size);
     const chunkBlob = file.slice(extractOffset, end);
     const buffer = await chunkBlob.arrayBuffer();
@@ -803,19 +922,48 @@ export async function runWebCodecsConversion(
 
     // 8. Finalize Muxer and produce result
     muxer.finalize();
-    const resultBlob = chunkedStorage.toBlob();
+
+    if (diskWriter) {
+      await diskWriter.flushAndClose();
+      finalizedToDisk = true;
+      const totalBytes = diskWriter.totalSize;
+      const sizeMbStr = (totalBytes / (1024 * 1024)).toFixed(2);
+      addLog(`Потоковая запись на диск завершена! Итоговый размер: ${sizeMbStr} МБ.`);
+
+      const emptySentinelBlob = new Blob([], { type: 'video/webm' });
+      updateTelemetry({
+        stage: 'completed',
+        progress: 100,
+        estimatedTimeRemainingSeconds: 0,
+        statusMessage: `Файл записан на диск (${sizeMbStr} МБ).`,
+        outputBlob: emptySentinelBlob,
+        outputSizeMb: Number(sizeMbStr),
+        outputSizeBytes: totalBytes,
+        savedToDisk: true,
+      });
+
+      return emptySentinelBlob;
+    }
+
+    const resultBlob = chunkedStorage!.toBlob();
     addLog(`Сборка WebM завершена! Итоговый размер: ${(resultBlob.size / (1024 * 1024)).toFixed(2)} МБ.`);
 
     updateTelemetry({
       stage: 'completed',
       progress: 100,
+      estimatedTimeRemainingSeconds: 0,
       statusMessage: `Конвертация успешно завершена! Создан файл WebM (${(resultBlob.size / (1024 * 1024)).toFixed(2)} МБ).`,
       outputBlob: resultBlob,
       outputSizeMb: Number((resultBlob.size / (1024 * 1024)).toFixed(2)),
+      outputSizeBytes: resultBlob.size,
+      savedToDisk: false,
     });
 
     return resultBlob;
   } finally {
+    if (diskWriter && !finalizedToDisk) {
+      await diskWriter.abort();
+    }
     safeCloseCodec(videoDecoder);
     safeCloseCodec(videoEncoder);
     safeCloseCodec(audioDecoder);

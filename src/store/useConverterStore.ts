@@ -11,8 +11,38 @@ import {
 import { detectMagicBytes } from '../lib/magicBytes';
 import { getDefaultTargetForCategory, SUPPORTED_FORMATS } from '../lib/formatSpecs';
 import { convertFileClientSide, isAbortError } from '../lib/converterEngine';
+import type { DiskWritableFileHandle } from '../experiments/webcodecsLabEngine';
 import { addHistoryRecord, getAllHistoryRecords, clearAllHistoryRecords, deleteHistoryRecord } from '../lib/db';
 import { getTranslation } from '../lib/i18n';
+
+const DISK_STREAMING_THRESHOLD_BYTES = 300 * 1024 * 1024; // 300 MB
+
+function isWebCodecsDiskStreamEligible(item: FileItem): boolean {
+  if (typeof window === 'undefined' || typeof (window as any).showSaveFilePicker !== 'function') {
+    return false;
+  }
+  if (item.category !== 'video') return false;
+  const tgt = (item.targetFormat || '').toUpperCase();
+  if (tgt !== 'WEBM' && tgt !== 'MKV') return false;
+  if (item.size < DISK_STREAMING_THRESHOLD_BYTES) return false;
+
+  const nameLower = (item.name || '').toLowerCase();
+  const fmtUpper = (item.detectedFormat || '').toUpperCase();
+  const isIsoBmff =
+    nameLower.endsWith('.mp4') ||
+    nameLower.endsWith('.mov') ||
+    nameLower.endsWith('.m4v') ||
+    fmtUpper === 'MP4' ||
+    fmtUpper === 'MOV';
+  if (!isIsoBmff) return false;
+
+  return (
+    'VideoDecoder' in window &&
+    'VideoEncoder' in window &&
+    'AudioDecoder' in window &&
+    'AudioEncoder' in window
+  );
+}
 
 const activeAbortControllers = new Map<string, AbortController>();
 const activeBatchRuns = new Map<symbol, { ids: Set<string> }>();
@@ -442,6 +472,52 @@ export const useConverterStore = create<ConverterState>()(
       return;
     }
 
+    // Request disk handle(s) synchronously inside the user gesture for >= 300 MB WebCodecs WebM/MKV conversions
+    const diskHandles = new Map<string, DiskWritableFileHandle>();
+    const eligibleDiskItems = itemsToConvert.filter(isWebCodecsDiskStreamEligible);
+
+    if (eligibleDiskItems.length === 1) {
+      const target = eligibleDiskItems[0];
+      const ext = target.targetFormat.toLowerCase();
+      const baseName = target.name.substring(0, target.name.lastIndexOf('.')) || target.name;
+      try {
+        const handle: DiskWritableFileHandle = await (window as any).showSaveFilePicker({
+          suggestedName: `${baseName}.${ext}`,
+          types: [
+            {
+              description: ext === 'mkv' ? 'Matroska Video (.mkv)' : 'WebM Video (.webm)',
+              accept: {
+                [ext === 'mkv' ? 'video/x-matroska' : 'video/webm']: [`.${ext}`],
+              },
+            },
+          ],
+        });
+        diskHandles.set(target.id, handle);
+      } catch (pickerErr: any) {
+        if (pickerErr?.name === 'AbortError') {
+          return;
+        }
+        console.warn('[DiskStream] showSaveFilePicker fallback to RAM:', pickerErr);
+      }
+    } else if (eligibleDiskItems.length > 1 && typeof (window as any).showDirectoryPicker === 'function') {
+      try {
+        const dirHandle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
+        for (const target of eligibleDiskItems) {
+          const ext = target.targetFormat.toLowerCase();
+          const baseName = target.name.substring(0, target.name.lastIndexOf('.')) || target.name;
+          const fileHandle: DiskWritableFileHandle = await dirHandle.getFileHandle(`${baseName}.${ext}`, {
+            create: true,
+          });
+          diskHandles.set(target.id, fileHandle);
+        }
+      } catch (pickerErr: any) {
+        if (pickerErr?.name === 'AbortError') {
+          return;
+        }
+        console.warn('[DiskStream] showDirectoryPicker fallback to RAM:', pickerErr);
+      }
+    }
+
     const runKey = Symbol('batch');
     activeBatchRuns.set(runKey, {
       ids: new Set(itemsToConvert.map((i) => i.id)),
@@ -462,37 +538,63 @@ export const useConverterStore = create<ConverterState>()(
         const startTime = Date.now();
         const controller = new AbortController();
         activeAbortControllers.set(item.id, controller);
+        const diskHandle = diskHandles.get(item.id);
 
         // Update item status to converting
         set((state) => ({
           queue: state.queue.map((q) =>
             q.id === item.id
-              ? { ...q, status: 'converting', progress: 5, statusText: 'Starting...', error: undefined }
+              ? {
+                  ...q,
+                  status: 'converting',
+                  progress: 5,
+                  statusText: 'Starting...',
+                  etaSeconds: null,
+                  savedToDisk: Boolean(diskHandle),
+                  error: undefined,
+                }
               : q
           ),
         }));
 
         try {
-          const { blob, fileName } = await convertFileClientSide(
+          const { blob, fileName, savedToDisk, outputSizeBytes } = await convertFileClientSide(
             latestItem,
-            (percent, text) => {
+            (percent, text, explicitEta) => {
               if (controller.signal.aborted) return;
+              let computedEta: number | null = explicitEta ?? null;
+              if (explicitEta === undefined && percent >= 8 && percent < 99) {
+                const elapsedSec = (Date.now() - startTime) / 1000;
+                if (elapsedSec >= 2) {
+                  const estimatedTotal = (elapsedSec * 100) / percent;
+                  computedEta = Math.max(1, Math.round(estimatedTotal - elapsedSec));
+                }
+              }
               set((state) => ({
                 queue: state.queue.map((q) =>
                   q.id === item.id && q.status === 'converting'
-                    ? { ...q, progress: percent, statusText: text }
+                    ? { ...q, progress: percent, statusText: text, etaSeconds: computedEta }
                     : q
                 ),
               }));
             },
-            controller.signal
+            controller.signal,
+            diskHandle
           );
 
           if (controller.signal.aborted) {
             set((state) => ({
               queue: state.queue.map((q) =>
                 q.id === item.id
-                  ? { ...q, status: 'idle', progress: 0, statusText: undefined, error: undefined }
+                  ? {
+                      ...q,
+                      status: 'idle',
+                      progress: 0,
+                      statusText: undefined,
+                      etaSeconds: null,
+                      savedToDisk: undefined,
+                      error: undefined,
+                    }
                   : q
               ),
             }));
@@ -504,6 +606,8 @@ export const useConverterStore = create<ConverterState>()(
           }
 
           const durationMs = Date.now() - startTime;
+          const finalConvertedSize = outputSizeBytes ?? blob.size;
+          const isSavedToDisk = Boolean(savedToDisk);
 
           // Add history log in IndexedDB
           const historyRecord = {
@@ -511,7 +615,7 @@ export const useConverterStore = create<ConverterState>()(
             originalFormat: latestItem.detectedFormat,
             targetFormat: latestItem.targetFormat,
             originalSize: latestItem.size,
-            convertedSize: blob.size,
+            convertedSize: finalConvertedSize,
             category: latestItem.category,
             durationMs,
             timestamp: Date.now(),
@@ -531,9 +635,11 @@ export const useConverterStore = create<ConverterState>()(
                     status: 'completed',
                     progress: 100,
                     statusText: 'Converted',
-                    convertedBlob: blob,
+                    etaSeconds: null,
+                    savedToDisk: isSavedToDisk,
+                    convertedBlob: isSavedToDisk ? undefined : blob,
                     convertedName: fileName,
-                    convertedSize: blob.size,
+                    convertedSize: finalConvertedSize,
                     convertedAt: Date.now(),
                   }
                 : q
@@ -551,6 +657,8 @@ export const useConverterStore = create<ConverterState>()(
                       status: 'idle',
                       progress: 0,
                       statusText: undefined,
+                      etaSeconds: null,
+                      savedToDisk: undefined,
                       error: undefined,
                     }
                   : q
@@ -566,6 +674,8 @@ export const useConverterStore = create<ConverterState>()(
                       status: 'error',
                       progress: 0,
                       statusText: 'Error',
+                      etaSeconds: null,
+                      savedToDisk: undefined,
                       error: err?.message || 'Conversion failed',
                     }
                   : q
@@ -604,6 +714,8 @@ export const useConverterStore = create<ConverterState>()(
                 status: 'idle',
                 progress: 0,
                 statusText: undefined,
+                etaSeconds: null,
+                savedToDisk: undefined,
                 error: undefined,
               }
             : q
@@ -647,6 +759,8 @@ export const useConverterStore = create<ConverterState>()(
                 status: 'idle',
                 progress: 0,
                 statusText: undefined,
+                etaSeconds: null,
+                savedToDisk: undefined,
                 error: undefined,
               }
             : q
@@ -666,6 +780,8 @@ export const useConverterStore = create<ConverterState>()(
               status: 'idle',
               progress: 0,
               statusText: undefined,
+              etaSeconds: null,
+              savedToDisk: undefined,
               convertedBlob: undefined,
               convertedName: undefined,
               convertedSize: undefined,

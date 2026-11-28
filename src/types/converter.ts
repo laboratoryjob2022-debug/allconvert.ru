@@ -43,6 +43,8 @@ export interface FileItem {
   convertedBlob?: Blob;
   convertedName?: string;
   convertedSize?: number;
+  savedToDisk?: boolean;
+  etaSeconds?: number | null;
   error?: string;
   settings: ConversionSettings;
   createdAt: number;

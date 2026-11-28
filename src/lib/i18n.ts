@@ -191,6 +191,9 @@ export interface TranslationDictionary {
   queueShareTooltip: string;
   queueDeleteTooltip: string;
   queueCancelTooltip: string;
+  queueSavedToDisk: string;
+  queueSavedToDiskTooltip: string;
+  queueDiskStreamLabel: string;
   queuePageSettingsTooltip: string;
   queueClearCompleted: string;
   queueClearAll: string;
@@ -439,6 +442,9 @@ const ruDict: TranslationDictionary = {
     queueShareTooltip: 'Поделиться файлом',
     queueDeleteTooltip: 'Удалить из очереди',
     queueCancelTooltip: 'Отменить конвертацию и сохранить файл в очереди',
+    queueSavedToDisk: 'Сохранено на диск',
+    queueSavedToDiskTooltip: 'Файл записан напрямую на ваш диск без загрузки в оперативную память',
+    queueDiskStreamLabel: 'Поток на диск',
     queuePageSettingsTooltip: 'Настройки листов и страниц',
     queueClearCompleted: 'Очистить готовые',
     queueClearAll: 'Очистить очередь',
@@ -687,6 +693,9 @@ const enDict: TranslationDictionary = {
     queueShareTooltip: 'Share file',
     queueDeleteTooltip: 'Remove from queue',
     queueCancelTooltip: 'Cancel conversion and keep file in queue',
+    queueSavedToDisk: 'Saved to disk',
+    queueSavedToDiskTooltip: 'File was streamed directly to your disk without filling RAM',
+    queueDiskStreamLabel: 'Disk stream',
     queuePageSettingsTooltip: 'Sheet & page settings',
     queueClearCompleted: 'Clear completed',
     queueClearAll: 'Clear queue',
@@ -938,6 +947,9 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueShareTooltip: 'Compartir archivo',
     queueDeleteTooltip: 'Eliminar de la cola',
     queueCancelTooltip: 'Cancelar conversión y mantener el archivo en la cola',
+    queueSavedToDisk: 'Guardado en disco',
+    queueSavedToDiskTooltip: 'El archivo se escribió directamente en tu disco sin saturar la memoria RAM',
+    queueDiskStreamLabel: 'Flujo a disco',
     queuePageSettingsTooltip: 'Configuración de hojas y páginas',
     queueClearCompleted: 'Limpiar completados',
     queueClearAll: 'Limpiar cola',
@@ -1185,6 +1197,9 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueShareTooltip: 'Datei teilen',
     queueDeleteTooltip: 'Aus Warteschlange entfernen',
     queueCancelTooltip: 'Konvertierung abbrechen und Datei in Warteschlange behalten',
+    queueSavedToDisk: 'Auf Datenträger gespeichert',
+    queueSavedToDiskTooltip: 'Datei wurde direkt auf Ihren Datenträger gestreamt, ohne den Arbeitsspeicher zu belasten',
+    queueDiskStreamLabel: 'Direkt auf Disk',
     queuePageSettingsTooltip: 'Blatt- und Seiteneinstellungen',
     queueClearCompleted: 'Fertige löschen',
     queueClearAll: 'Warteschlange leeren',
@@ -1432,6 +1447,9 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     queueShareTooltip: '分享文件',
     queueDeleteTooltip: '从队列中移除',
     queueCancelTooltip: '取消转换并在队列中保留文件',
+    queueSavedToDisk: '已保存到磁盘',
+    queueSavedToDiskTooltip: '文件已直接流式写入您的磁盘，未占用大量运行内存',
+    queueDiskStreamLabel: '流式写入磁盘',
     queuePageSettingsTooltip: '工作表与页面设置',
     queueClearCompleted: '清除已完成',
     queueClearAll: '清空队列',
@@ -1528,5 +1546,32 @@ export function getLocalizedPath(path: string, lang?: string): string {
     return `/${lang}/`;
   }
   return `/${lang}${cleanPath}`;
+}
+
+export function formatEtaSeconds(seconds?: number | null, lang: string = 'ru'): string {
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds) || seconds <= 0) {
+    return '';
+  }
+  const total = Math.max(1, Math.round(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+
+  const units: Record<string, { h: string; m: string; s: string }> = {
+    ru: { h: 'ч', m: 'м', s: 'с' },
+    en: { h: 'h', m: 'm', s: 's' },
+    es: { h: 'h', m: 'm', s: 's' },
+    de: { h: 'Std', m: 'Min', s: 'Sek' },
+    zh: { h: '时', m: '分', s: '秒' },
+  };
+  const u = units[lang] || units.ru;
+
+  if (h > 0) {
+    return `~${h}${u.h} ${m}${u.m}`;
+  }
+  if (m > 0) {
+    return `~${m}${u.m} ${s}${u.s}`;
+  }
+  return `~${s}${u.s}`;
 }
 
