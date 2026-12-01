@@ -384,21 +384,25 @@ export const BatchControls: React.FC = () => {
         <div className="p-1 relative isolate">
           {/* Mobile Layout (< md) */}
           <div className="md:hidden space-y-2 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-xs">
-            {/* Compact Row: Select All & Global Target Format */}
-            <div className="grid grid-cols-[auto_1fr] gap-2 items-center">
-              <button
-                onClick={() => selectAllItems(true, activeSector)}
-                className="flex items-center justify-center space-x-1.5 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 transition-all border border-slate-200 shadow-xs active:scale-98 whitespace-nowrap"
-              >
-                <Square className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                <span>{t.selectAll} ({filteredQueue.length})</span>
-              </button>
+            {/* Select All Button */}
+            <button
+              onClick={() => selectAllItems(true, activeSector)}
+              className="w-full flex items-center justify-center space-x-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 transition-all border border-slate-200 shadow-xs active:scale-98"
+            >
+              <Square className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span>{t.selectAll} ({filteredQueue.length})</span>
+            </button>
 
+            {/* Global Target Format Dropdown (Full Width) */}
+            <div className="flex flex-col gap-1">
+              <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider px-0.5">
+                {t.quickTarget}
+              </span>
               <select
                 aria-label={t.quickTarget}
                 value={globalTargetFormat}
                 onChange={(e) => setGlobalTargetFormat(e.target.value)}
-                className="w-full min-w-0 bg-white text-slate-800 text-xs font-semibold font-mono px-2.5 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-emerald-500 shadow-xs truncate"
+                className="w-full bg-white text-slate-800 text-xs font-semibold font-mono px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-emerald-500 shadow-xs"
               >
                 {groupedFormats.map((group) => (
                   <optgroup key={group.category} label={group.label} className="text-slate-500 font-semibold font-sans">
