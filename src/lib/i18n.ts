@@ -260,6 +260,7 @@ export interface TranslationDictionary {
   formatsMatrixTargetLabel: string;
   formatsMatrixToolsTitle: string;
   openConverterLabel: string;
+  mobileQueueJumpCta: (count: number) => string;
 }
 
 const ruDict: TranslationDictionary = {
@@ -521,6 +522,7 @@ const ruDict: TranslationDictionary = {
     formatsMatrixTargetLabel: 'Целевые форматы',
     formatsMatrixToolsTitle: 'Готовые направления с описанием и FAQ',
     openConverterLabel: 'Открыть конвертер',
+    mobileQueueJumpCta: (count) => `В очереди: ${count} • Перейти к файлам ↓`,
   };
 
 const enDict: TranslationDictionary = {
@@ -782,6 +784,7 @@ const enDict: TranslationDictionary = {
     formatsMatrixTargetLabel: 'Output targets',
     formatsMatrixToolsTitle: 'Dedicated Conversion Guides',
     openConverterLabel: 'Open converter',
+    mobileQueueJumpCta: (count) => `In queue: ${count} • Go to files ↓`,
   };
 
 export const translations: Record<LanguageCode, TranslationDictionary> = {
@@ -1046,6 +1049,7 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     formatsMatrixTargetLabel: 'Formatos de salida',
     formatsMatrixToolsTitle: 'Guías de conversión destacadas',
     openConverterLabel: 'Abrir convertidor',
+    mobileQueueJumpCta: (count) => `En cola: ${count} • Ver archivos ↓`,
   },
   de: {
     appName: 'AllConvert',
@@ -1306,6 +1310,7 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     formatsMatrixTargetLabel: 'Zielformate',
     formatsMatrixToolsTitle: 'Spezialisierte Konverter-Seiten',
     openConverterLabel: 'Konverter öffnen',
+    mobileQueueJumpCta: (count) => `In Warteschlange: ${count} • Zu Dateien ↓`,
   },
   zh: {
     appName: 'AllConvert',
@@ -1566,6 +1571,7 @@ export const translations: Record<LanguageCode, TranslationDictionary> = {
     formatsMatrixTargetLabel: '支持导出格式',
     formatsMatrixToolsTitle: '专项转换工具页面',
     openConverterLabel: '打开转换器',
+    mobileQueueJumpCta: (count) => `队列中: ${count} • 查看文件 ↓`,
   },
 };
 

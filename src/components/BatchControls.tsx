@@ -107,14 +107,14 @@ export const BatchControls: React.FC = () => {
     : 0;
 
   return (
-    <div className="w-full space-y-3.5">
+    <div className="w-full space-y-2.5 sm:space-y-3.5">
       {/* 0. Overall Batch Progress Indicator (Always visible to avoid layout jumps) */}
-      <div className={`p-4 sm:px-6 bg-white rounded-2xl border border-slate-200/90 shadow-xs relative isolate transition-all duration-300 ${
+      <div className={`p-3 sm:p-4 sm:px-6 bg-white rounded-2xl border border-slate-200/90 shadow-xs relative isolate transition-all duration-300 ${
         isConvertingAny ? 'bg-blue-50/40 border-blue-200' : ''
       }`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2.5">
-          <div className="flex items-center space-x-3 min-w-0">
-            <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+        <div className="flex items-center justify-between gap-2.5 sm:gap-3 mb-2 sm:mb-2.5">
+          <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0 flex-1">
+            <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
               isConvertingAny
                 ? 'bg-blue-50 border-blue-200 text-blue-600'
                 : completedInBatch > 0 && completedInBatch === totalQueueCount
@@ -130,9 +130,9 @@ export const BatchControls: React.FC = () => {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-bold text-slate-900 flex flex-wrap items-center gap-2">
-                <span>{t.queueOverallProgress}</span>
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-mono font-semibold border ${
+              <div className="text-xs sm:text-sm font-bold text-slate-900 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="hidden sm:inline">{t.queueOverallProgress}</span>
+                <span className={`text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full font-mono font-semibold border ${
                   isConvertingAny
                     ? 'bg-blue-100/70 text-blue-800 border-blue-200'
                     : completedInBatch === totalQueueCount && totalQueueCount > 0
@@ -142,7 +142,7 @@ export const BatchControls: React.FC = () => {
                   {t.queueFilesProcessed(processedCount, totalQueueCount, completedInBatch)}
                 </span>
               </div>
-              <div className="text-xs text-slate-500 truncate mt-0.5 h-4">
+              <div className="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5 h-4">
                 {isConvertingAny && activeConvertingItem ? (
                   <span>
                     {t.queueConvertingFile(activeConvertingItem.name, activeConvertingItem.progress, activeConvertingItem.statusText || '')}
@@ -163,7 +163,7 @@ export const BatchControls: React.FC = () => {
             </div>
           </div>
           <div className="text-right shrink-0">
-            <span className={`text-2xl font-black font-mono transition-colors ${
+            <span className={`text-lg sm:text-2xl font-black font-mono transition-colors ${
               isConvertingAny
                 ? 'text-blue-600'
                 : completedInBatch === totalQueueCount && totalQueueCount > 0
@@ -383,25 +383,22 @@ export const BatchControls: React.FC = () => {
         /* 2. Global Batch Controls when NO items are selected in active sector */
         <div className="p-1 relative isolate">
           {/* Mobile Layout (< md) */}
-          <div className="md:hidden space-y-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs">
-            {/* Select All Checkbox Button */}
-            <button
-              onClick={() => selectAllItems(true, activeSector)}
-              className="w-full flex items-center justify-center space-x-2 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 transition-all border border-slate-200 shadow-xs active:scale-98"
-            >
-              <Square className="w-4 h-4 text-slate-500" />
-              <span>{t.selectAll} ({filteredQueue.length})</span>
-            </button>
+          <div className="md:hidden space-y-2 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-xs">
+            {/* Compact Row: Select All & Global Target Format */}
+            <div className="grid grid-cols-[auto_1fr] gap-2 items-center">
+              <button
+                onClick={() => selectAllItems(true, activeSector)}
+                className="flex items-center justify-center space-x-1.5 px-2.5 py-2 rounded-lg bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 transition-all border border-slate-200 shadow-xs active:scale-98 whitespace-nowrap"
+              >
+                <Square className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>{t.selectAll} ({filteredQueue.length})</span>
+              </button>
 
-            {/* Global Target Format Selector (w-full) */}
-            <div className="flex flex-col space-y-1">
-              <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wider px-1">
-                {t.quickTarget}
-              </span>
               <select
+                aria-label={t.quickTarget}
                 value={globalTargetFormat}
                 onChange={(e) => setGlobalTargetFormat(e.target.value)}
-                className="w-full bg-white text-slate-800 text-xs font-semibold font-mono px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-emerald-500 shadow-xs"
+                className="w-full min-w-0 bg-white text-slate-800 text-xs font-semibold font-mono px-2.5 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-emerald-500 shadow-xs truncate"
               >
                 {groupedFormats.map((group) => (
                   <optgroup key={group.category} label={group.label} className="text-slate-500 font-semibold font-sans">
@@ -415,57 +412,59 @@ export const BatchControls: React.FC = () => {
               </select>
             </div>
 
-            {/* Convert All Button (w-full, py-3) */}
-            {totalIdleCount > 0 && (
-              <button
-                onClick={() => startConversion(undefined, false, activeSector)}
-                disabled={isConvertingAny}
-                className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center space-x-2 disabled:opacity-50 active:scale-98"
-              >
-                <Play className="w-4 h-4 fill-white text-white shrink-0" />
-                <span className="text-white font-bold">{t.convertAll(totalIdleCount)}</span>
-              </button>
-            )}
+            {/* Action Row: Convert All + Clear Queue / ZIP */}
+            <div className="flex items-center gap-2">
+              {totalIdleCount > 0 && (
+                <button
+                  onClick={() => startConversion(undefined, false, activeSector)}
+                  disabled={isConvertingAny}
+                  className="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center space-x-1.5 disabled:opacity-50 active:scale-98"
+                >
+                  <Play className="w-3.5 h-3.5 fill-white text-white shrink-0" />
+                  <span className="text-white font-bold truncate">{t.convertAll(totalIdleCount)}</span>
+                </button>
+              )}
 
-            {convertingInSectorCount > 0 && (
-              <button
-                onClick={() => cancelConversion(undefined, activeSector)}
-                className="w-full py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 shadow-xs transition-all flex items-center justify-center space-x-2 active:scale-98"
-                title={t.queueCancelTooltip}
-              >
-                <XCircle className="w-4 h-4 shrink-0" />
-                <span>{t.cancelAll(convertingInSectorCount)}</span>
-              </button>
-            )}
+              {convertingInSectorCount > 0 && (
+                <button
+                  onClick={() => cancelConversion(undefined, activeSector)}
+                  className="flex-1 py-2 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-200 shadow-xs transition-all flex items-center justify-center space-x-1.5 active:scale-98"
+                  title={t.queueCancelTooltip}
+                >
+                  <XCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{t.cancelAll(convertingInSectorCount)}</span>
+                </button>
+              )}
 
-            {/* Secondary Actions Row: 50/50 Grid */}
-            <div className="grid grid-cols-2 gap-2 w-full">
-              {completedDownloadableCount > 1 ? (
+              {completedDownloadableCount > 1 && (
                 <button
                   onClick={downloadAllZip}
-                  className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-xs flex items-center justify-center space-x-1.5 active:scale-95"
+                  className="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-xs flex items-center justify-center space-x-1.5 active:scale-95"
                 >
                   <FileArchive className="w-3.5 h-3.5 text-white shrink-0" />
                   <span className="truncate">{t.downloadAllZip(completedDownloadableCount)}</span>
                 </button>
-              ) : completedCount > 0 ? (
+              )}
+
+              {completedCount > 0 && completedDownloadableCount <= 1 && (
                 <button
                   onClick={clearCompleted}
-                  className="w-full py-2 px-3 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all border border-slate-200 shadow-xs flex items-center justify-center space-x-1.5 active:scale-95"
+                  className="p-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all border border-slate-200 shadow-xs flex items-center justify-center active:scale-95 shrink-0"
+                  title={t.queueClearCompleted}
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="truncate">{t.queueClearCompleted}</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 </button>
-              ) : null}
+              )}
 
               <button
                 onClick={clearQueue}
-                className={`py-2 px-3 rounded-lg bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-semibold transition-all border border-slate-200 shadow-xs flex items-center justify-center space-x-1.5 active:scale-95 ${
-                  completedCount <= 0 ? 'col-span-2' : ''
-                }`}
+                className="p-2 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-semibold transition-all border border-slate-200 shadow-xs flex items-center justify-center space-x-1 active:scale-95 shrink-0"
+                title={t.queueClearAll}
               >
-                <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                <span>{t.queueClearAll}</span>
+                <Trash2 className="w-4 h-4 shrink-0" />
+                {totalIdleCount === 0 && convertingInSectorCount === 0 && completedDownloadableCount <= 1 && (
+                  <span>{t.queueClearAll}</span>
+                )}
               </button>
             </div>
           </div>

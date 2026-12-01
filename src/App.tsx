@@ -332,7 +332,7 @@ export default function App() {
         <YandexDesktopAd routeType={routeState.type} />
 
         {/* Top Breadcrumbs - Unified across all pages to prevent CLS */}
-        <div className="w-full px-4 pt-4 pb-1 min-h-[40px] flex items-center">
+        <div className="w-full px-3 sm:px-4 pt-2 sm:pt-4 pb-0.5 sm:pb-1 min-h-[32px] sm:min-h-[40px] flex items-center">
           <nav className="flex items-center text-sm font-medium text-slate-500 dark:text-slate-400 space-x-2">
             {routeState.type === 'home' ? (
               <span className="font-semibold text-slate-800 dark:text-white bg-white dark:bg-slate-800/80 px-2.5 py-0.5 rounded-lg border border-slate-200/90 dark:border-slate-700/60 shadow-xs">
@@ -384,8 +384,8 @@ export default function App() {
 
               {/* Unified Conversion Queue Territory matching screenshot (Only when queue has items) */}
               {queue.length > 0 && (
-                <div className="w-full max-w-7xl mx-auto px-4 mt-4 mb-12">
-                  <div className="bg-[#f8fafc] border border-slate-200/90 rounded-3xl p-4 sm:p-6 shadow-xl space-y-4 text-slate-800">
+                <div id="queue-section" className="w-full max-w-7xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4 mb-10 sm:mb-12 scroll-mt-16">
+                  <div className="bg-[#f8fafc] border border-slate-200/90 rounded-2xl sm:rounded-3xl p-3 sm:p-6 shadow-xl space-y-3 sm:space-y-4 text-slate-800">
                     <BatchControls />
                     <QueueTable />
                   </div>
