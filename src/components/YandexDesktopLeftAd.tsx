@@ -4,9 +4,13 @@ interface YandexDesktopLeftAdProps {
   routeType: string;
 }
 
+// Заглушка: переключите в true для возврата РСЯ или вставьте другой рекламный блок в разметку ниже
+const IS_AD_ENABLED = false;
+
 export const YandexDesktopLeftAd: React.FC<YandexDesktopLeftAdProps> = ({ routeType }) => {
   // Do not render ads on legal / compliance pages per Yandex RTB policy
-  const isExcluded = routeType === 'privacy' || routeType === 'terms' || routeType === 'about';
+  const isExcluded =
+    !IS_AD_ENABLED || routeType === 'privacy' || routeType === 'terms' || routeType === 'about';
 
   useEffect(() => {
     if (isExcluded) return;

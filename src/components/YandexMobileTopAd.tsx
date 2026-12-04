@@ -6,6 +6,9 @@ interface YandexMobileTopAdProps {
   onVisibilityChange?: (visible: boolean) => void;
 }
 
+// Заглушка: переключите в true для возврата РСЯ или вставьте другой рекламный блок в разметку ниже
+const IS_AD_ENABLED = false;
+
 export const YandexMobileTopAd: React.FC<YandexMobileTopAdProps> = ({
   routeType,
   onVisibilityChange,
@@ -14,7 +17,7 @@ export const YandexMobileTopAd: React.FC<YandexMobileTopAdProps> = ({
 
   // Exclude ads on legal / compliance pages per Yandex RTB policy
   const isExcluded =
-    routeType === 'privacy' || routeType === 'terms' || routeType === 'about';
+    !IS_AD_ENABLED || routeType === 'privacy' || routeType === 'terms' || routeType === 'about';
 
   const isVisible = !isDismissed && !isExcluded;
 
