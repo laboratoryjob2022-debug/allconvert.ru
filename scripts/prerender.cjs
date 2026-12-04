@@ -503,6 +503,7 @@ function renderRouteContent(routePath, lang = 'ru') {
         <section style="background:#1e293b;padding:1.5rem;border-radius:1rem;margin-bottom:2rem;">
           <h2 style="font-size:1.25rem;font-weight:bold;color:#fff;margin-bottom:0.5rem;">${escapeHtml(t.contactHeading)}</h2>
           <p style="color:#cbd5e1;">${escapeHtml(t.contactDesc)} <a href="mailto:info@allconvert.ru" style="color:#38bdf8;font-weight:bold;">info@allconvert.ru</a></p>
+          <p style="color:#64748b;font-size:0.75rem;margin-top:0.75rem;font-family:monospace;">Verification ID: iu5kcxhy5ipl1gak</p>
         </section>
       </main>
       <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">

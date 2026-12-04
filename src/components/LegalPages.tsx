@@ -181,6 +181,9 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ pageType, onNavigateHome
                 info@allconvert.ru
               </a>
             </div>
+            <p className="text-[11px] font-mono text-slate-500 pt-1 select-all">
+              Verification ID: iu5kcxhy5ipl1gak
+            </p>
           </div>
         </article>
       )}
