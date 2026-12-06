@@ -14,6 +14,7 @@ import { FooterAdZone } from './components/FooterAdZone';
 import { YandexDesktopAd } from './components/YandexDesktopAd';
 import { YandexDesktopLeftAd } from './components/YandexDesktopLeftAd';
 import { YandexMobileTopAd } from './components/YandexMobileTopAd';
+import { YandexSearchBar } from './components/YandexSearchBar';
 import { InfoSection } from './components/InfoSection';
 import { SeoConversionPage } from './components/SeoConversionPage';
 import { LegalPages } from './components/LegalPages';
@@ -359,6 +360,9 @@ export default function App() {
             )}
           </nav>
         </div>
+
+        {/* Yandex Search Partner Bar */}
+        <YandexSearchBar routeType={routeState.type} />
 
         {/* Main Content Container */}
         <main className="flex-1 pb-16">
