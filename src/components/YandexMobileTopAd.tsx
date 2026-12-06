@@ -6,8 +6,10 @@ interface YandexMobileTopAdProps {
   onVisibilityChange?: (visible: boolean) => void;
 }
 
-// Заглушка: переключите в true для возврата РСЯ или вставьте другой рекламный блок в разметку ниже
-const IS_AD_ENABLED = false;
+const IS_AD_ENABLED = true;
+const YANDEX_BROWSER_PARTNER_URL =
+  'https://redirect.appmetrica.yandex.com/serve/30141396375641071?partner_id=831050&appmetrica_js_redirect=0&clid=15649889&banerid=1315649892&full=0';
+const YANDEX_BROWSER_MOBILE_ERID = 'MvGzQC9JbZnS6fV7E3HXgCWY';
 
 export const YandexMobileTopAd: React.FC<YandexMobileTopAdProps> = ({
   routeType,
@@ -15,7 +17,7 @@ export const YandexMobileTopAd: React.FC<YandexMobileTopAdProps> = ({
 }) => {
   const [isDismissed, setIsDismissed] = useState(false);
 
-  // Exclude ads on legal / compliance pages per Yandex RTB policy
+  // Exclude ads on legal / compliance pages
   const isExcluded =
     !IS_AD_ENABLED || routeType === 'privacy' || routeType === 'terms' || routeType === 'about';
 
@@ -25,32 +27,6 @@ export const YandexMobileTopAd: React.FC<YandexMobileTopAdProps> = ({
     onVisibilityChange?.(isVisible);
   }, [isVisible, onVisibilityChange]);
 
-  useEffect(() => {
-    if (!isVisible) return;
-
-    const renderBanner = () => {
-      try {
-        if (typeof window !== 'undefined') {
-          window.yaContextCb = window.yaContextCb || [];
-          window.yaContextCb.push(() => {
-            try {
-              window.Ya?.Context?.AdvManager?.render({
-                blockId: 'R-A-20307665-2',
-                renderTo: 'yandex_rtb_R-A-20307665-2',
-              });
-            } catch (err) {
-              console.warn('Yandex RTB mobile top render error:', err);
-            }
-          });
-        }
-      } catch (err) {
-        console.warn('Yandex RTB mobile top init error:', err);
-      }
-    };
-
-    renderBanner();
-  }, [isVisible]);
-
   if (!isVisible) {
     return null;
   }
@@ -58,14 +34,29 @@ export const YandexMobileTopAd: React.FC<YandexMobileTopAdProps> = ({
   return (
     <aside
       aria-label="Реклама"
-      className="fixed top-0 left-0 right-0 z-50 h-[60px] max-h-[60px] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-center px-3 shadow-xs min-[1640px]:hidden pointer-events-auto"
+      className="fixed top-0 left-0 right-0 z-50 h-[60px] max-h-[60px] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-center px-2 sm:px-3 shadow-xs min-[1640px]:hidden pointer-events-auto"
     >
-      <div className="relative w-full max-w-lg h-full flex items-center justify-center">
-        {/* Ad container constrained to <= 60px */}
-        <div
-          id="yandex_rtb_R-A-20307665-2"
-          className="w-full h-[58px] max-h-[58px] flex items-center justify-center overflow-hidden"
-        />
+      <div className="relative w-full max-w-lg h-full flex flex-col items-center justify-center pr-7">
+        {/* Ad banner constrained cleanly within the <= 60px top bar */}
+        <a
+          href={YANDEX_BROWSER_PARTNER_URL}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          aria-label="Скачать Яндекс Браузер с нейросетями"
+          className="flex items-center justify-center max-w-full max-h-[45px] overflow-hidden rounded-md hover:opacity-95 transition-opacity"
+        >
+          <img
+            src="/assets/aistudio/468x60_c644a875.png"
+            alt="Скачайте Яндекс Браузер с нейросетями"
+            width={468}
+            height={60}
+            className="max-h-[45px] w-auto max-w-full object-contain block"
+          />
+        </a>
+
+        <span className="text-[9px] leading-none text-slate-400 dark:text-slate-500 mt-0.5 select-text font-mono truncate max-w-full">
+          Реклама · erid: {YANDEX_BROWSER_MOBILE_ERID}
+        </span>
 
         {/* Small dismiss button */}
         <button
