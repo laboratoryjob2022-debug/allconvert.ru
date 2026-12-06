@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Search } from 'lucide-react';
+import { AdDisclosureBadge } from './AdDisclosureBadge';
 
 interface YandexSearchBarProps {
   routeType: string;
@@ -43,6 +44,7 @@ export const YandexSearchBar: React.FC<YandexSearchBarProps> = ({ routeType }) =
           className="flex items-center gap-1.5 sm:gap-2"
         >
           <input type="hidden" name="clid" value={YANDEX_SEARCH_CLID} />
+          <input type="hidden" name="erid" value={YANDEX_SEARCH_ERID} />
 
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#fc3f1d] text-white flex items-center justify-center shrink-0 font-extrabold text-sm sm:text-base select-none shadow-2xs">
             Я
@@ -64,17 +66,18 @@ export const YandexSearchBar: React.FC<YandexSearchBarProps> = ({ routeType }) =
 
           <button
             type="submit"
-            className="h-8 sm:h-9 px-3.5 sm:px-5 rounded-xl bg-[#ffcc00] hover:bg-[#f2c200] text-slate-900 font-bold text-xs sm:text-sm shadow-2xs transition-all cursor-pointer active:scale-95 shrink-0"
+            className="h-8 sm:h-9 px-3 sm:px-5 rounded-xl bg-[#ffcc00] hover:bg-[#f2c200] text-slate-900 font-bold text-xs sm:text-sm shadow-2xs transition-all cursor-pointer active:scale-95 shrink-0"
           >
             Найти
           </button>
-        </form>
-      </div>
 
-      <div className="flex items-center justify-end px-1 mt-0.5">
-        <span className="text-[9px] leading-tight text-slate-400/80 dark:text-slate-500/80 select-text font-mono">
-          Реклама · ООО «Яндекс» · erid: {YANDEX_SEARCH_ERID}
-        </span>
+          <AdDisclosureBadge
+            erid={YANDEX_SEARCH_ERID}
+            align="right"
+            direction="down"
+            className="shrink-0"
+          />
+        </form>
       </div>
     </aside>
   );

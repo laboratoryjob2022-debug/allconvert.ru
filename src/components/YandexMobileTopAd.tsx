@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
+import { AdDisclosureBadge } from './AdDisclosureBadge';
 
 interface YandexMobileTopAdProps {
   routeType: string;
@@ -36,27 +37,30 @@ export const YandexMobileTopAd: React.FC<YandexMobileTopAdProps> = ({
       aria-label="Реклама"
       className="fixed top-0 left-0 right-0 z-50 h-[60px] max-h-[60px] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-center px-2 sm:px-3 shadow-xs min-[1640px]:hidden pointer-events-auto"
     >
-      <div className="relative w-full max-w-lg h-full flex flex-col items-center justify-center pr-7">
+      <div className="relative w-full max-w-xl h-full flex items-center justify-center gap-1.5 pr-7">
         {/* Ad banner constrained cleanly within the <= 60px top bar */}
         <a
           href={YANDEX_BROWSER_PARTNER_URL}
           target="_blank"
           rel="noopener noreferrer sponsored"
           aria-label="Скачать Яндекс Браузер с нейросетями"
-          className="flex items-center justify-center max-w-full max-h-[45px] overflow-hidden rounded-md hover:opacity-95 transition-opacity"
+          className="min-w-0 flex items-center justify-center max-h-[52px] overflow-hidden rounded-md hover:opacity-95 transition-opacity"
         >
           <img
             src="/assets/aistudio/468x60_c644a875.png"
             alt="Скачайте Яндекс Браузер с нейросетями"
             width={468}
             height={60}
-            className="max-h-[45px] w-auto max-w-full object-contain block"
+            className="max-h-[52px] w-auto max-w-full object-contain block"
           />
         </a>
 
-        <span className="text-[9px] leading-none text-slate-400 dark:text-slate-500 mt-0.5 select-text font-mono truncate max-w-full">
-          Реклама · erid: {YANDEX_BROWSER_MOBILE_ERID}
-        </span>
+        <AdDisclosureBadge
+          erid={YANDEX_BROWSER_MOBILE_ERID}
+          align="right"
+          direction="down"
+          className="shrink-0"
+        />
 
         {/* Small dismiss button */}
         <button
