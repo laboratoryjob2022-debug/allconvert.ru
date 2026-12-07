@@ -84,7 +84,7 @@ export const DropZone: React.FC<DropZoneProps> = ({ seoData }) => {
   return (
     <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 mt-1.5 sm:mt-2">
       {/* Central Hero Header for Main Page or Tool Page */}
-      <div className="text-center max-w-3xl mx-auto mb-2.5 sm:mb-4 flex flex-col items-center justify-start pt-0.5 sm:pt-1 sm:min-h-[155px] md:min-h-[165px]">
+      <div className="text-center max-w-4xl mx-auto mb-2.5 sm:mb-4 flex flex-col items-center justify-start pt-0.5 sm:pt-1 sm:min-h-[155px] md:min-h-[165px]">
         <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 mb-1.5 sm:mb-2 border border-blue-200/80 dark:border-blue-800/50 shadow-2xs">
           <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
           <span>

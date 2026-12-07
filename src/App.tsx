@@ -380,21 +380,21 @@ export default function App() {
             />
           ) : (
             <>
-              {/* Sector Navigation Tabs */}
-              <SectorNav />
-
-              {/* Upload Zone: Independent, 2x smaller, NOT fused inside queue blocks */}
+              {/* Upload Zone: Independent, placed first above the fold */}
               <DropZone seoData={seoData} />
 
               {/* Unified Conversion Queue Territory matching screenshot (Only when queue has items) */}
               {queue.length > 0 && (
-                <div id="queue-section" className="w-full max-w-7xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4 mb-10 sm:mb-12 scroll-mt-16">
+                <div id="queue-section" className="w-full max-w-7xl mx-auto px-3 sm:px-4 mt-3 sm:mt-4 mb-6 sm:mb-8 scroll-mt-16">
                   <div className="bg-[#f8fafc] border border-slate-200/90 rounded-2xl sm:rounded-3xl p-3 sm:p-6 shadow-xl space-y-3 sm:space-y-4 text-slate-800">
                     <BatchControls />
                     <QueueTable />
                   </div>
                 </div>
               )}
+
+              {/* Sector Navigation Tabs & Popular Directions */}
+              <SectorNav />
 
               {/* Dynamic SEO Landing Page Section if route is active */}
               {seoData ? (
