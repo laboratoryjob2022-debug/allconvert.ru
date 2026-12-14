@@ -79,7 +79,7 @@ export const FormatsCatalogPage: React.FC<FormatsCatalogPageProps> = ({
     onNavigateHome();
   };
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://allconvert.ru';
+  const origin = 'https://allconvert.ru';
   const breadcrumbLdJson = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',

@@ -92,24 +92,29 @@ for (const slug of Object.keys(POPULAR_SEO_ROUTES)) {
   routes.add(`/convert/${slug}`);
 }
 
-// Add all routes from existing sitemap.xml
+// Preserve existing lastmod dates from public/sitemap.xml so unchanged URLs do not churn on every build
+const existingLastmodMap = new Map();
 if (fs.existsSync(sitemapPath)) {
   const sitemapContent = fs.readFileSync(sitemapPath, 'utf-8');
-  const matches = sitemapContent.match(/<loc>https?:\/\/[^\/]+(\/[^<]*)<\/loc>/g);
-  if (matches) {
-    for (const m of matches) {
-      let route = m.replace(/<loc>https?:\/\/[^\/]+/, '').replace('</loc>', '').split('?')[0];
-      route = route.replace(/^\/(en|zh|es|de)(\/|$)/, '$2');
-      if (route) {
-        if (route.includes('pdf-to-docx')) continue;
-        routes.add(route.endsWith('/') && route !== '/' ? route.slice(0, -1) : route);
-      }
+  const urlBlockRegex = /<url>\s*<loc>([^<]+)<\/loc>(?:[\s\S]*?<lastmod>([^<]+)<\/lastmod>)?[\s\S]*?<\/url>/g;
+  let blockMatch;
+  while ((blockMatch = urlBlockRegex.exec(sitemapContent)) !== null) {
+    const locUrl = blockMatch[1].trim();
+    const prevLastmod = blockMatch[2] ? blockMatch[2].trim() : '';
+    if (locUrl && prevLastmod) {
+      existingLastmodMap.set(locUrl, prevLastmod);
+    }
+    let route = locUrl.replace(/^https?:\/\/[^\/]+/, '').split('?')[0];
+    route = route.replace(/^\/(en|zh|es|de)(\/|$)/, '$2');
+    if (route) {
+      if (route.includes('pdf-to-docx')) continue;
+      routes.add(route.endsWith('/') && route !== '/' ? route.slice(0, -1) : route);
     }
   }
 }
 
 // Generate updated multilingual sitemap.xml
-function generateSitemap(routesSet, supportedLangs) {
+function generateSitemap(routesSet, supportedLangs, lastmodMap) {
   const today = new Date().toISOString().split('T')[0];
   const urlEntries = [];
 
@@ -122,15 +127,15 @@ function generateSitemap(routesSet, supportedLangs) {
       cleanRoute = cleanRoute + '/';
     }
 
-    let changefreq = 'daily';
+    let changefreq = 'monthly';
     let priority = '0.8';
 
     if (cleanRoute === '/') {
       priority = '1.0';
-      changefreq = 'daily';
+      changefreq = 'weekly';
     } else if (cleanRoute === '/privacy/' || cleanRoute === '/terms/') {
       priority = '0.5';
-      changefreq = 'monthly';
+      changefreq = 'yearly';
     } else if (cleanRoute === '/about/') {
       priority = '0.6';
       changefreq = 'monthly';
@@ -140,9 +145,10 @@ function generateSitemap(routesSet, supportedLangs) {
     }
 
     for (const lang of supportedLangs) {
-      const loc = lang === 'ru' 
+      const loc = lang === 'ru'
         ? `https://allconvert.ru${cleanRoute}`
         : `https://allconvert.ru/${lang}${cleanRoute}`;
+      const lastmod = lastmodMap.get(loc) || today;
 
       const alternates = [
         `<xhtml:link rel="alternate" hreflang="ru" href="https://allconvert.ru${cleanRoute}" />`,
@@ -155,7 +161,7 @@ function generateSitemap(routesSet, supportedLangs) {
 
       urlEntries.push(`  <url>
     <loc>${loc}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
     ${alternates}
@@ -170,10 +176,10 @@ ${urlEntries.join('\n')}
 `;
 }
 
-const freshSitemapContent = generateSitemap(routes, SUPPORTED_LANGS);
+const freshSitemapContent = generateSitemap(routes, SUPPORTED_LANGS, existingLastmodMap);
 fs.writeFileSync(sitemapPath, freshSitemapContent, 'utf-8');
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), freshSitemapContent, 'utf-8');
-console.log(`[SITEMAP] Generated updated sitemap.xml with ${routes.size * SUPPORTED_LANGS.length} localized URLs and lastmod=${new Date().toISOString().split('T')[0]}`);
+console.log(`[SITEMAP] Generated updated sitemap.xml with ${routes.size * SUPPORTED_LANGS.length} localized URLs (preserved ${existingLastmodMap.size} existing lastmod dates)`);
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -264,10 +270,14 @@ function injectMetadata(html, { lang, title, description, keywords, canonicalUrl
     `<meta property="og:title" content="${escapeHtml(title)}">`,
     `<meta property="og:description" content="${escapeHtml(description)}">`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}">`,
+    `<meta property="og:image" content="https://allconvert.ru/og-image.png">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
     `<meta property="og:site_name" content="AllConvert">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escapeHtml(title)}">`,
     `<meta name="twitter:description" content="${escapeHtml(description)}">`,
+    `<meta name="twitter:image" content="https://allconvert.ru/og-image.png">`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">`,
     hreflangTags,
     jsonLdScript,
@@ -302,6 +312,13 @@ function renderRouteContent(routePath, lang = 'ru') {
   const termsHref = getLocPath('/terms', lang);
   const aboutHref = getLocPath('/about', lang);
 
+  const langNavLabels = { ru: 'Русский', en: 'English', zh: '中文', es: 'Español', de: 'Deutsch' };
+  const langLinksHtml = SUPPORTED_LANGS.map((l) => {
+    const href = getLocPath(normalizedRoute, l);
+    const activeStyle = l === lang ? 'font-weight:700;color:#2563eb;' : 'color:#475569;';
+    return `<a href="${href}" style="${activeStyle}margin:0 0.375rem;text-decoration:none;">${langNavLabels[l]}</a>`;
+  }).join('');
+
   if (routePath === '/' || routePath === '') {
     const title = `${t.appName} — ${t.appSub}`;
     const description = t.mainSubtitle;
@@ -314,53 +331,49 @@ function renderRouteContent(routePath, lang = 'ru') {
     };
     const keywords = keywordsDict[lang] || keywordsDict.ru;
 
-    const featuredSlugs = [
-      'heic-to-jpg', 'png-to-jpg', 'webp-to-jpg', 'pdf-to-word',
-      'mp4-to-mp3', 'mov-to-mp3', 'wav-to-mp3', 'xlsx-to-csv',
-      'pdf-to-txt', 'avif-to-jpg', 'pdf-to-png', 'mov-to-mp4'
-    ];
-    const featuredLinksHtml = featuredSlugs
-      .map((slug) => POPULAR_SEO_ROUTES[slug])
-      .filter(Boolean)
+    const allRouteLinksHtml = Object.values(POPULAR_SEO_ROUTES)
       .map((route) => {
         const href = getLocPath(`/convert/${route.slug}`, lang);
         const label = formatDirectionLabel(route.fromFormat, route.toFormat, undefined, lang);
-        return `<a href="${href}" style="display:inline-block;padding:0.5rem 0.875rem;border-radius:0.75rem;background:#1e293b;color:#e2e8f0;text-decoration:none;border:1px solid #334155;">${escapeHtml(label)}</a>`;
+        return `<a href="${href}" style="display:inline-block;padding:0.45rem 0.8rem;border-radius:0.75rem;background:#ffffff;color:#0f172a;text-decoration:none;border:1px solid #e2e8f0;font-size:0.875rem;font-weight:500;">${escapeHtml(label)}</a>`;
       })
       .join(' ');
 
     const bodyContent = `
-      <header style="padding:1rem;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-        <a href="${homeHref}" style="font-weight:bold;font-size:1.25rem;color:#fff;text-decoration:none;">All<span style="color:#38bdf8;">Convert</span></a>
-        <nav><a href="${formatsHref}" style="color:#38bdf8;margin-right:1rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${guideHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.guideBtn)}</a><a href="${privacyHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#94a3b8;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
-      </header>
-      <main style="max-width:1200px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;color:#f8fafc;">
-        <h1 style="font-size:2rem;font-weight:800;margin-bottom:0.5rem;">${escapeHtml(t.appName)} — ${escapeHtml(t.appSub)}</h1>
-        <p style="font-size:1.125rem;color:#cbd5e1;margin-bottom:2rem;">${escapeHtml(t.mainSubtitle)}</p>
-        <section style="margin-bottom:2rem;">
-          <h2 style="font-size:1.125rem;font-weight:700;color:#e2e8f0;margin-bottom:0.75rem;">${escapeHtml(t.popularDirectionsTitle)}</h2>
-          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${featuredLinksHtml}</div>
-          <p style="margin-top:0.875rem;"><a href="${formatsHref}" style="color:#38bdf8;font-weight:600;text-decoration:none;">${escapeHtml(t.allFormatsCta)} →</a></p>
-        </section>
-        <section style="background:#1e293b;padding:1.5rem;border-radius:1rem;margin-bottom:2rem;">
-          <h2 style="font-size:1.25rem;font-weight:700;color:#38bdf8;margin-bottom:0.5rem;">${escapeHtml(t.noAuthTitle)}</h2>
-          <p style="color:#94a3b8;">${escapeHtml(t.noAuthDesc)}</p>
-        </section>
-        <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-bottom:2rem;">
-          <div style="background:#1e293b;padding:1.25rem;border-radius:1rem;">
-            <h3 style="font-weight:bold;color:#f8fafc;margin-bottom:0.5rem;">${escapeHtml(t.aboutAdv1Title)}</h3>
-            <p style="font-size:0.875rem;color:#94a3b8;">${escapeHtml(t.aboutAdv1Desc)}</p>
-          </div>
-          <div style="background:#1e293b;padding:1.25rem;border-radius:1rem;">
-            <h3 style="font-weight:bold;color:#f8fafc;margin-bottom:0.5rem;">${escapeHtml(t.aboutAdv2Title)}</h3>
-            <p style="font-size:0.875rem;color:#94a3b8;">${escapeHtml(t.aboutAdv2Desc)}</p>
-          </div>
-        </section>
-      </main>
-      <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;">
-        <nav style="margin-bottom:0.75rem;"><a href="${formatsHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
-        <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
-      </footer>
+      <div style="min-height:100vh;background:#f8fafc;color:#0f172a;font-family:sans-serif;display:flex;flex-direction:column;">
+        <header style="padding:0.875rem 1rem;background:#ffffff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+          <a href="${homeHref}" style="font-weight:800;font-size:1.25rem;color:#0f172a;text-decoration:none;">All<span style="color:#2563eb;">Convert</span></a>
+          <nav style="display:flex;flex-wrap:wrap;gap:1rem;font-size:0.875rem;font-weight:600;"><a href="${formatsHref}" style="color:#2563eb;text-decoration:none;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${guideHref}" style="color:#475569;text-decoration:none;">${escapeHtml(t.guideBtn)}</a><a href="${privacyHref}" style="color:#475569;text-decoration:none;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#475569;text-decoration:none;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#475569;text-decoration:none;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
+        </header>
+        <main style="max-width:1200px;width:100%;margin:2rem auto;padding:0 1rem;flex:1;">
+          <h1 style="font-size:2rem;font-weight:800;color:#0f172a;margin-bottom:0.5rem;">${escapeHtml(t.mainH1 || `${t.appName} — ${t.appSub}`)}</h1>
+          <p style="font-size:1.05rem;color:#475569;margin-bottom:2rem;line-height:1.6;">${escapeHtml(t.mainSubtitle)}</p>
+          <section style="margin-bottom:2rem;">
+            <h2 style="font-size:1.125rem;font-weight:700;color:#1e293b;margin-bottom:0.75rem;">${escapeHtml(t.popularDirectionsTitle)}</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${allRouteLinksHtml}</div>
+            <p style="margin-top:0.875rem;"><a href="${formatsHref}" style="color:#2563eb;font-weight:600;text-decoration:none;">${escapeHtml(t.allFormatsCta)} →</a></p>
+          </section>
+          <section style="background:#ffffff;border:1px solid #e2e8f0;padding:1.5rem;border-radius:1rem;margin-bottom:2rem;">
+            <h2 style="font-size:1.25rem;font-weight:700;color:#0f172a;margin-bottom:0.5rem;">${escapeHtml(t.noAuthTitle)}</h2>
+            <p style="color:#475569;line-height:1.6;">${escapeHtml(t.noAuthDesc)}</p>
+          </section>
+          <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-bottom:2rem;">
+            <div style="background:#ffffff;border:1px solid #e2e8f0;padding:1.25rem;border-radius:1rem;">
+              <h3 style="font-weight:bold;color:#0f172a;margin-bottom:0.5rem;">${escapeHtml(t.aboutAdv1Title)}</h3>
+              <p style="font-size:0.875rem;color:#475569;line-height:1.6;">${escapeHtml(t.aboutAdv1Desc)}</p>
+            </div>
+            <div style="background:#ffffff;border:1px solid #e2e8f0;padding:1.25rem;border-radius:1rem;">
+              <h3 style="font-weight:bold;color:#0f172a;margin-bottom:0.5rem;">${escapeHtml(t.aboutAdv2Title)}</h3>
+              <p style="font-size:0.875rem;color:#475569;line-height:1.6;">${escapeHtml(t.aboutAdv2Desc)}</p>
+            </div>
+          </section>
+        </main>
+        <footer style="border-top:1px solid #e2e8f0;background:#ffffff;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;">
+          <nav style="margin-bottom:0.75rem;"><a href="${formatsHref}" style="color:#475569;margin:0 0.5rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#475569;margin:0 0.5rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#475569;margin:0 0.5rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#475569;margin:0 0.5rem;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
+          <nav style="margin-bottom:0.75rem;">${langLinksHtml}</nav>
+          <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
+        </footer>
+      </div>
     `;
     return { lang, title, description, keywords, canonicalUrl, bodyContent };
   }
@@ -384,26 +397,29 @@ function renderRouteContent(routePath, lang = 'ru') {
         const localized = getLocalizedSeoRoute(route, lang);
         const href = getLocPath(`/convert/${route.slug}`, lang);
         const label = formatDirectionLabel(route.fromFormat, route.toFormat, undefined, lang);
-        return `<a href="${href}" style="display:block;background:#1e293b;padding:1rem;border-radius:0.75rem;text-decoration:none;border:1px solid #334155;"><strong style="color:#38bdf8;display:block;margin-bottom:0.25rem;">${escapeHtml(label)}</strong><span style="font-size:0.875rem;color:#94a3b8;">${escapeHtml(localized.subtitle)}</span></a>`;
+        return `<a href="${href}" style="display:block;background:#ffffff;padding:1rem;border-radius:0.75rem;text-decoration:none;border:1px solid #e2e8f0;"><strong style="color:#2563eb;display:block;margin-bottom:0.25rem;">${escapeHtml(label)}</strong><span style="font-size:0.875rem;color:#475569;">${escapeHtml(localized.subtitle)}</span></a>`;
       }).join('');
 
-      return `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;color:#fff;margin-bottom:1rem;">${escapeHtml(cat.title)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;">${cardsHtml}</div></section>`;
+      return `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;color:#0f172a;margin-bottom:1rem;">${escapeHtml(cat.title)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;">${cardsHtml}</div></section>`;
     }).join('');
 
     const bodyContent = `
-      <header style="padding:1rem;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;">
-        <a href="${homeHref}" style="font-weight:bold;font-size:1.25rem;color:#fff;text-decoration:none;">All<span style="color:#38bdf8;">Convert</span></a>
-        <nav><a href="${guideHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.guideBtn)}</a><a href="${privacyHref}" style="color:#94a3b8;margin-right:1rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${aboutHref}" style="color:#94a3b8;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
-      </header>
-      <main style="max-width:1100px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;color:#f8fafc;">
-        <nav style="font-size:0.875rem;color:#94a3b8;margin-bottom:1.5rem;"><a href="${homeHref}" style="color:#38bdf8;">${escapeHtml(t.homeBreadcrumb)}</a> / <span>${escapeHtml(t.formatsCatalogBreadcrumb)}</span></nav>
-        <h1 style="font-size:2.25rem;font-weight:800;margin-bottom:0.75rem;">${escapeHtml(t.formatsCatalogTitle)}</h1>
-        <p style="font-size:1.125rem;color:#cbd5e1;margin-bottom:2rem;line-height:1.6;">${escapeHtml(t.formatsCatalogSubtitle)}</p>
-        ${sectionsHtml}
-      </main>
-      <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
-        <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
-      </footer>
+      <div style="min-height:100vh;background:#f8fafc;color:#0f172a;font-family:sans-serif;display:flex;flex-direction:column;">
+        <header style="padding:0.875rem 1rem;background:#ffffff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">
+          <a href="${homeHref}" style="font-weight:800;font-size:1.25rem;color:#0f172a;text-decoration:none;">All<span style="color:#2563eb;">Convert</span></a>
+          <nav style="display:flex;gap:1rem;font-size:0.875rem;font-weight:600;"><a href="${guideHref}" style="color:#475569;text-decoration:none;">${escapeHtml(t.guideBtn)}</a><a href="${privacyHref}" style="color:#475569;text-decoration:none;">${escapeHtml(t.privacyPolicy)}</a><a href="${aboutHref}" style="color:#475569;text-decoration:none;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
+        </header>
+        <main style="max-width:1100px;width:100%;margin:2rem auto;padding:0 1rem;flex:1;">
+          <nav style="font-size:0.875rem;color:#64748b;margin-bottom:1.5rem;"><a href="${homeHref}" style="color:#2563eb;text-decoration:none;">${escapeHtml(t.homeBreadcrumb)}</a> / <span>${escapeHtml(t.formatsCatalogBreadcrumb)}</span></nav>
+          <h1 style="font-size:2.25rem;font-weight:800;color:#0f172a;margin-bottom:0.75rem;">${escapeHtml(t.formatsCatalogTitle)}</h1>
+          <p style="font-size:1.125rem;color:#475569;margin-bottom:2rem;line-height:1.6;">${escapeHtml(t.formatsCatalogSubtitle)}</p>
+          ${sectionsHtml}
+        </main>
+        <footer style="border-top:1px solid #e2e8f0;background:#ffffff;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
+          <nav style="margin-bottom:0.75rem;">${langLinksHtml}</nav>
+          <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
+        </footer>
+      </div>
     `;
 
     const additionalJsonLd = [
@@ -452,6 +468,7 @@ function renderRouteContent(routePath, lang = 'ru') {
         </div>
       </main>
       <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
+        <nav style="margin-bottom:0.75rem;">${langLinksHtml}</nav>
         <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
       </footer>
     `;
@@ -479,6 +496,7 @@ function renderRouteContent(routePath, lang = 'ru') {
         </div>
       </main>
       <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
+        <nav style="margin-bottom:0.75rem;">${langLinksHtml}</nav>
         <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
       </footer>
     `;
@@ -507,6 +525,7 @@ function renderRouteContent(routePath, lang = 'ru') {
         </section>
       </main>
       <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
+        <nav style="margin-bottom:0.75rem;">${langLinksHtml}</nav>
         <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
       </footer>
     `;
@@ -558,6 +577,7 @@ function renderRouteContent(routePath, lang = 'ru') {
         </section>
       </main>
       <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
+        <nav style="margin-bottom:0.75rem;">${langLinksHtml}</nav>
         <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
       </footer>
     `;
@@ -640,39 +660,47 @@ function renderRouteContent(routePath, lang = 'ru') {
       ? allFaqs.map(faq => `<details open style="background:#1e293b;padding:1rem;border-radius:0.75rem;margin-bottom:0.5rem;"><summary style="font-weight:bold;color:#f8fafc;cursor:pointer;">${escapeHtml(faq.q)}</summary><p style="margin-top:0.5rem;color:#cbd5e1;font-size:0.875rem;">${escapeHtml(faq.a)}</p></details>`).join('')
       : '';
 
-    const relatedRoutes = Object.values(POPULAR_SEO_ROUTES)
-      .filter((r) => r.slug !== seoData.slug && r.category === seoData.category)
-      .slice(0, 6);
+    const categoryRoutes = Object.values(POPULAR_SEO_ROUTES).filter(
+      (r) => r.category === seoData.category
+    );
+    const currentIdx = categoryRoutes.findIndex((r) => r.slug === seoData.slug);
+    const rotated = currentIdx >= 0
+      ? [...categoryRoutes.slice(currentIdx + 1), ...categoryRoutes.slice(0, currentIdx)]
+      : categoryRoutes.filter((r) => r.slug !== seoData.slug);
+    const relatedRoutes = rotated.slice(0, 6);
     const relatedHtml = relatedRoutes.length > 0
-      ? `<section style="margin:2rem 0;"><h2 style="font-size:1.25rem;font-weight:bold;margin-bottom:0.75rem;">${escapeHtml(t.relatedDirectionsTitle)}</h2><div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${relatedRoutes.map((rel) => `<a href="${getLocPath(`/convert/${rel.slug}`, lang)}" style="padding:0.5rem 0.875rem;border-radius:0.75rem;background:#1e293b;color:#38bdf8;text-decoration:none;border:1px solid #334155;">${escapeHtml(formatDirectionLabel(rel.fromFormat, rel.toFormat, undefined, lang))}</a>`).join(' ')}</div><p style="margin-top:0.75rem;"><a href="${formatsHref}" style="color:#38bdf8;">${escapeHtml(t.allFormatsCta)} →</a></p></section>`
+      ? `<section style="margin:2rem 0;"><h2 style="font-size:1.25rem;font-weight:bold;color:#0f172a;margin-bottom:0.75rem;">${escapeHtml(t.relatedDirectionsTitle)}</h2><div style="display:flex;flex-wrap:wrap;gap:0.5rem;">${relatedRoutes.map((rel) => `<a href="${getLocPath(`/convert/${rel.slug}`, lang)}" style="padding:0.5rem 0.875rem;border-radius:0.75rem;background:#ffffff;color:#2563eb;text-decoration:none;border:1px solid #e2e8f0;font-weight:600;">${escapeHtml(formatDirectionLabel(rel.fromFormat, rel.toFormat, undefined, lang))}</a>`).join(' ')}</div><p style="margin-top:0.75rem;"><a href="${formatsHref}" style="color:#2563eb;font-weight:600;">${escapeHtml(t.allFormatsCta)} →</a></p></section>`
       : '';
 
     const bodyContent = `
-      <header style="padding:1rem;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;">
-        <a href="${homeHref}" style="font-weight:bold;font-size:1.25rem;color:#fff;text-decoration:none;">All<span style="color:#38bdf8;">Convert</span></a>
-        <nav><a href="${formatsHref}" style="color:#38bdf8;margin-right:1rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#94a3b8;">${escapeHtml(t.privacyPolicy)}</a></nav>
-      </header>
-      <main style="max-width:1000px;margin:2rem auto;padding:0 1rem;font-family:sans-serif;color:#f8fafc;">
-        <nav style="font-size:0.875rem;color:#94a3b8;margin-bottom:1.5rem;"><a href="${homeHref}" style="color:#38bdf8;">AllConvert</a> / <span>${escapeHtml(seoData.fromFormat)} → ${escapeHtml(seoData.toFormat)}</span></nav>
-        <h1 style="font-size:2.25rem;font-weight:800;margin-bottom:0.75rem;">${escapeHtml(seoData.h1)}</h1>
-        <p style="font-size:1.125rem;color:#cbd5e1;margin-bottom:2rem;line-height:1.6;">${escapeHtml(seoData.subtitle)}</p>
-        
-        ${seoData.descriptionParagraphs ? seoData.descriptionParagraphs.map(p => `<p style="margin-bottom:1rem;color:#94a3b8;line-height:1.6;">${escapeHtml(p)}</p>`).join('') : ''}
+      <div style="min-height:100vh;background:#f8fafc;color:#0f172a;font-family:sans-serif;display:flex;flex-direction:column;">
+        <header style="padding:0.875rem 1rem;background:#ffffff;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">
+          <a href="${homeHref}" style="font-weight:800;font-size:1.25rem;color:#0f172a;text-decoration:none;">All<span style="color:#2563eb;">Convert</span></a>
+          <nav style="display:flex;gap:1rem;font-size:0.875rem;font-weight:600;"><a href="${formatsHref}" style="color:#2563eb;text-decoration:none;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#475569;text-decoration:none;">${escapeHtml(t.privacyPolicy)}</a></nav>
+        </header>
+        <main style="max-width:1000px;width:100%;margin:2rem auto;padding:0 1rem;flex:1;">
+          <nav style="font-size:0.875rem;color:#64748b;margin-bottom:1.5rem;"><a href="${homeHref}" style="color:#2563eb;text-decoration:none;">AllConvert</a> / <span>${escapeHtml(seoData.fromFormat)} → ${escapeHtml(seoData.toFormat)}</span></nav>
+          <h1 style="font-size:2.25rem;font-weight:800;color:#0f172a;margin-bottom:0.75rem;">${escapeHtml(seoData.h1)}</h1>
+          <p style="font-size:1.125rem;color:#475569;margin-bottom:2rem;line-height:1.6;">${escapeHtml(seoData.subtitle)}</p>
+          
+          ${seoData.descriptionParagraphs ? seoData.descriptionParagraphs.map(p => `<p style="margin-bottom:1rem;color:#334155;line-height:1.6;">${escapeHtml(p)}</p>`).join('') : ''}
 
-        ${stepsHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">${escapeHtml(t.howToConvertStepsTitle(seoData.fromFormat, seoData.toFormat))}</h2><ol style="padding-left:1.25rem;color:#cbd5e1;">${stepsHtml}</ol></section>` : ''}
+          ${stepsHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;color:#0f172a;margin-bottom:1rem;">${escapeHtml(t.howToConvertStepsTitle(seoData.fromFormat, seoData.toFormat))}</h2><ol style="padding-left:1.25rem;color:#334155;">${stepsHtml}</ol></section>` : ''}
 
-        ${featuresHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">AllConvert</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;">${featuresHtml}</div></section>` : ''}
+          ${featuresHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;color:#0f172a;margin-bottom:1rem;">AllConvert</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;">${featuresHtml}</div></section>` : ''}
 
-        ${dossierHtml}
+          ${dossierHtml}
 
-        ${faqsHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;">${escapeHtml(t.faqTitle)}</h2><div>${faqsHtml}</div></section>` : ''}
+          ${faqsHtml ? `<section style="margin:2rem 0;"><h2 style="font-size:1.5rem;font-weight:bold;color:#0f172a;margin-bottom:1rem;">${escapeHtml(t.faqTitle)}</h2><div>${faqsHtml}</div></section>` : ''}
 
-        ${relatedHtml}
-      </main>
-      <footer style="border-top:1px solid #334155;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
-        <nav style="margin-bottom:0.75rem;"><a href="${formatsHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#94a3b8;margin:0 0.5rem;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
-        <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
-      </footer>
+          ${relatedHtml}
+        </main>
+        <footer style="border-top:1px solid #e2e8f0;background:#ffffff;padding:2rem 1rem;color:#64748b;font-size:0.875rem;text-align:center;margin-top:3rem;">
+          <nav style="margin-bottom:0.75rem;"><a href="${formatsHref}" style="color:#475569;margin:0 0.5rem;">${escapeHtml(t.formatsCatalogLink)}</a><a href="${privacyHref}" style="color:#475569;margin:0 0.5rem;">${escapeHtml(t.privacyPolicy)}</a><a href="${termsHref}" style="color:#475569;margin:0 0.5rem;">${escapeHtml(t.termsOfService)}</a><a href="${aboutHref}" style="color:#475569;margin:0 0.5rem;">${escapeHtml(t.aboutUsAndContacts)}</a></nav>
+          <nav style="margin-bottom:0.75rem;">${langLinksHtml}</nav>
+          <p>© ${new Date().getFullYear()} AllConvert.ru. ${escapeHtml(t.footerCopyright)}</p>
+        </footer>
+      </div>
     `;
 
     const additionalJsonLd = [

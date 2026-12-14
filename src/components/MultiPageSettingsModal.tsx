@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useConverterStore } from '../store/useConverterStore';
 import { FileItem } from '../types/converter';
-import { getXlsxSheetNames } from '../lib/documentModel';
-import { getPdfJsLib } from '../lib/converterEngine';
 import { X, Layers, Archive, FileText, CheckCircle2, Check, ChevronRight } from 'lucide-react';
 
 interface MultiPageSettingsModalProps {
@@ -41,7 +39,10 @@ export const MultiPageSettingsModal: React.FC<MultiPageSettingsModalProps> = ({ 
     const parseMetadata = async () => {
       try {
         if (isExcel) {
-          const ab = await item.file.arrayBuffer();
+          const [{ getXlsxSheetNames }, ab] = await Promise.all([
+            import('../lib/documentModel'),
+            item.file.arrayBuffer(),
+          ]);
           const sheets = getXlsxSheetNames(ab);
           if (isMounted) {
             setDetectedSheets(sheets);
@@ -50,8 +51,11 @@ export const MultiPageSettingsModal: React.FC<MultiPageSettingsModalProps> = ({ 
             }
           }
         } else if (isPdf) {
+          const [{ getPdfJsLib }, ab] = await Promise.all([
+            import('../lib/converterEngine'),
+            item.file.arrayBuffer(),
+          ]);
           const pdfjs = await getPdfJsLib();
-          const ab = await item.file.arrayBuffer();
           const doc = await pdfjs.getDocument({ data: ab }).promise;
           if (isMounted) {
             setTotalPages(doc.numPages || 1);

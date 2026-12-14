@@ -1,6 +1,4 @@
-import { PDFDocument, rgb } from 'pdf-lib';
-import fontkit from '@pdf-lib/fontkit';
-import XLSX from 'xlsx-js-style';
+import type * as XLSXTypes from 'xlsx-js-style';
 import { ConversionSettings, FileItem } from '../types/converter';
 import type { DiskWritableFileHandle } from '../experiments/webcodecsLabEngine';
 import {
@@ -32,19 +30,35 @@ import {
   applyInkTransparency,
   canvasToPngBytes
 } from './pdfVisualExtractor';
-import * as lamejs from 'lamejs';
-// @ts-ignore
-import MPEGMode from 'lamejs/src/js/MPEGMode.js';
-// @ts-ignore
-import Lame from 'lamejs/src/js/Lame.js';
-// @ts-ignore
-import BitStream from 'lamejs/src/js/BitStream.js';
 
 function getRealExport(mod: any) {
   return mod && mod.default ? mod.default : mod;
 }
 
-function ensureLamejsGlobals() {
+async function loadPdfLib() {
+  const [{ PDFDocument, rgb }, fontkitMod] = await Promise.all([
+    import('pdf-lib'),
+    import('@pdf-lib/fontkit'),
+  ]);
+  return { PDFDocument, rgb, fontkit: getRealExport(fontkitMod) };
+}
+
+async function loadXlsx() {
+  const mod = await import('xlsx-js-style');
+  return getRealExport(mod) as typeof XLSXTypes;
+}
+
+async function loadLamejs() {
+  // @ts-ignore
+  const [lamejsMod, MPEGMode, Lame, BitStream] = await Promise.all([
+    import('lamejs'),
+    // @ts-ignore
+    import('lamejs/src/js/MPEGMode.js'),
+    // @ts-ignore
+    import('lamejs/src/js/Lame.js'),
+    // @ts-ignore
+    import('lamejs/src/js/BitStream.js'),
+  ]);
   const _MPEGMode = getRealExport(MPEGMode);
   const _Lame = getRealExport(Lame);
   const _BitStream = getRealExport(BitStream);
@@ -58,10 +72,8 @@ function ensureLamejsGlobals() {
     (globalThis as any).Lame = _Lame;
     (globalThis as any).BitStream = _BitStream;
   }
+  return lamejsMod;
 }
-
-// Initialize globals immediately upon script import
-ensureLamejsGlobals();
 
 // Types for FFmpeg lazy loading
 let ffmpegInstance: any = null;
@@ -607,7 +619,6 @@ async function convertAudio(
   signal?: AbortSignal
 ): Promise<{ blob: Blob; fileName: string }> {
   throwIfAborted(signal);
-  ensureLamejsGlobals();
   const isMp3 = targetFormat === 'MP3' || targetFormat === 'MP3_EXTRACT';
   const isWav = targetFormat === 'WAV';
   const isAiff = targetFormat === 'AIFF';
@@ -633,7 +644,7 @@ async function convertAudio(
       onProgress(60, 'Кодирование MP3 через LameJS...');
       const bitrateStr = settings.audioBitrate || '320k';
       const bitrate = parseInt(bitrateStr, 10) || 320;
-      const mp3Blob = audioBufferToMp3(audioBuffer, bitrate, (p) => {
+      const mp3Blob = await audioBufferToMp3(audioBuffer, bitrate, (p) => {
         onProgress(60 + Math.round(p * 0.35), `Кодирование MP3 (${p}%)...`);
       });
       audioCtx.close();
@@ -944,8 +955,8 @@ function audioBufferToAiff(buffer: AudioBuffer): Blob {
 /**
  * Converts AudioBuffer to real MP3 Blob using LameJS instantly in client memory
  */
-function audioBufferToMp3(buffer: AudioBuffer, bitratekbps = 192, onProgress?: (p: number) => void): Blob {
-  ensureLamejsGlobals();
+async function audioBufferToMp3(buffer: AudioBuffer, bitratekbps = 192, onProgress?: (p: number) => void): Promise<Blob> {
+  const lamejs = await loadLamejs();
   const channels = Math.min(2, buffer.numberOfChannels); // mono or stereo
   const sampleRate = buffer.sampleRate;
   const mp3encoder = new lamejs.Mp3Encoder(channels, sampleRate, bitratekbps);
@@ -1934,6 +1945,7 @@ async function fetchCyrillicFonts(): Promise<{ regular: ArrayBuffer | null; bold
 
 async function renderTextToPdf(textContent: string, baseName: string, onProgress: (percent: number, text: string) => void): Promise<Blob> {
   onProgress(50, 'Генерация векторного PDF документа...');
+  const { PDFDocument, rgb, fontkit } = await loadPdfLib();
   const pdfDoc = await PDFDocument.create();
   pdfDoc.registerFontkit(fontkit);
 
@@ -2762,6 +2774,7 @@ async function renderXlsxToImageOutput(
   baseName: string,
   onProgress: (p: number, t: string) => void
 ): Promise<{ blob: Blob; fileName: string }> {
+  const XLSX = await loadXlsx();
   const workbook = XLSX.read(arrayBuffer, {
     type: 'array',
     cellDates: true,
@@ -2923,6 +2936,7 @@ async function convertImageToSearchablePdf(
 
   // 2. Fallback path: Embed image directly into standard PDFDocument
   onProgress(85, 'Генерация PDF документа...');
+  const { PDFDocument, fontkit } = await loadPdfLib();
   const pdfDoc = await PDFDocument.create();
   pdfDoc.registerFontkit(fontkit);
 
@@ -2977,6 +2991,7 @@ async function renderHtmlToPdfBlob(
 
   if (fonts.regular) {
     try {
+      const { PDFDocument, rgb, fontkit } = await loadPdfLib();
       const pdfDoc = await PDFDocument.create();
       pdfDoc.registerFontkit(fontkit);
 
@@ -4747,7 +4762,8 @@ async function convertDocument(
 
     if (tgtFmt === 'XLSX') {
       onProgress(50, 'Сборка Excel файла из таблиц документа...');
-      const [tableGrids, aoa] = await Promise.all([
+      const [XLSX, tableGrids, aoa] = await Promise.all([
+        loadXlsx(),
         extractDocxTableGrids(file),
         Promise.resolve(parseDocxHtmlToAoa(docxHtml)),
       ]);
@@ -4838,7 +4854,7 @@ async function convertDocument(
       ];
 
       // Автоматическое объединение ячеек по ширине страницы для длинных внетабличных абзацев
-      const merges: XLSX.Range[] = [];
+      const merges: XLSXTypes.Range[] = [];
       const rowHeights: Array<{ hpt: number }> = [];
 
       aoa.forEach((row, rIdx) => {
@@ -5001,9 +5017,12 @@ async function convertDocument(
   // 5. TARGET: XLSX (Convert CSV / JSON / TXT / HTML -> XLSX)
   if (tgtFmt === 'XLSX') {
     onProgress(40, 'Generating Excel spreadsheet (.xlsx)...');
-    const textContent = await file.text();
+    const [XLSX, textContent] = await Promise.all([
+      loadXlsx(),
+      file.text(),
+    ]);
 
-    let workbook: XLSX.WorkBook;
+    let workbook: XLSXTypes.WorkBook;
 
     if (srcFmt === 'JSON' || textContent.trim().startsWith('[') || textContent.trim().startsWith('{')) {
       try {

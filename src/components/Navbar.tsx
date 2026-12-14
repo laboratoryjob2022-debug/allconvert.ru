@@ -188,9 +188,9 @@ export const Navbar: React.FC = () => {
               className="flex items-center space-x-2 truncate cursor-pointer hover:opacity-90 transition-opacity"
             >
               <img src="/favicon.svg" alt="AllConvert" className="w-7 h-7 shrink-0" />
-              <h1 className="text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+              <span className="text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
                 All<span className="text-blue-600 font-extrabold">Convert</span>
-              </h1>
+              </span>
             </a>
             <div className="flex items-center gap-1.5 shrink-0">
               <a
@@ -279,9 +279,9 @@ export const Navbar: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center flex-wrap gap-2">
-                <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   All<span className="text-blue-600 font-extrabold">Convert</span>
-                </h1>
+                </span>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
                   <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-600 dark:text-emerald-400" />
                   {t.noAuthBadge}

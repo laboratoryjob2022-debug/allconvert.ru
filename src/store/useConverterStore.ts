@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import JSZip from 'jszip';
 import {
   ConversionCategory,
   ConversionSettings,
@@ -10,10 +9,18 @@ import {
 } from '../types/converter';
 import { detectMagicBytes } from '../lib/magicBytes';
 import { getDefaultTargetForCategory, SUPPORTED_FORMATS } from '../lib/formatSpecs';
-import { convertFileClientSide, isAbortError } from '../lib/converterEngine';
 import type { DiskWritableFileHandle } from '../experiments/webcodecsLabEngine';
 import { addHistoryRecord, getAllHistoryRecords, clearAllHistoryRecords, deleteHistoryRecord } from '../lib/db';
 import { getTranslation } from '../lib/i18n';
+
+function isAbortError(err: any): boolean {
+  return Boolean(
+    err &&
+      (err.name === 'AbortError' ||
+        err.message === 'ABORTED_BY_USER' ||
+        err.message === 'Операция отменена пользователем')
+  );
+}
 
 const DISK_STREAMING_THRESHOLD_BYTES = 300 * 1024 * 1024; // 300 MB
 
@@ -632,6 +639,7 @@ export const useConverterStore = create<ConverterState>()(
         }));
 
         try {
+          const { convertFileClientSide } = await import('../lib/converterEngine');
           const { blob, fileName, savedToDisk, outputSizeBytes } = await convertFileClientSide(
             latestItem,
             (percent, text, explicitEta) => {
@@ -956,6 +964,7 @@ export const useConverterStore = create<ConverterState>()(
       return;
     }
 
+    const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
     selectedItems.forEach((item) => {
       if (item.convertedBlob && item.convertedName) {
@@ -980,6 +989,7 @@ export const useConverterStore = create<ConverterState>()(
 
     if (completed.length === 0) return;
 
+    const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
     completed.forEach((item) => {
       if (item.convertedBlob && item.convertedName) {

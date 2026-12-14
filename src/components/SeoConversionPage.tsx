@@ -50,7 +50,8 @@ export const SeoConversionPage: React.FC<SeoConversionPageProps> = ({ seoData, o
     return list;
   }, [dossier.faqs, localizedSeo.faqs]);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://allconvert.ru';
+  const effectiveLang = language || 'ru';
+  const baseOrigin = 'https://allconvert.ru';
 
   const breadcrumbLdJson = {
     '@context': 'https://schema.org',
@@ -60,13 +61,13 @@ export const SeoConversionPage: React.FC<SeoConversionPageProps> = ({ seoData, o
         '@type': 'ListItem',
         position: 1,
         name: t.homeBreadcrumb || 'Главная',
-        item: `${origin}/`,
+        item: `${baseOrigin}${getLocalizedPath('/', effectiveLang)}`,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: t.toDirection(localizedSeo.fromFormat, localizedSeo.toFormat),
-        item: `${origin}/convert/${localizedSeo.slug}/`,
+        item: `${baseOrigin}${getLocalizedPath(`/convert/${localizedSeo.slug}`, effectiveLang)}`,
       },
     ],
   };
@@ -474,9 +475,15 @@ export const SeoConversionPage: React.FC<SeoConversionPageProps> = ({ seoData, o
       ----------------------------------------------------- */}
       {(() => {
         const effectiveLang = language || 'ru';
-        const relatedRoutes = Object.values(POPULAR_SEO_ROUTES)
-          .filter((r) => r.slug !== localizedSeo.slug && r.category === localizedSeo.category)
-          .slice(0, 6);
+        const categoryRoutes = Object.values(POPULAR_SEO_ROUTES).filter(
+          (r) => r.category === localizedSeo.category
+        );
+        const currentIdx = categoryRoutes.findIndex((r) => r.slug === localizedSeo.slug);
+        const rotated =
+          currentIdx >= 0
+            ? [...categoryRoutes.slice(currentIdx + 1), ...categoryRoutes.slice(0, currentIdx)]
+            : categoryRoutes.filter((r) => r.slug !== localizedSeo.slug);
+        const relatedRoutes = rotated.slice(0, 6);
 
         if (relatedRoutes.length === 0) return null;
 

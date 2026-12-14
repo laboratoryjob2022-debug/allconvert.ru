@@ -42,6 +42,12 @@ export const YandexDesktopAd: React.FC<YandexDesktopAdProps> = ({ routeType }) =
               console.warn('Yandex RTB render error:', err);
             }
           });
+          if (!document.querySelector('script[src="https://yandex.ru/ads/system/context.js"]')) {
+            const script = document.createElement('script');
+            script.src = 'https://yandex.ru/ads/system/context.js';
+            script.async = true;
+            document.head.appendChild(script);
+          }
         }
       } catch (err) {
         console.warn('Yandex RTB init error:', err);
