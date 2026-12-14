@@ -175,10 +175,10 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ pageType, onNavigateHome
             <div className="inline-flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-950/80 border border-blue-500/30 text-blue-300 font-mono text-sm sm:text-base font-bold shadow-md">
               <span className="text-slate-400 font-sans font-normal text-xs">{t.contactEmailLabel}</span>
               <a
-                href="mailto:info@allconvert.ru"
+                href="mailto:allconvert.info@yandex.ru"
                 className="hover:underline hover:text-blue-200 transition-colors"
               >
-                info@allconvert.ru
+                allconvert.info@yandex.ru
               </a>
             </div>
             <p className="text-[11px] font-mono text-slate-500 pt-1 select-all">
