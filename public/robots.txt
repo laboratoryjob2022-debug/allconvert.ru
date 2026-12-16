@@ -3,7 +3,6 @@ Allow: /
 
 User-agent: Yandex
 Allow: /
-Clean-param: etext&ybaip&yclid&ysclid&_ym_debug&click_target
-Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&fbclid&gclid&erid&clid&banerid
+Clean-param: etext&ybaip&yclid&ysclid&_ym_debug&click_target&utm_source&utm_medium&utm_campaign&utm_content&utm_term&fbclid&gclid&erid&clid&banerid
 
 Sitemap: https://allconvert.ru/sitemap.xml
